@@ -33,3 +33,7 @@ This directory contains a complete formalization of the mathematical definitions
 - **Functional correctness & bridge**: Establishes `binarysearch_bridge` relating imperative execution steps directly to recursive call counts (`(25 or 13) + 26 * calls`), proves `recursiveBS_eq_recursiveBS2` and `recursiveBS2_searches`, and combines them in `binarysearch_correct`.
 - **Logarithmic complexity & upstream integration**: Proves `binarysearch_logarithmic_lemma` (`FunctionLogarithmic2` with `c = 51`, `n₀ = 26`) together with a concrete length-32 non-vacuity witness (`binarysearch_logarithmic_nonvacuity`), the hypothesis-free step bound `binarysearch_steps_le_all`, Mathlib's `Asymptotics.IsBigO` bound `worstCaseBinarySearchSteps_isBigO`, and the `CslibFrontier` `Cslib.CostIsBigO` bound `binarysearch_costIsBigO`.
 - **Branch-order sensitivity**: Models the Section 4.3 variant `binarysearchAlt` testing `key < lst[mid]` before `key == lst[mid]`, proves its path-dependent step formula `(31 or 13) + 20 * leftCalls + 26 * rightCalls` (contrasted explicitly against `binarysearch` in `binarysearchAlt_path_dependence`), and establishes `binarysearchAlt_logarithmic_lemma` (`c = 51`, `n₀ = 26`), `binarysearchAlt_logarithmic_nonvacuity`, and `binarysearchAlt_costIsBigO`.
+
+## Related formalizations
+
+- **Original Isabelle/AFP/ACL2 formalization (William D. Young)** — Original Isabelle/AFP/ACL2 formalization described in arXiv:2205.11700; this Lean 4 package is an independent AI-generated formalization from the paper.

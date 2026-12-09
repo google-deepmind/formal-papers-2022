@@ -37,6 +37,11 @@ classification:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "https://github.com/agda/cubical/blob/310a0956bb45ea49a5f0aede0e10245292ae41e0/Cubical/Papers/AffineSchemes.agda"
+    name: "Companion Lean/Rocq/Coq formalization (Max Zeuner, Anders Mörtberg)"
+    relationship: "independent"
+    url: "https://github.com/agda/cubical/blob/310a0956bb45ea49a5f0aede0e10245292ae41e0/Cubical/Papers/AffineSchemes.agda"
+    note: "Original Lean/Rocq/Coq formalization referenced in arXiv:2212.02902; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:
@@ -46,9 +51,9 @@ automation:
 
 status:
   axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
   sorry_count: 0
   sorry_in_definitions: 0
 

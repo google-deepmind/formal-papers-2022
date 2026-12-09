@@ -137,3 +137,7 @@ All declarations live in the namespace `Papers.arxiv_2204_11298`.
 - `lake exe runLinter --no-build`
 - `lake exe module-system 'Papers.arxiv_2204_11298'`
 - `lake exe axioms --module 'Papers.arxiv_2204_11298'`
+
+## Related formalizations
+
+- **Companion Minlog formalization (Iosif Petrakis)** — Authors' companion Minlog formalization described in arXiv:2204.11298 (no separate public repository URL); this Lean 4 package is an independent AI-generated formalization from the paper.

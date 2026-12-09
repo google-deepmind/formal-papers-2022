@@ -104,3 +104,7 @@ compiling counterexample witnesses and sharp repaired statements in `Papers.arxi
    `inCircularWaveQuadGuarded` and `regionCollisionTimes_subset_circularWaveGuarded_regionF` in
    `CircularWaveProgram.lean` replace $(v_b t + c_b)^2$ with $(\max(v_b t + c_b, 0))^2$, with witness
    `Papers.arxiv_2205_04833.circularWavePaper_neg_offset_erratum_witness`.
+
+## Related formalizations
+
+- **ottb-foundation-proofs (Coq formalization by Yanni Kouskoulas et al.)** ([https://github.com/ykouskoulas/ottb-foundation-proofs](https://github.com/ykouskoulas/ottb-foundation-proofs)) — Authors' original Coq formalization (using Coquelicot; mirrored at https://bitbucket.org/ykouskoulas/ottb-foundation-proofs) accompanying arXiv:2205.04833 (Int. J. Softw. Tools Technol. Transf., 2022); this Lean 4 package is an independent AI-generated formalization from the paper.

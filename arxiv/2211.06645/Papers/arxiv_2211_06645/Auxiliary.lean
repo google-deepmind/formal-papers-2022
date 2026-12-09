@@ -16,10 +16,12 @@ public import PaperLib.Algebra.Lie.ProdIrreducible
 public import PaperLib.Algebra.Lie.RankOne
 public import PaperLib.Algebra.Lie.SemisimpleProduct
 
-import Mathlib.LinearAlgebra.TensorProduct.Basis
+import Papers.arxiv_2211_06645.TensorDerivations
 import Mathlib.LinearAlgebra.TensorProduct.Pi
+import Mathlib.LinearAlgebra.TensorProduct.Prod
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Module
+import TauCeti.Algebra.Lie.Submodule.Atom
 import TauCeti.Algebra.Lie.Weights.Basic
 import TauCeti.Algebra.Lie.Weights.IsSimple
 
@@ -27,12 +29,14 @@ import TauCeti.Algebra.Lie.Weights.IsSimple
 # Section 2: Auxiliary Lemmas on $\delta$-Derivations
 
 Formalization of Section 2 (Lemmas 1–8) of Arezoo Zohrabi and Pasha Zusmanovich,
-*"A $\delta$-first Whitehead Lemma"* (`arXiv:2211.06645v1`, *J. Algebra* **573** (2021), 476–491),
+*"A $\delta$-first Whitehead Lemma"* (`arXiv:2211.06645v2`, *J. Algebra* **573** (2021), 476–491),
 on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 
 1. **Direct-sum target decomposition (Lemma 1)**:
-   `derDeltaDirectSumEquiv` and `derDeltaIsInternalEquiv` decompose
-   $\mathrm{Der}_\delta(L, \bigoplus_i V_i)$ into $\bigoplus_i \mathrm{Der}_\delta(L, V_i)$.
+   `derDeltaDirectSumEquiv`, `derDeltaIsInternalEquiv` (finite index) and
+   `derDeltaDirectSumEquivOfFinite`, `derDeltaIsInternalEquivOfFinite` (finitely generated `L`,
+   arbitrary index) decompose $\mathrm{Der}_\delta(L, \bigoplus_i V_i)$ into
+   $\bigoplus_i \mathrm{Der}_\delta(L, V_i)$.
 2. **Direct-product source decomposition (Lemma 2)**:
    `derDeltaProdEquiv` and `derDeltaProdEquivOfNeZero` identify
    $\mathrm{Der}_\delta(L_1 \oplus L_2, V)$ ($\delta \neq 0$) with compatible pairs
@@ -47,8 +51,9 @@ on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
    `derDeltaIterExtTensorPi_eq_bot_of_all_trivial`,
    `derDeltaIterExtTensorPi_eq_bot_of_two_nontrivial`, and `derDeltaIterExtTensorPiEquivSingle`.
 5. **Graded decomposition, half-derivations, and abelian semisimple modules (Lemmas 5–7)**:
-   `derDeltaGradedIsInternal`, `nonempty_lieModuleEquiv_adjoint_of_half_der`, and
-   `exists_add_inner_abelian_semisimple`.
+   `derDeltaGradedIsInternal`, `nonempty_lieModuleEquiv_adjoint_of_half_der`,
+   `exists_add_inner_abelian_semisimple`, and
+   `exists_add_inner_abelian_semisimple_of_finiteDimensional_lieAlgebra`.
 6. **Root-vanishing characterization of $\mathfrak{sl}_2$ (Lemma 8)**:
    `nonempty_lieEquiv_slFinTwo_of_root_vanishing` proves $\mathfrak{g} \simeq \mathfrak{sl}_2$
    when a nonzero $\delta$-derivation $D : \mathfrak{g} \to V$ into an irreducible module $V$ and
@@ -57,24 +62,25 @@ on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 
 ## Main declarations
 
-`derDeltaDirectSumEquiv`, `derDeltaIsInternalEquiv`, `derDeltaProdEquiv`,
-`derDeltaProdEquivOfNeZero`, `derDeltaExtTensorProdEquiv`, `derDeltaFactor`,
-`derDeltaIterExtTensorPiEquiv`, `derDeltaIterExtTensorPi_eq_bot_of_all_trivial`,
+`derDeltaDirectSumEquiv`, `derDeltaIsInternalEquiv`, `derDeltaDirectSumEquivOfFinite`,
+`derDeltaIsInternalEquivOfFinite`, `derDeltaProdEquiv`, `derDeltaProdEquivOfNeZero`,
+`derDeltaExtTensorProdEquiv`, `derDeltaFactor`, `derDeltaIterExtTensorPiEquiv`,
+`derDeltaIterExtTensorPi_eq_bot_of_all_trivial`,
 `derDeltaIterExtTensorPi_eq_bot_of_two_nontrivial`, `derDeltaIterExtTensorPiEquivSingle`,
 `derDeltaGradedWeightSubmodule`, `derDeltaGradedIsInternal`,
 `nonempty_lieModuleEquiv_adjoint_of_half_der`, `exists_add_inner_abelian_semisimple`,
+`exists_add_inner_abelian_semisimple_of_finiteDimensional_lieAlgebra`,
 `nonempty_lieEquiv_slFinTwo_of_root_vanishing`.
 
 ## Formalization Notes
 
-* **Lemma 8 (`\label{lemma-u}`, lines 444–451 of `arXiv:2211.06645v1`)**: the source preprint
-  concludes both $\mathfrak{g} \simeq \mathfrak{sl}(2)$ and $\dim V \le 3$. While
+* **Lemma 8 (lines 444–451 of `main.tex`, `arXiv:2211.06645v2`)**: the source preprint concludes
+  both $\mathfrak{g} \simeq \mathfrak{sl}(2)$ and $\dim V \le 3$. While
   $\mathfrak{g} \simeq \mathfrak{sl}(2)$ holds unconditionally (formalized in
   `nonempty_lieEquiv_slFinTwo_of_root_vanishing`), $\dim V \le 3$ fails in general: for
-  $\mathfrak{g} = \mathfrak{sl}(2)$, $n \ge 3$, $V = V(n)$ of dimension $n + 1 \ge 4$, and
-  $\delta = -2/n$, the nonzero $\delta$-derivation of weight $-n-1$ maps $e_-, h \mapsto 0$ and
-  $e_+ \mapsto v_n$ (vanishing on all roots except the positive root), while the highest-weight
-  vector $v_0 \ne 0$ satisfies $e_+ \bullet v_0 = 0$.
+  $\mathfrak{g} = \mathfrak{sl}(2)$, $V = V(3)$ of dimension $4$, and $\delta = -2/3$, the
+  weight-$1$ $(-2/3)$-derivation mapping $e_+, h \mapsto 0$ and $e_- \mapsto v_0$ vanishes on the
+  unique root $\alpha \neq -\rho$ together with $e_+ \bullet v_0 = 0$, yet $\dim V = 4 > 3$.
 -/
 
 public section
@@ -87,7 +93,7 @@ variable (R L : Type*) {ι : Type*} (V : ι → Type*) [CommRing R] [LieRing L] 
   [∀ i, AddCommGroup (V i)] [∀ i, Module R (V i)] [∀ i, LieRingModule L (V i)]
   [∀ i, LieModule R L (V i)]
 
-/-- **Lemma 1 (`\label{lemma-dirsum}`, external direct sum)**: for a finite family of `L`-modules
+/-- **Lemma 1 (external direct sum, finite index)**: for a finite family of `L`-modules
 `V i`, `Der_δ(L, ⨁ i, V i)` is `R`-linearly equivalent to `⨁ i, Der_δ(L, V i)`. -/
 def derDeltaDirectSumEquiv [Fintype ι] (δ : R) :
     LieModule.deltaDerivationSubmodule R L (⨁ i, V i) δ ≃ₗ[R]
@@ -106,30 +112,97 @@ def derDeltaDirectSumEquiv [Fintype ι] (δ : R) :
     ((derDeltaDirectSumEquiv R L V δ).symm f : L →ₗ[R] ⨁ i, V i) x i = (f i).1 x :=
   LieModule.deltaDerivationSubmoduleDirectSumEquiv_symm_apply R L V δ f x i
 
+/-- **Lemma 1 (external direct sum, finitely generated `L`)**: for a finitely generated `R`-module
+Lie algebra `L` and an arbitrary (possibly infinite) family of `L`-modules `V i`,
+`Der_δ(L, ⨁ i, V i)` is `R`-linearly equivalent to `⨁ i, Der_δ(L, V i)`. -/
+noncomputable def derDeltaDirectSumEquivOfFinite [DecidableEq ι] [Module.Finite R L] (δ : R) :
+    LieModule.deltaDerivationSubmodule R L (⨁ i, V i) δ ≃ₗ[R]
+      ⨁ i, LieModule.deltaDerivationSubmodule R L (V i) δ := by
+  let _ : ∀ i, DecidableEq (V i) := fun _ ↦ Classical.decEq _
+  let comp (D : LieModule.deltaDerivationSubmodule R L (⨁ i, V i) δ) (i : ι) :
+      LieModule.deltaDerivationSubmodule R L (V i) δ :=
+    LieModule.deltaDerivationSubmoduleMapRange (DirectSum.lieModuleComponent R ι L V i) δ D
+  let s : Finset L := (Module.Finite.fg_top (R := R) (M := L)).choose
+  have hs : Submodule.span R (s : Set L) = ⊤ := (Module.Finite.fg_top (R := R) (M := L)).choose_spec
+  let toF (D : LieModule.deltaDerivationSubmodule R L (⨁ i, V i) δ) :
+      ⨁ i, LieModule.deltaDerivationSubmodule R L (V i) δ :=
+    ∑ i ∈ s.biUnion fun x ↦ (D.1 x).support, DirectSum.of _ i (comp D i)
+  have htoF (D : LieModule.deltaDerivationSubmodule R L (⨁ i, V i) δ) (j : ι) :
+      toF D j = comp D j := by
+    change DirectSum.component R ι (fun k ↦ LieModule.deltaDerivationSubmodule R L (V k) δ) j
+      (∑ i ∈ s.biUnion fun x ↦ (D.1 x).support, DirectSum.of _ i (comp D i)) = comp D j
+    rw [map_sum]
+    by_cases hj : j ∈ s.biUnion fun x ↦ (D.1 x).support
+    · rw [Finset.sum_eq_single j (fun i _ hij ↦ DirectSum.of_eq_of_ne i j _ hij.symm)
+        (fun h ↦ absurd hj h)]
+      exact DirectSum.of_eq_same j _
+    · rw [Finset.sum_eq_zero fun i hi ↦ DirectSum.of_eq_of_ne i j _ (fun h ↦ hj (h ▸ hi))]
+      symm; refine Subtype.ext (LinearMap.ext fun x ↦ ?_)
+      have hx : x ∈ Submodule.span R (s : Set L) := hs ▸ Submodule.mem_top
+      induction hx using Submodule.span_induction with
+      | mem y hy =>
+        have hyj : j ∉ (D.1 y).support := fun hm ↦ hj (Finset.mem_biUnion.mpr ⟨y, hy, hm⟩)
+        exact DFinsupp.notMem_support_iff.mp hyj
+      | zero => simp [comp]
+      | add _ _ _ _ ha hb => simp [comp, map_add, ha, hb]
+      | smul _ _ _ ha => simp [comp, map_smul, ha]
+  let invF (f : ⨁ i, LieModule.deltaDerivationSubmodule R L (V i) δ) :
+      LieModule.deltaDerivationSubmodule R L (⨁ i, V i) δ :=
+    ⟨{ toFun := fun x ↦ DFinsupp.mapRange
+         (fun _ (d : LieModule.deltaDerivationSubmodule R L (V _) δ) ↦ d.1 x) (fun _ ↦ rfl) f
+       map_add' := fun x y ↦ DFinsupp.ext fun i ↦ by simp [map_add]
+       map_smul' := fun r x ↦ DFinsupp.ext fun i ↦ by
+         simp only [RingHom.id_apply, DFinsupp.mapRange_apply, map_smul]; rfl },
+     LieModule.mem_deltaDerivationSubmodule_iff.mpr fun x y ↦ DFinsupp.ext fun i ↦ by
+       simp only [LinearMap.coe_mk, AddHom.coe_mk, DFinsupp.mapRange_apply]
+       exact (LieModule.mem_deltaDerivationSubmodule_iff.mp (f i).2) x y⟩
+  have hinvF (f : ⨁ i, LieModule.deltaDerivationSubmodule R L (V i) δ) (x : L) (j : ι) :
+      (invF f).1 x j = (f j).1 x := rfl
+  exact
+    { toFun := toF
+      invFun := invF
+      map_add' := fun D₁ D₂ ↦ DFinsupp.ext fun j ↦ by
+        rw [DFinsupp.add_apply, htoF, htoF, htoF]; exact map_add _ D₁ D₂
+      map_smul' := fun r D ↦ DFinsupp.ext fun j ↦ by
+        rw [RingHom.id_apply, DFinsupp.smul_apply, htoF, htoF]; exact map_smul _ r D
+      left_inv := fun D ↦ Subtype.ext (LinearMap.ext fun x ↦ DFinsupp.ext fun j ↦ by
+        rw [hinvF, htoF]; rfl)
+      right_inv := fun f ↦ DFinsupp.ext fun j ↦ Subtype.ext (LinearMap.ext fun x ↦ by
+        rw [htoF]; exact hinvF f x j) }
+
 section Internal
-variable (W : Type*) [Fintype ι] [DecidableEq ι] [AddCommGroup W] [Module R W]
+variable (W : Type*) [DecidableEq ι] [AddCommGroup W] [Module R W]
   [LieRingModule L W] [LieModule R L W]
   (N : ι → LieSubmodule R L W) (hN : DirectSum.IsInternal fun i ↦ (N i).toSubmodule)
 
-/-- **Lemma 1 (`\label{lemma-dirsum}`, internal direct sum)**: for an internal direct sum of
+/-- **Lemma 1 (internal direct sum, finite index)**: for a finite internal direct sum of
 `L`-submodules `N i ≤ V`, `Der_δ(L, V)` is `R`-linearly equivalent to `⨁ i, Der_δ(L, N i)`. -/
-noncomputable def derDeltaIsInternalEquiv (δ : R) :
+noncomputable def derDeltaIsInternalEquiv [Fintype ι] (δ : R) :
     LieModule.deltaDerivationSubmodule R L W δ ≃ₗ[R]
       ⨁ i, LieModule.deltaDerivationSubmodule R L (N i) δ :=
   LieModule.deltaDerivationSubmoduleIsInternalEquiv R L W N hN δ
 
 /-- Projection evaluation for `derDeltaIsInternalEquiv`. -/
-@[simp] theorem derDeltaIsInternalEquiv_apply_coe (δ : R)
+@[simp] theorem derDeltaIsInternalEquiv_apply_coe [Fintype ι] (δ : R)
     (D : LieModule.deltaDerivationSubmodule R L W δ) (i : ι) (x : L) :
     ((derDeltaIsInternalEquiv R L W N hN δ D i : L →ₗ[R] N i) x : W) =
       hN.lieModuleProjection i (D.1 x) :=
   LieModule.deltaDerivationSubmoduleIsInternalEquiv_apply_coe R L W N hN δ D i x
 
 /-- Inverse evaluation for `derDeltaIsInternalEquiv`. -/
-@[simp] theorem derDeltaIsInternalEquiv_symm_apply (δ : R)
+@[simp] theorem derDeltaIsInternalEquiv_symm_apply [Fintype ι] (δ : R)
     (f : ⨁ i, LieModule.deltaDerivationSubmodule R L (N i) δ) (x : L) :
     ((derDeltaIsInternalEquiv R L W N hN δ).symm f : L →ₗ[R] W) x = ∑ i, ((f i).1 x : W) :=
   LieModule.deltaDerivationSubmoduleIsInternalEquiv_symm_apply R L W N hN δ f x
+
+/-- **Lemma 1 (internal direct sum, finitely generated `L`)**: for a finitely generated `R`-module
+Lie algebra `L` and an arbitrary (possibly infinite) internal direct sum of `L`-submodules
+`N i ≤ V`, `Der_δ(L, V)` is `R`-linearly equivalent to `⨁ i, Der_δ(L, N i)`. -/
+noncomputable def derDeltaIsInternalEquivOfFinite [Module.Finite R L] (δ : R) :
+    LieModule.deltaDerivationSubmodule R L W δ ≃ₗ[R]
+      ⨁ i, LieModule.deltaDerivationSubmodule R L (N i) δ :=
+  (LieModule.deltaDerivationSubmoduleCongrRight (DirectSum.lieModuleEquivOfIsInternal N hN).symm
+    δ).trans (derDeltaDirectSumEquivOfFinite R L (fun i ↦ N i) δ)
 
 end Internal
 end Lemma1
@@ -269,7 +342,7 @@ def derDeltaProdEquiv {δ : R} (hδ : IsUnit δ) :
 
 end CommRingProd
 
-/-- **Lemma 2 (`\label{lemma-sumalg}`, field form)**: specialization of `derDeltaProdEquiv` over
+/-- **Lemma 2 (field form)**: specialization of `derDeltaProdEquiv` over
 a field `K` for `δ ≠ 0`. -/
 def derDeltaProdEquivOfNeZero (K L₁ L₂ V : Type*) [Field K] [LieRing L₁] [LieAlgebra K L₁]
     [LieRing L₂] [LieAlgebra K L₂] [AddCommGroup V] [Module K V]
@@ -321,443 +394,15 @@ variable (K L₁ L₂ V₁ V₂ : Type*) [Field K]
   [AddCommGroup V₁] [Module K V₁] [LieRingModule L₁ V₁] [LieModule K L₁ V₁]
   [AddCommGroup V₂] [Module K V₂] [LieRingModule L₂ V₂] [LieModule K L₂ V₂]
 
-private noncomputable def coordRightLieHom {ι₂ : Type*} [DecidableEq ι₂]
-    (b₂ : Module.Basis ι₂ K V₂) (j : ι₂) :
-    LieModule.Pullback (LieHom.inl K L₁ L₂) (LieModule.ExtTensor K V₁ V₂) →ₗ⁅K,L₁⁆ V₁ where
-  toFun t := ((TensorProduct.finsuppScalarRight K K V₁ ι₂)
-    ((TensorProduct.congr (LinearEquiv.refl K V₁) b₂.repr)
-      (LieModule.equivTensorProduct K V₁ V₂
-        (LieModule.Pullback.equiv (LieHom.inl K L₁ L₂) t)))) j
-  map_add' _ _ := by simp
-  map_smul' _ _ := by simp
-  map_lie' {x₁ t} := by
-    simp only [LieModule.Pullback.equiv_lie, LieHom.inl_apply]
-    generalize LieModule.Pullback.equiv (LieHom.inl K L₁ L₂) t = s
-    refine LieModule.ExtTensor.induction_on s (by simp) (fun _ _ ↦ by simp [lie_smul])
-      (fun _ _ ha hb ↦ by simp only [lie_add, map_add, Finsupp.add_apply, ha, hb])
-
-private lemma coordRightLieHom_extTmul {ι₂ : Type*} [DecidableEq ι₂]
-    (b₂ : Module.Basis ι₂ K V₂) (j : ι₂) (v₁ : V₁) (v₂ : V₂) :
-    coordRightLieHom K L₁ L₂ V₁ V₂ b₂ j
-      ((LieModule.Pullback.equiv (LieHom.inl K L₁ L₂)).symm (LieModule.extTmul K v₁ v₂)) =
-      b₂.repr v₂ j • v₁ := by simp [coordRightLieHom]
-
-private def insertRightLieHom (v₂ : V₂) :
-    V₁ →ₗ⁅K,L₁⁆ LieModule.Pullback (LieHom.inl K L₁ L₂) (LieModule.ExtTensor K V₁ V₂) where
-  toFun v₁ := (LieModule.Pullback.equiv (LieHom.inl K L₁ L₂)).symm (LieModule.extTmul K v₁ v₂)
-  map_add' _ _ := by simp
-  map_smul' _ _ := by simp
-  map_lie' := by
-    intro _ _; apply (LieModule.Pullback.equiv (LieHom.inl K L₁ L₂)).injective; simp
-
-private noncomputable def derDeltaPullbackInlEquiv [FiniteDimensional K V₂] (δ : K) :
-    LieModule.deltaDerivationSubmodule K L₁
-      (LieModule.Pullback (LieHom.inl K L₁ L₂) (LieModule.ExtTensor K V₁ V₂)) δ ≃ₗ[K]
-      LieModule.deltaDerivationSubmodule K L₁ V₁ δ ⊗[K] V₂ :=
-  let b₂ := Module.finBasis K V₂
-  let toF :
-      LieModule.deltaDerivationSubmodule K L₁
-        (LieModule.Pullback (LieHom.inl K L₁ L₂) (LieModule.ExtTensor K V₁ V₂)) δ →ₗ[K]
-        LieModule.deltaDerivationSubmodule K L₁ V₁ δ ⊗[K] V₂ :=
-    { toFun := fun Δ₁ ↦ ∑ j : Fin (Module.finrank K V₂),
-        (LieModule.deltaDerivationSubmoduleMapRange
-          (coordRightLieHom K L₁ L₂ V₁ V₂ b₂ j) δ Δ₁) ⊗ₜ[K] b₂ j
-      map_add' _ _ := by simp only [map_add, TensorProduct.add_tmul, Finset.sum_add_distrib]
-      map_smul' _ _ := by
-        simp only [map_smul, TensorProduct.smul_tmul', RingHom.id_apply, Finset.smul_sum] }
-  let invF :
-      LieModule.deltaDerivationSubmodule K L₁ V₁ δ ⊗[K] V₂ →ₗ[K]
-        LieModule.deltaDerivationSubmodule K L₁
-          (LieModule.Pullback (LieHom.inl K L₁ L₂) (LieModule.ExtTensor K V₁ V₂)) δ :=
-    TensorProduct.lift (LinearMap.mk₂ K
-      (fun D₁ v₂ ↦
-        LieModule.deltaDerivationSubmoduleMapRange (insertRightLieHom K L₁ L₂ V₁ V₂ v₂) δ D₁)
-      (fun _ _ _ ↦ by simp) (fun _ _ _ ↦ by simp)
-      (fun _ _ _ ↦ Subtype.ext (LinearMap.ext fun _ ↦ by simp [insertRightLieHom]))
-      (fun _ _ _ ↦ Subtype.ext (LinearMap.ext fun _ ↦ by simp [insertRightLieHom])))
-  LinearEquiv.ofLinearMap toF invF
-    (TensorProduct.ext' fun D₁ v₂ ↦ by
-      simp only [LinearMap.comp_apply, LinearMap.id_apply, toF, invF, TensorProduct.lift.tmul,
-        LinearMap.mk₂_apply]
-      have hterm (j : Fin (Module.finrank K V₂)) :
-          LieModule.deltaDerivationSubmoduleMapRange (coordRightLieHom K L₁ L₂ V₁ V₂ b₂ j) δ
-            (LieModule.deltaDerivationSubmoduleMapRange
-              (insertRightLieHom K L₁ L₂ V₁ V₂ v₂) δ D₁) = b₂.repr v₂ j • D₁ :=
-        Subtype.ext (LinearMap.ext fun _ ↦ by simp [insertRightLieHom, coordRightLieHom_extTmul])
-      calc ∑ j, (LieModule.deltaDerivationSubmoduleMapRange
-              (coordRightLieHom K L₁ L₂ V₁ V₂ b₂ j) δ
-              (LieModule.deltaDerivationSubmoduleMapRange
-                (insertRightLieHom K L₁ L₂ V₁ V₂ v₂) δ D₁)) ⊗ₜ[K] b₂ j
-          = ∑ j, (b₂.repr v₂ j • D₁) ⊗ₜ[K] b₂ j := by simp_rw [hterm]
-        _ = ∑ j, D₁ ⊗ₜ[K] (b₂.repr v₂ j • b₂ j) :=
-              Finset.sum_congr rfl fun j _ ↦ TensorProduct.smul_tmul _ _ _
-        _ = D₁ ⊗ₜ[K] (∑ j, b₂.repr v₂ j • b₂ j) := (TensorProduct.tmul_sum _ _ _).symm
-        _ = D₁ ⊗ₜ[K] v₂ := by rw [b₂.sum_repr])
-    (LinearMap.ext fun Δ₁ ↦ Subtype.ext (LinearMap.ext fun x₁ ↦ by
-      simp only [LinearMap.comp_apply, LinearMap.id_apply, toF, invF, map_sum,
-        TensorProduct.lift.tmul, LinearMap.mk₂_apply, Submodule.coe_sum, LinearMap.sum_apply,
-        LieModule.deltaDerivationSubmoduleMapRange_apply, insertRightLieHom,
-        LieModuleHom.coe_mk, LinearMap.coe_mk, AddHom.coe_mk]
-      apply (LieModule.Pullback.equiv (LieHom.inl K L₁ L₂)).injective
-      simp only [map_sum, LinearEquiv.apply_symm_apply]
-      have hterm_eval (j : Fin (Module.finrank K V₂)) (t : LieModule.ExtTensor K V₁ V₂) :
-          coordRightLieHom K L₁ L₂ V₁ V₂ b₂ j
-            ((LieModule.Pullback.equiv (LieHom.inl K L₁ L₂)).symm t) =
-            ((TensorProduct.finsuppScalarRight K K V₁ (Fin (Module.finrank K V₂)))
-              ((TensorProduct.congr (LinearEquiv.refl K V₁) b₂.repr)
-                (LieModule.equivTensorProduct K V₁ V₂ t))) j := by simp [coordRightLieHom]
-      have hrewrite : Δ₁.1 x₁ = (LieModule.Pullback.equiv (LieHom.inl K L₁ L₂)).symm
-          (LieModule.Pullback.equiv (LieHom.inl K L₁ L₂) (Δ₁.1 x₁)) :=
-        (LinearEquiv.symm_apply_apply _ _).symm
-      rw [hrewrite]; generalize LieModule.Pullback.equiv (LieHom.inl K L₁ L₂) (Δ₁.1 x₁) = t
-      simp_rw [hterm_eval]
-      induction t using LieModule.ExtTensor.induction_on with
-      | zero => simp
-      | tmul v₁ v₂ =>
-        simp only [LieModule.equivTensorProduct_extTmul, TensorProduct.congr_tmul,
-          LinearEquiv.refl_apply, TensorProduct.finsuppScalarRight_apply_tmul_apply, map_smul,
-          LinearMap.smul_apply, LinearEquiv.apply_symm_apply]
-        simp_rw [← map_smul (LieModule.extTmul K v₁)]
-        rw [← map_sum (LieModule.extTmul K v₁), b₂.sum_repr]
-      | add a b ha hb =>
-        simp only [map_add, Finsupp.add_apply, LinearMap.add_apply,
-          Finset.sum_add_distrib, ha, hb]))
-
-private noncomputable def derDeltaPullbackInrEquiv [FiniteDimensional K V₁] (δ : K) :
-    LieModule.deltaDerivationSubmodule K L₂
-      (LieModule.Pullback (LieHom.inr K L₁ L₂) (LieModule.ExtTensor K V₁ V₂)) δ ≃ₗ[K]
-      V₁ ⊗[K] LieModule.deltaDerivationSubmodule K L₂ V₂ δ :=
-  let eL : L₂ ≃ₗ⁅K⁆ L₂ := LieEquiv.refl
-  let eMod :
-      LieModule.Pullback (LieHom.inr K L₁ L₂) (LieModule.ExtTensor K V₁ V₂) ≃ₗ[K]
-        LieModule.Pullback (LieHom.inl K L₂ L₁) (LieModule.ExtTensor K V₂ V₁) :=
-    (LieModule.Pullback.equiv (LieHom.inr K L₁ L₂)).trans <|
-      (LieModule.equivTensorProduct K V₁ V₂).trans <|
-        (TensorProduct.comm K V₁ V₂).trans <|
-          (LieModule.equivTensorProduct K V₂ V₁).symm.trans
-            (LieModule.Pullback.equiv (LieHom.inl K L₂ L₁)).symm
-  (LieModule.deltaDerivationSubmoduleCongr eL eMod (fun x₂ t ↦ by
-    apply (LieModule.Pullback.equiv (LieHom.inl K L₂ L₁)).injective
-    simp only [eMod, eL, LinearEquiv.trans_apply, LieModule.Pullback.equiv_lie,
-      LieHom.inr_apply, LieHom.inl_apply, LieEquiv.refl_apply]
-    generalize LieModule.Pullback.equiv (LieHom.inr K L₁ L₂) t = s
-    have hs : s = (LieModule.equivTensorProduct K V₁ V₂).symm
-        (LieModule.equivTensorProduct K V₁ V₂ s) := (LinearEquiv.symm_apply_apply _ _).symm
-    rw [hs]; generalize LieModule.equivTensorProduct K V₁ V₂ s = z
-    induction z using TensorProduct.inductionOn with
-    | tmul v₁ v₂ =>
-      simp [LieModule.equivTensorProduct_symm_tmul, LieModule.lie_extTmul, add_comm]
-    | add a b ha hb => simp [map_add, lie_add, ha, hb]) δ).trans
-    ((derDeltaPullbackInlEquiv K L₂ L₁ V₂ V₁ δ).trans (TensorProduct.comm K _ V₁))
-
-private lemma derDeltaPullbackInlEquiv_symm_tmul [FiniteDimensional K V₂] (δ : K)
-    (D₁ : LieModule.deltaDerivationSubmodule K L₁ V₁ δ) (v₂ : V₂) (x₁ : L₁) :
-    ((derDeltaPullbackInlEquiv K L₁ L₂ V₁ V₂ δ).symm (D₁ ⊗ₜ[K] v₂)).1 x₁ =
-      (LieModule.Pullback.equiv (LieHom.inl K L₁ L₂)).symm (LieModule.extTmul K (D₁.1 x₁) v₂) := rfl
-
-private lemma derDeltaPullbackInrEquiv_symm_tmul [FiniteDimensional K V₁] (δ : K)
-    (v₁ : V₁) (D₂ : LieModule.deltaDerivationSubmodule K L₂ V₂ δ) (x₂ : L₂) :
-    ((derDeltaPullbackInrEquiv K L₁ L₂ V₁ V₂ δ).symm (v₁ ⊗ₜ[K] D₂)).1 x₂ =
-      (LieModule.Pullback.equiv (LieHom.inr K L₁ L₂)).symm
-        (LieModule.extTmul K v₁ (D₂.1 x₂)) := by
-  apply (LieModule.Pullback.equiv (LieHom.inr K L₁ L₂)).injective
-  simp [derDeltaPullbackInrEquiv, derDeltaPullbackInlEquiv_symm_tmul]
-
-private lemma linearIndependent_family_annihilate_zero {K' α M : Type*} [Field K']
-    [AddCommGroup M] [Module K' M] {d : ℕ} {φ : Fin d → (α → K')}
-    (hφ : LinearIndependent K' φ) {m : Fin d → M}
-    (hsum : ∀ p : α, ∑ b : Fin d, φ b p • m b = 0) (b₀ : Fin d) : m b₀ = 0 := by
-  classical
-  let f : (Fin d → K') →ₗ[K'] (α → K') := Fintype.linearCombination K' φ
-  let S : Submodule K' (α → K') := LinearMap.range f
-  have hS_eq : S = Submodule.span K' (Set.range φ) := Fintype.range_linearCombination K' φ
-  have _ : FiniteDimensional K' S :=
-    hS_eq ▸ FiniteDimensional.span_of_finite K' (Set.finite_range φ)
-  let eS : (Fin d → K') ≃ₗ[K'] S := LinearEquiv.ofInjective f fun c₁ c₂ h ↦ funext fun i ↦ by
-    rw [← sub_eq_zero]
-    exact Fintype.linearIndependent_iff.mp hφ (c₁ - c₂)
-      (by simpa [f, Fintype.linearCombination_apply, sub_smul, sub_eq_zero] using h) i
-  let eval : α → (S →ₗ[K'] K') := fun p ↦
-    { toFun := fun s ↦ s.1 p, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
-  let E : Submodule K' (S →ₗ[K'] K') := Submodule.span K' (Set.range eval)
-  have hEtop : E = ⊤ := by
-    by_contra hEne
-    obtain ⟨W, hW⟩ := Submodule.exists_isCompl E
-    have hWnt : Nontrivial W := by
-      rw [Submodule.nontrivial_iff_ne_bot]; intro hbot
-      have hcod := hW.codisjoint; rw [hbot, codisjoint_bot] at hcod; exact hEne hcod
-    obtain ⟨w, hw⟩ := exists_ne (0 : W)
-    let eCompl := (Submodule.prodEquivOfIsCompl E W hW).symm
-    have hw0 : (w : S →ₗ[K'] K') ≠ 0 := Subtype.coe_ne_coe.mpr hw
-    have hex : ∃ s₀ : S, (w : S →ₗ[K'] K') s₀ ≠ 0 := by
-      by_contra h; push Not at h; exact hw0 (LinearMap.ext h)
-    obtain ⟨s₀, hs₀⟩ := hex
-    let evalS₀ : (S →ₗ[K'] K') →ₗ[K'] K' :=
-      { toFun := fun f ↦ f s₀, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
-    let π : (S →ₗ[K'] K') →ₗ[K'] K' :=
-      evalS₀.comp (W.subtype.comp ((LinearMap.snd K' E W).comp eCompl.toLinearMap))
-    let s₁ : S := (Module.evalEquiv K' S).symm π
-    have hs₁_ne : s₁ ≠ 0 := fun hs₁ ↦ by
-      have hπ0 : π = 0 := (Module.evalEquiv K' S).symm.injective (by simpa [s₁] using hs₁)
-      have hw_symm : eCompl.symm (0, w) = (w : S →ₗ[K'] K') := by simp [eCompl]
-      have hw_eq : eCompl (w : S →ₗ[K'] K') = (0, w) := (eCompl.symm_apply_eq.mp hw_symm).symm
-      have hπw : π (w : S →ₗ[K'] K') = 0 := by
-        have h0 := LinearMap.congr_fun hπ0 (w : S →ₗ[K'] K')
-        simpa using h0
-      have hπw' : (w : S →ₗ[K'] K') s₀ = 0 := by simpa [π, evalS₀, hw_eq] using hπw
-      exact hs₀ hπw'
-    have hs₁_zero : s₁ = 0 := by
-      apply Subtype.ext; funext p
-      have hev : eval p ∈ E := Submodule.subset_span ⟨p, rfl⟩
-      have hev_symm : eCompl.symm (⟨eval p, hev⟩, 0) = eval p := by simp [eCompl]
-      have hev_eq : eCompl (eval p) = (⟨eval p, hev⟩, 0) :=
-        (eCompl.symm_apply_eq.mp hev_symm).symm
-      have hπev : π (eval p) = 0 := by simp [π, evalS₀, hev_eq]
-      have hval : π (eval p) = (s₁ : α → K') p :=
-        (LinearMap.congr_fun ((Module.evalEquiv K' S).apply_symm_apply π) (eval p)).symm
-      rw [hval] at hπev; exact hπev
-    exact hs₁_ne hs₁_zero
-  let proj : S →ₗ[K'] K' := (LinearMap.proj b₀).comp eS.symm.toLinearMap
-  obtain ⟨c, hc⟩ :=
-    Finsupp.mem_span_range_iff_exists_finsupp.mp (hEtop ▸ Submodule.mem_top : proj ∈ E)
-  have hkronecker :
-      ∀ b : Fin d, ∑ p ∈ c.support, c p * φ b p = if b = b₀ then 1 else 0 := fun b ↦ by
-    have heS : (eS (Pi.single b 1) : S).1 = φ b := by change f (Pi.single b 1) = φ b; simp [f]
-    have h1 := LinearMap.congr_fun hc (eS (Pi.single b 1))
-    simp only [Finsupp.sum, LinearMap.sum_apply, LinearMap.smul_apply, eval, LinearMap.coe_mk,
-      AddHom.coe_mk, smul_eq_mul, proj, LinearMap.comp_apply, LinearEquiv.coe_coe,
-      LinearEquiv.symm_apply_apply, LinearMap.proj_apply, Pi.single_apply, heS] at h1
-    simpa [eq_comm] using h1
-  have htot : ∑ p ∈ c.support, c p • (∑ b : Fin d, φ b p • m b) = 0 :=
-    Finset.sum_eq_zero fun p _ ↦ by rw [hsum p, smul_zero]
-  simp_rw [Finset.smul_sum, smul_smul, Finset.sum_comm (s := c.support), ← Finset.sum_smul,
-    hkronecker, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq', Finset.mem_univ] at htot
-  simpa using htot
-
-private lemma finsupp_finset_sum_apply {ι α R : Type*} [Semiring R] (s : Finset ι)
-    (g : ι → α →₀ R) (a : α) : (∑ i ∈ s, g i) a = ∑ i ∈ s, g i a := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert x s hx _ => simp [Finset.sum_insert hx]
-
-private abbrev ExtCompat [FiniteDimensional K V₁] [FiniteDimensional K V₂] (δ : K)
-    {W₁ : Submodule K V₁} {W₂ : Submodule K V₂}
-    (u₁ : LieModule.deltaDerivationSubmodule K L₁ V₁ δ ⊗[K] W₂)
-    (u₂ : W₁ ⊗[K] LieModule.deltaDerivationSubmodule K L₂ V₂ δ) : Prop :=
-  ∀ (x₁ : L₁) (x₂ : L₂),
-    ⁅(x₁, (0 : L₂)), LieModule.Pullback.equiv (LieHom.inr K L₁ L₂)
-      (((derDeltaPullbackInrEquiv K L₁ L₂ V₁ V₂ δ).symm
-        (TensorProduct.map W₁.subtype LinearMap.id u₂)).1 x₂)⁆ =
-    ⁅((0 : L₁), x₂), LieModule.Pullback.equiv (LieHom.inl K L₁ L₂)
-      (((derDeltaPullbackInlEquiv K L₁ L₂ V₁ V₂ δ).symm
-        (TensorProduct.map LinearMap.id W₂.subtype u₁)).1 x₁)⁆
-
-private lemma non_inv_right_eq_zero [FiniteDimensional K V₁] [FiniteDimensional K V₂]
-    (hL₁ : LieAlgebra.derivedSeries K L₁ 1 = ⊤) {δ : K} (hδ : δ ≠ 1)
-    {W₁ : Submodule K V₁} {W₂ : Submodule K V₂}
-    (hW₂ : IsCompl (LieModule.maxTrivSubmodule K L₂ V₂).toSubmodule W₂)
-    (u₁ : LieModule.deltaDerivationSubmodule K L₁ V₁ δ ⊗[K] W₂)
-    (u₂ : W₁ ⊗[K] LieModule.deltaDerivationSubmodule K L₂ V₂ δ)
-    (hcompat : ExtCompat K L₁ L₂ V₁ V₂ δ u₁ u₂) : u₁ = 0 := by
-  have _ : FiniteDimensional K W₁ := FiniteDimensional.of_injective W₁.subtype Subtype.val_injective
-  have _ : FiniteDimensional K W₂ := FiniteDimensional.of_injective W₂.subtype Subtype.val_injective
-  let bW₁ := Module.finBasis K W₁; let bW₂ := Module.finBasis K W₂
-  let bV₁ := Module.finBasis K V₁; let bV₂ := Module.finBasis K V₂
-  let D₁Space := LieModule.deltaDerivationSubmodule K L₁ V₁ δ
-  let D₂Space := LieModule.deltaDerivationSubmodule K L₂ V₂ δ
-  let e1 := derDeltaPullbackInlEquiv K L₁ L₂ V₁ V₂ δ
-  let e2 := derDeltaPullbackInrEquiv K L₁ L₂ V₁ V₂ δ
-  let eCoordR := (TensorProduct.congr (LinearEquiv.refl K D₁Space) bW₂.repr).trans
-    (TensorProduct.finsuppScalarRight K K D₁Space _)
-  let A₁ : Fin (Module.finrank K W₂) → D₁Space := fun b ↦ eCoordR u₁ b
-  have hu₁ : u₁ = ∑ b, A₁ b ⊗ₜ[K] bW₂ b := by
-    apply eCoordR.injective; ext b; simp [eCoordR, A₁, Finsupp.single_apply]
-  let eCoordL := (TensorProduct.congr bW₁.repr (LinearEquiv.refl K D₂Space)).trans
-    (TensorProduct.finsuppScalarLeft K D₂Space _)
-  let B₂ : Fin (Module.finrank K W₁) → D₂Space := fun a ↦ eCoordL u₂ a
-  have hu₂ : u₂ = ∑ a, bW₁ a ⊗ₜ[K] B₂ a := by
-    apply eCoordL.injective; ext a; simp [eCoordL, B₂, Finsupp.single_apply]
-  have hLHS_eval (x₂ : L₂) :
-      LieModule.Pullback.equiv (LieHom.inr K L₁ L₂)
-        ((e2.symm (TensorProduct.map W₁.subtype LinearMap.id (∑ a, bW₁ a ⊗ₜ[K] B₂ a))).1 x₂) =
-        ∑ a, LieModule.extTmul K (bW₁ a : V₁) ((B₂ a).1 x₂) := by
-    simp only [e2, map_sum, TensorProduct.map_tmul, Submodule.coe_subtype, LinearMap.id_apply,
-      Submodule.coe_sum, LinearMap.sum_apply, derDeltaPullbackInrEquiv_symm_tmul,
-      LinearEquiv.apply_symm_apply]
-  have hRHS_eval (x₁ : L₁) :
-      LieModule.Pullback.equiv (LieHom.inl K L₁ L₂)
-        ((e1.symm (TensorProduct.map LinearMap.id W₂.subtype (∑ b, A₁ b ⊗ₜ[K] bW₂ b))).1 x₁) =
-        ∑ b, LieModule.extTmul K ((A₁ b).1 x₁) (bW₂ b : V₂) := by
-    simp only [e1, map_sum, TensorProduct.map_tmul, Submodule.coe_subtype, LinearMap.id_apply,
-      Submodule.coe_sum, LinearMap.sum_apply, derDeltaPullbackInlEquiv_symm_tmul,
-      LinearEquiv.apply_symm_apply]
-  let φ : Fin (Module.finrank K W₂) → (L₂ × Fin (Module.finrank K V₂) → K) :=
-    fun b q ↦ bV₂.repr ⁅q.1, (bW₂ b : V₂)⁆ q.2
-  have hφ : LinearIndependent K φ := by
-    rw [Fintype.linearIndependent_iff]; intro c hc
-    have hlin_comb : ∀ x₂ : L₂, ⁅x₂, ((∑ b, c b • bW₂ b : W₂) : V₂)⁆ = 0 := fun x₂ ↦ by
-      apply bV₂.repr.injective; ext k
-      have hck := congrFun hc (x₂, k)
-      simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply, φ] at hck
-      rw [Submodule.coe_sum, lie_sum, map_sum, finsupp_finset_sum_apply, map_zero,
-        Finsupp.zero_apply]
-      refine Eq.trans (Finset.sum_congr rfl fun b _ ↦ ?_) hck
-      rw [Submodule.coe_smul_of_tower, lie_smul, map_smul, Finsupp.smul_apply, smul_eq_mul]
-    have hmem : ((∑ b, c b • bW₂ b : W₂) : V₂) ∈
-        (LieModule.maxTrivSubmodule K L₂ V₂).toSubmodule :=
-      (LieModule.mem_maxTrivSubmodule K L₂ V₂ _).mpr hlin_comb
-    have hbot : (∑ b, c b • bW₂ b : W₂) = 0 := by
-      have hinf : ((∑ b, c b • bW₂ b : W₂) : V₂) ∈
-          (LieModule.maxTrivSubmodule K L₂ V₂).toSubmodule ⊓ W₂ := ⟨hmem, Submodule.coe_mem _⟩
-      rw [hW₂.inf_eq_bot, Submodule.mem_bot] at hinf; exact Subtype.ext hinf
-    exact Fintype.linearIndependent_iff.mp bW₂.linearIndependent c hbot
-  have hA₁ : ∀ b, A₁ b = 0 := by
-    refine linearIndependent_family_annihilate_zero hφ fun ⟨x₂, k⟩ ↦ ?_
-    refine Subtype.ext (LinearMap.ext fun x₁ ↦ ?_)
-    let D₁' : L₁ →ₗ[K] V₁ := ∑ b, φ b (x₂, k) • (A₁ b).1
-    have hD₁'_delta : LieModule.IsDeltaDerivation δ D₁' := by
-      have hmem : D₁' ∈ D₁Space := by simpa [D₁'] using (∑ b, φ b (x₂, k) • A₁ b : D₁Space).2
-      exact LieModule.mem_deltaDerivationSubmodule_iff.mp hmem
-    let u₁_vec : V₁ := ∑ a, (bV₂.repr ((B₂ a).1 x₂) k) • (bW₁ a : V₁)
-    have hD₁'_eq_inner : D₁' = LieModule.innerDeltaDerivation K L₁ u₁_vec := by
-      refine LinearMap.ext fun y₁ ↦ bV₁.repr.injective (Finsupp.ext fun i₀ ↦ ?_)
-      let proj : LieModule.ExtTensor K V₁ V₂ →ₗ[K] K := (TensorProduct.lid K K).toLinearMap.comp
-        ((TensorProduct.map (bV₁.coord i₀) (bV₂.coord k)).comp
-          (LieModule.equivTensorProduct K V₁ V₂).toLinearMap)
-      have hproj_tmul (v₁ : V₁) (v₂ : V₂) :
-          proj (LieModule.extTmul K v₁ v₂) = bV₁.repr v₁ i₀ * bV₂.repr v₂ k := by
-        simp [proj, Module.Basis.coord_apply]
-      have hcy : ∑ b, (bV₂.repr ⁅x₂, (bW₂ b : V₂)⁆ k) * (bV₁.repr ((A₁ b).1 y₁) i₀) =
-          ∑ a, (bV₂.repr ((B₂ a).1 x₂) k) * (bV₁.repr ⁅y₁, (bW₁ a : V₁)⁆ i₀) := by
-        have hcy0 := congrArg proj (hcompat y₁ x₂)
-        rw [hu₁, hu₂, hLHS_eval x₂, hRHS_eval y₁, lie_sum, lie_sum, map_sum, map_sum] at hcy0
-        simp only [LieModule.lie_extTmul, zero_lie, map_zero, LinearMap.zero_apply,
-          zero_add, add_zero, hproj_tmul] at hcy0
-        exact (Finset.sum_congr rfl fun b _ ↦ mul_comm _ _).trans
-          (hcy0.symm.trans (Finset.sum_congr rfl fun a _ ↦ mul_comm _ _))
-      dsimp only [D₁', u₁_vec, LieModule.innerDeltaDerivation_apply]
-      rw [LinearMap.sum_apply, map_sum, finsupp_finset_sum_apply,
-        lie_sum, map_sum, finsupp_finset_sum_apply]
-      simp_rw [LinearMap.smul_apply, map_smul, lie_smul, map_smul, Finsupp.smul_apply, smul_eq_mul]
-      exact hcy
-    have hD₁'_zero : D₁' = 0 :=
-      hD₁'_delta.eq_zero_of_isDeltaDerivation_of_isDeltaDerivation_one_of_ne hL₁ hδ
-        (hD₁'_eq_inner ▸ LieModule.isDeltaDerivation_one_innerDeltaDerivation u₁_vec)
-    simpa [D₁'] using LinearMap.congr_fun hD₁'_zero x₁
-  rw [hu₁]; simp [hA₁]
-
-private lemma non_inv_left_eq_zero [FiniteDimensional K V₁] [FiniteDimensional K V₂]
-    (hL₂ : LieAlgebra.derivedSeries K L₂ 1 = ⊤) {δ : K} (hδ : δ ≠ 1)
-    {W₁ : Submodule K V₁} {W₂ : Submodule K V₂}
-    (hW₁ : IsCompl (LieModule.maxTrivSubmodule K L₁ V₁).toSubmodule W₁)
-    (u₁ : LieModule.deltaDerivationSubmodule K L₁ V₁ δ ⊗[K] W₂)
-    (u₂ : W₁ ⊗[K] LieModule.deltaDerivationSubmodule K L₂ V₂ δ)
-    (hcompat : ExtCompat K L₁ L₂ V₁ V₂ δ u₁ u₂) : u₂ = 0 := by
-  let swapExt : LieModule.ExtTensor K V₁ V₂ ≃ₗ[K] LieModule.ExtTensor K V₂ V₁ :=
-    (LieModule.equivTensorProduct K V₁ V₂).trans
-      ((TensorProduct.comm K V₁ V₂).trans (LieModule.equivTensorProduct K V₂ V₁).symm)
-  let u₁' := (TensorProduct.comm K _ W₂) u₁; let u₂' := (TensorProduct.comm K W₁ _) u₂
-  have hcompat' : ExtCompat K L₂ L₁ V₂ V₁ δ u₂' u₁' := fun x₂ x₁ ↦ by
-    have hL_eq : LieModule.Pullback.equiv (LieHom.inr K L₂ L₁)
-        (((derDeltaPullbackInrEquiv K L₂ L₁ V₂ V₁ δ).symm
-          (TensorProduct.map W₂.subtype LinearMap.id u₁')).1 x₁) =
-        swapExt (LieModule.Pullback.equiv (LieHom.inl K L₁ L₂)
-          (((derDeltaPullbackInlEquiv K L₁ L₂ V₁ V₂ δ).symm
-            (TensorProduct.map LinearMap.id W₂.subtype u₁)).1 x₁)) := by
-      clear hcompat; induction u₁ using TensorProduct.inductionOn with
-      | tmul D₁ w₂ => simp [swapExt, u₁', derDeltaPullbackInrEquiv_symm_tmul,
-          derDeltaPullbackInlEquiv_symm_tmul]
-      | add a b ha hb =>
-        simp only [u₁', map_add, Submodule.coe_add, LinearMap.add_apply]; rw [ha, hb]
-    have hR_eq : LieModule.Pullback.equiv (LieHom.inl K L₂ L₁)
-        (((derDeltaPullbackInlEquiv K L₂ L₁ V₂ V₁ δ).symm
-          (TensorProduct.map LinearMap.id W₁.subtype u₂')).1 x₂) =
-        swapExt (LieModule.Pullback.equiv (LieHom.inr K L₁ L₂)
-          (((derDeltaPullbackInrEquiv K L₁ L₂ V₁ V₂ δ).symm
-            (TensorProduct.map W₁.subtype LinearMap.id u₂)).1 x₂)) := by
-      clear hcompat; induction u₂ using TensorProduct.inductionOn with
-      | tmul w₁ D₂ => simp [swapExt, u₂', derDeltaPullbackInrEquiv_symm_tmul,
-          derDeltaPullbackInlEquiv_symm_tmul]
-      | add a b ha hb =>
-        simp only [u₂', map_add, Submodule.coe_add, LinearMap.add_apply]; rw [ha, hb]
-    have hswap_lie : ∀ (y₁ : L₁) (y₂ : L₂) (t : LieModule.ExtTensor K V₁ V₂),
-        swapExt ⁅(y₁, y₂), t⁆ = ⁅(y₂, y₁), swapExt t⁆ := fun y₁ y₂ t ↦ by
-      induction t using LieModule.ExtTensor.induction_on with
-      | zero => simp [swapExt]
-      | tmul v₁ v₂ => simp [swapExt, LieModule.lie_extTmul, add_comm]
-      | add a b ha hb => simp only [lie_add, map_add]; rw [ha, hb]
-    rw [hL_eq, hR_eq, ← hswap_lie, ← hswap_lie]; exact congrArg swapExt (hcompat x₁ x₂).symm
-  have hu₂'0 := non_inv_right_eq_zero K L₂ L₁ V₂ V₁ hL₂ hδ hW₁ u₂' u₁' hcompat'
-  exact (TensorProduct.comm K W₁ _).injective (hu₂'0.trans (map_zero _).symm)
-
 private def tensorProdRight (K' A B C : Type*) [Field K']
     [AddCommGroup A] [Module K' A] [AddCommGroup B] [Module K' B] [AddCommGroup C] [Module K' C] :
     A ⊗[K'] (B × C) ≃ₗ[K'] (A ⊗[K'] B) × (A ⊗[K'] C) :=
-  LinearEquiv.ofLinearMap
-    ((TensorProduct.map (LinearMap.id : A →ₗ[K'] A) (LinearMap.fst K' B C)).prod
-      (TensorProduct.map (LinearMap.id : A →ₗ[K'] A) (LinearMap.snd K' B C)))
-    ((TensorProduct.map (LinearMap.id : A →ₗ[K'] A) (LinearMap.inl K' B C)).coprod
-      (TensorProduct.map (LinearMap.id : A →ₗ[K'] A) (LinearMap.inr K' B C)))
-    (LinearMap.ext fun ⟨x, y⟩ ↦ Prod.ext
-      (by have hx : (TensorProduct.map (LinearMap.id : A →ₗ[K'] A) (LinearMap.fst K' B C))
-              ((TensorProduct.map (LinearMap.id : A →ₗ[K'] A) (LinearMap.inl K' B C)) x) = x := by
-            clear y; induction x using TensorProduct.inductionOn <;> simp_all
-          have hy : (TensorProduct.map (LinearMap.id : A →ₗ[K'] A) (LinearMap.fst K' B C))
-              ((TensorProduct.map (LinearMap.id : A →ₗ[K'] A) (LinearMap.inr K' B C)) y) = 0 := by
-            clear hx x; induction y using TensorProduct.inductionOn <;> simp_all
-          simp [hx, hy])
-      (by have hx : (TensorProduct.map (LinearMap.id : A →ₗ[K'] A) (LinearMap.snd K' B C))
-              ((TensorProduct.map (LinearMap.id : A →ₗ[K'] A) (LinearMap.inl K' B C)) x) = 0 := by
-            clear y; induction x using TensorProduct.inductionOn <;> simp_all
-          have hy : (TensorProduct.map (LinearMap.id : A →ₗ[K'] A) (LinearMap.snd K' B C))
-              ((TensorProduct.map (LinearMap.id : A →ₗ[K'] A) (LinearMap.inr K' B C)) y) = y := by
-            clear hx x; induction y using TensorProduct.inductionOn <;> simp_all
-          simp [hx, hy]))
-    (TensorProduct.ext' fun a ⟨b, c⟩ ↦ by simp [← TensorProduct.tmul_add])
+  TensorProduct.prodRight K' K' A B C
 
 private def tensorProdLeft (K' A B C : Type*) [Field K']
     [AddCommGroup A] [Module K' A] [AddCommGroup B] [Module K' B] [AddCommGroup C] [Module K' C] :
     (A × B) ⊗[K'] C ≃ₗ[K'] (A ⊗[K'] C) × (B ⊗[K'] C) :=
-  (TensorProduct.comm K' (A × B) C).trans ((tensorProdRight K' C A B).trans
-    (LinearEquiv.prodCongr (TensorProduct.comm K' C A) (TensorProduct.comm K' C B)))
-
-private lemma compat_inv_of_maxTriv [FiniteDimensional K V₁] [FiniteDimensional K V₂] (δ : K)
-    (q₁ : LieModule.deltaDerivationSubmodule K L₁ V₁ δ ⊗[K]
-      (LieModule.maxTrivSubmodule K L₂ V₂).toSubmodule)
-    (q₂ : (LieModule.maxTrivSubmodule K L₁ V₁).toSubmodule ⊗[K]
-      LieModule.deltaDerivationSubmodule K L₂ V₂ δ) (x₁ : L₁) (x₂ : L₂) :
-    ⁅(x₁, (0 : L₂)), LieModule.Pullback.equiv (LieHom.inr K L₁ L₂)
-      (((derDeltaPullbackInrEquiv K L₁ L₂ V₁ V₂ δ).symm
-        (TensorProduct.map (LieModule.maxTrivSubmodule K L₁ V₁).toSubmodule.subtype
-          LinearMap.id q₂)).1 x₂)⁆ =
-    ⁅((0 : L₁), x₂), LieModule.Pullback.equiv (LieHom.inl K L₁ L₂)
-      (((derDeltaPullbackInlEquiv K L₁ L₂ V₁ V₂ δ).symm
-        (TensorProduct.map LinearMap.id
-          (LieModule.maxTrivSubmodule K L₂ V₂).toSubmodule.subtype q₁)).1 x₁)⁆ := by
-  have hLHS : ⁅(x₁, (0 : L₂)), LieModule.Pullback.equiv (LieHom.inr K L₁ L₂)
-      (((derDeltaPullbackInrEquiv K L₁ L₂ V₁ V₂ δ).symm
-        (TensorProduct.map (LieModule.maxTrivSubmodule K L₁ V₁).toSubmodule.subtype
-          LinearMap.id q₂)).1 x₂)⁆ = 0 := by
-    induction q₂ using TensorProduct.inductionOn with
-    | tmul m₁ D₂ =>
-      have hm₁ := (LieModule.mem_maxTrivSubmodule K L₁ V₁ (m₁ : V₁)).mp m₁.2 x₁
-      rw [TensorProduct.map_tmul, Submodule.coe_subtype, LinearMap.id_apply,
-        derDeltaPullbackInrEquiv_symm_tmul, LinearEquiv.apply_symm_apply]; simp [hm₁]
-    | add _ _ ha hb =>
-      simp only [map_add, Submodule.coe_add, LinearMap.add_apply, lie_add, ha, hb, add_zero]
-  have hRHS : ⁅((0 : L₁), x₂), LieModule.Pullback.equiv (LieHom.inl K L₁ L₂)
-      (((derDeltaPullbackInlEquiv K L₁ L₂ V₁ V₂ δ).symm
-        (TensorProduct.map LinearMap.id
-          (LieModule.maxTrivSubmodule K L₂ V₂).toSubmodule.subtype q₁)).1 x₁)⁆ = 0 := by
-    induction q₁ using TensorProduct.inductionOn with
-    | tmul D₁ m₂ =>
-      have hm₂ := (LieModule.mem_maxTrivSubmodule K L₂ V₂ (m₂ : V₂)).mp m₂.2 x₂
-      rw [TensorProduct.map_tmul, Submodule.coe_subtype, LinearMap.id_apply,
-        derDeltaPullbackInlEquiv_symm_tmul, LinearEquiv.apply_symm_apply]; simp [hm₂]
-    | add _ _ ha hb =>
-      simp only [map_add, Submodule.coe_add, LinearMap.add_apply, lie_add, ha, hb, add_zero]
-  exact hLHS.trans hRHS.symm
+  TensorProduct.prodLeft K' K' A B C
 
 private lemma split_tensor_right (K' A V : Type*) [Field K'] [AddCommGroup A] [Module K' A]
     [AddCommGroup V] [Module K' V] {M W : Submodule K' V} (hW : IsCompl M W) (z : A ⊗[K'] V) :
@@ -808,7 +453,7 @@ private lemma proj_left_inc (K' V B : Type*) [Field K'] [AddCommGroup V] [Module
   | tmul m b =>
     have hm : (M.prodEquivOfIsCompl W hW).symm (m : V) = (m, 0) :=
       (M.prodEquivOfIsCompl W hW).symm_apply_eq.mpr (by simp)
-    simp [hm, tensorProdLeft, tensorProdRight]
+    simp [hm, tensorProdLeft]
   | add _ _ hx hy => simp only [map_add, Prod.fst_add, hx, hy]
 
 private noncomputable def derDeltaExtTensorProdToF
@@ -925,7 +570,7 @@ private noncomputable def derDeltaExtTensorProdEquivOfCompl
         derDeltaExtTensorProdInvF, LinearMap.coe_mk, AddHom.coe_mk]
       change eProd.symm _ = D; rw [hpair]; exact eProd.symm_apply_apply D)
 
-/-- **Lemma 3 (`\label{lemma-n}`, binary case)**: for perfect Lie `K`-algebras `L₁, L₂`,
+/-- **Lemma 3 (binary case)**: for perfect Lie `K`-algebras `L₁, L₂`,
 finite-dimensional modules `V₁, V₂`, and `δ ≠ 1`, `Der_δ(L₁ × L₂, V₁ ⊗ V₂)` decomposes as
 `(Der_δ(L₁, V₁) ⊗ V₂^{L₂}) × (V₁^{L₁} ⊗ Der_δ(L₂, V₂))`. -/
 noncomputable def derDeltaExtTensorProdEquiv
@@ -1154,7 +799,7 @@ private noncomputable def derDeltaFactorSuccEquiv (δ : K) (i : Fin m) :
           δ hji).trans (derDeltaFactorNeEquiv K L V δ fun h ↦ hji (Fin.succ_injective _ h)).symm)
 end FactorSteps
 
-/-- **Lemma 3 (`\label{lemma-n}`, `n`-fold finite product case)**: for `m : ℕ`, perfect Lie
+/-- **Lemma 3 (`n`-fold finite product case)**: for `m : ℕ`, perfect Lie
 `K`-algebras `L : Fin m → Type v`, finite-dimensional `L i`-modules `V : Fin m → Type w`, and
 `δ ≠ 1`, `Der_δ(∀ i, L i, IterExtTensor K V)` is `K`-linearly equivalent to the direct sum over
 `i : Fin m` of the tensor products where factor `i` is `Der_δ(L i, V i)` and factors `j ≠ i`
@@ -1279,7 +924,7 @@ private lemma eq_bot_of_directSum_subsingleton {K : Type u} [Field K] {m : ℕ}
     (congrArg Subtype.val (@Subsingleton.elim _ e.toEquiv.subsingleton ⟨D, hD⟩ 0))
 
 section IrreduciblePi
-variable (K : Type u) [Field K] [IsAlgClosed K] {m : ℕ}
+variable (K : Type u) [Field K] {m : ℕ}
   (L : Fin m → Type v) [∀ j, LieRing (L j)] [∀ j, LieAlgebra K (L j)]
   (V : Fin m → Type w) [∀ j, AddCommGroup (V j)] [∀ j, Module K (V j)]
   [∀ j, LieRingModule (L j) (V j)] [∀ j, LieModule K (L j) (V j)]
@@ -1288,8 +933,8 @@ variable (K : Type u) [Field K] [IsAlgClosed K] {m : ℕ}
 
 include hL hδ
 
-omit [IsAlgClosed K] [∀ j, LieModule.IsIrreducible K (L j) (V j)] in
-/-- **Lemma 4 (`\label{lemma-4}`, part (i)(a))**: if every irreducible factor `V i` is a trivial
+omit [∀ j, LieModule.IsIrreducible K (L j) (V j)] in
+/-- **Lemma 4 (part (i)(a))**: if every irreducible factor `V i` is a trivial
 `L i`-module, then `Der_δ(∀ i, L i, IterExtTensor K V) = ⊥` for all `δ ≠ 1`. -/
 theorem derDeltaIterExtTensorPi_eq_bot_of_all_trivial
     (htriv : ∀ j : Fin m, LieModule.IsTrivial (L j) (V j)) :
@@ -1303,8 +948,7 @@ theorem derDeltaIterExtTensorPi_eq_bot_of_all_trivial
             hD).eq_zero_of_isTrivial_of_derivedSeries_eq_top (hL i))
       exact (derDeltaFactorSelfEquiv K L V δ i).toEquiv.subsingleton⟩
 
-omit [IsAlgClosed K] in
-/-- **Lemma 4 (`\label{lemma-4}`, part (i)(b))**: if at least two distinct irreducible factors
+/-- **Lemma 4 (part (i)(b))**: if at least two distinct irreducible factors
 `V i` and `V j` (`i ≠ j`) are nontrivial, then `Der_δ(∀ i, L i, IterExtTensor K V) = ⊥` for all
 `δ ≠ 1`. -/
 theorem derDeltaIterExtTensorPi_eq_bot_of_two_nontrivial
@@ -1320,7 +964,7 @@ theorem derDeltaIterExtTensorPi_eq_bot_of_two_nontrivial
     (maxTrivSubmodule_eq_bot_of_isIrreducible_of_not_isTrivial (K := K) hntj))
   exact (derDeltaFactorNeEquiv K L V δ hji).toEquiv.subsingleton
 
-/-- **Lemma 4 (`\label{lemma-4}`, part (ii))**: if a unique irreducible factor `V k` is nontrivial
+/-- **Lemma 4 (part (ii))**: if a unique irreducible factor `V k` is nontrivial
 while `V j` is trivial for every `j ≠ k`, then `Der_δ(∀ i, L i, IterExtTensor K V)` is
 `K`-linearly equivalent to `Der_δ(L k, V k)` for all `δ ≠ 1`. -/
 noncomputable def derDeltaIterExtTensorPiEquivSingle (k : Fin m)
@@ -1389,16 +1033,152 @@ theorem nonempty_lieModuleEquiv_adjoint_of_half_der {K L V : Type*} [Field K] [L
     (hD : ∀ x y : L, D ⁅x, y⁆ = ⁅x, D y⁆) (hDne : D ≠ 0) : Nonempty (L ≃ₗ⁅K,L⁆ V) :=
   LieModule.nonempty_lieModuleEquiv_adjoint_of_map_lie_eq hD hDne
 
-/-- **Lemma 7**: for an abelian Lie algebra `H` over an algebraically
-closed field `K`, a finite-dimensional semisimple `H`-module `V`, and `δ ≠ 0`, every
+private lemma exists_eq_inner_of_isLieAbelian_of_isIrreducible
+    {K H V : Type*} [Field K] [LieRing H] [LieAlgebra K H] [IsLieAbelian H]
+    [AddCommGroup V] [Module K V] [LieRingModule H V] [LieModule K H V]
+    [LieModule.IsIrreducible K H V] (hnt : ¬ LieModule.IsTrivial H V)
+    {δ : K} (hδ : δ ≠ 0) {D : H →ₗ[K] V} (hD : LieModule.IsDeltaDerivation δ D) :
+    ∃ v : V, ∀ x : H, D x = ⁅x, v⁆ := by
+  obtain ⟨x₀, w, hw⟩ : ∃ (x₀ : H) (w : V), ⁅x₀, w⁆ ≠ 0 := by
+    by_contra h; push Not at h; exact hnt ⟨h⟩
+  let T : V →ₗ⁅K, H⁆ V :=
+    { toFun := fun u ↦ ⁅x₀, u⁆, map_add' := fun _ _ ↦ lie_add _ _ _,
+      map_smul' := fun _ _ ↦ lie_smul _ _ _,
+      map_lie' := fun {y u} ↦ by rw [leibniz_lie, trivial_lie_zero H H x₀ y, zero_lie, zero_add] }
+  have hTker : T.ker = ⊥ := (IsSimpleOrder.eq_bot_or_eq_top T.ker).resolve_right fun htop ↦
+    hw (LieModuleHom.mem_ker.mp (htop ▸ LieSubmodule.mem_top w))
+  have hTrange : T.range = ⊤ := (IsSimpleOrder.eq_bot_or_eq_top T.range).resolve_left fun hbot ↦ by
+    have hmem : ⁅x₀, w⁆ ∈ T.range := ⟨w, rfl⟩
+    rw [hbot] at hmem
+    exact hw ((LieSubmodule.mem_bot _).mp hmem)
+  obtain ⟨v, hv⟩ : D x₀ ∈ T.range := hTrange ▸ LieSubmodule.mem_top (D x₀)
+  refine ⟨v, fun y ↦ sub_eq_zero.mp ?_⟩
+  have hmem : D y - ⁅y, v⁆ ∈ T.ker := by
+    rw [LieModuleHom.mem_ker, map_sub, sub_eq_zero]
+    change ⁅x₀, D y⁆ = ⁅x₀, ⁅y, v⁆⁆
+    rw [hD.lie_apply_comm_of_isLieAbelian hδ x₀ y, ← hv, leibniz_lie,
+      trivial_lie_zero H H x₀ y, zero_lie, zero_add]
+    rfl
+  rw [hTker] at hmem
+  exact (LieSubmodule.mem_bot _).mp hmem
+
+private lemma exists_add_inner_of_isInternal_isIrreducible_finset
+    {K H V ι : Type*} [Field K] [LieRing H] [LieAlgebra K H] [IsLieAbelian H]
+    [AddCommGroup V] [Module K V] [LieRingModule H V] [LieModule K H V] [DecidableEq ι]
+    (N : ι → LieSubmodule K H V) (hInt : DirectSum.IsInternal fun i ↦ (N i).toSubmodule)
+    (hirr : ∀ i, LieModule.IsIrreducible K H (N i)) {δ : K} (hδ : δ ≠ 0) {D : H →ₗ[K] V}
+    (hD : LieModule.IsDeltaDerivation δ D) (F : Finset ι)
+    (hF : ∀ i ∉ F, ∀ x : H, ((DirectSum.lieModuleEquivOfIsInternal N hInt).symm (D x)) i = 0) :
+    ∃ (φ : H →ₗ[K] LieModule.maxTrivSubmodule K H V) (v : V),
+      ∀ x : H, D x = (φ x : V) + ⁅x, v⁆ := by
+  let _ : DecidablePred (fun i : ι ↦ LieModule.IsTrivial H (N i)) := Classical.decPred _
+  let e := DirectSum.lieModuleEquivOfIsInternal N hInt
+  let comp (i : ι) : V →ₗ⁅K, H⁆ N i :=
+    (DirectSum.lieModuleComponent K ι H (fun j ↦ N j) i).comp e.symm.toLieModuleHom
+  have hinner : ∀ i : ι, ¬ LieModule.IsTrivial H (N i) →
+      ∃ v : N i, ∀ x : H, (comp i (D x) : V) = ⁅x, (v : V)⁆ := fun i hnt ↦ by
+    have _ := hirr i
+    obtain ⟨v, hv⟩ := exists_eq_inner_of_isLieAbelian_of_isIrreducible hnt hδ
+      (hD.comp_lieModuleHom (comp i))
+    exact ⟨v, fun x ↦ by simpa using congrArg Subtype.val (hv x)⟩
+  let vcomp (i : ι) : V := if h : LieModule.IsTrivial H (N i) then 0 else ((hinner i h).choose : V)
+  let φ0 : H →ₗ[K] V := ∑ i ∈ F.filter (fun i ↦ LieModule.IsTrivial H (N i)),
+    ((N i).toSubmodule.subtype.comp (comp i : V →ₗ[K] N i)).comp D
+  have hφ0_mem (x : H) : φ0 x ∈ LieModule.maxTrivSubmodule K H V := by
+    rw [LinearMap.sum_apply]; refine sum_mem fun i hi ↦ ?_
+    have _ : LieModule.IsTrivial H (N i) := (Finset.mem_filter.mp hi).2
+    exact (LieModule.mem_maxTrivSubmodule K H V _).mpr fun y ↦ by
+      change ⁅y, ((comp i (D x) : N i) : V)⁆ = 0
+      rw [← LieSubmodule.coe_bracket, LieModule.IsTrivial.trivial, ZeroMemClass.coe_zero]
+  refine ⟨φ0.codRestrict (LieModule.maxTrivSubmodule K H V).toSubmodule hφ0_mem,
+    ∑ i ∈ F.filter (fun i ↦ ¬ LieModule.IsTrivial H (N i)), vcomp i, fun x ↦ ?_⟩
+  have hDx : D x = ∑ i ∈ F, ((e.symm (D x) i : N i) : V) := by
+    have hsum : e.symm (D x) = ∑ i ∈ F, DirectSum.of (fun j ↦ N j) i (e.symm (D x) i) := by
+      refine DFinsupp.ext fun j ↦ ?_
+      change e.symm (D x) j =
+        DirectSum.component K ι (fun k ↦ N k) j (∑ i ∈ F, DirectSum.of _ i (e.symm (D x) i))
+      rw [map_sum]
+      by_cases hj : j ∈ F
+      · rw [Finset.sum_eq_single j (fun i _ hij ↦ DirectSum.of_eq_of_ne i j _ hij.symm)
+          (fun h ↦ absurd hj h), ← DirectSum.apply_eq_component, DirectSum.of_eq_same]
+      · rw [hF j hj x, Finset.sum_eq_zero fun i hi ↦
+          DirectSum.of_eq_of_ne i j _ (fun h ↦ hj (h ▸ hi))]
+    simpa [e, map_sum] using congrArg e hsum
+  rw [hDx, ← Finset.sum_filter_add_sum_filter_not F (fun i ↦ LieModule.IsTrivial H (N i)), lie_sum]
+  congr 1
+  · change _ = φ0 x
+    rw [LinearMap.sum_apply]
+    rfl
+  · refine Finset.sum_congr rfl fun i hi ↦ ?_
+    have hnt : ¬ LieModule.IsTrivial H (N i) := (Finset.mem_filter.mp hi).2
+    simpa [vcomp, hnt, comp] using (hinner i hnt).choose_spec x
+
+/-- **Lemma 7 (arbitrary field, finite-dimensional `V`)**: for an abelian Lie algebra `H` over an
+arbitrary field `K`, a finite-dimensional semisimple `H`-module `V`, and `δ ≠ 0`, every
 `δ`-derivation `D : H →ₗ[K] V` decomposes as `D x = φ x + ⁅x, v⁆` for some linear map
 `φ : H →ₗ[K] V^H` and some `v : V`. -/
-theorem exists_add_inner_abelian_semisimple {K H V : Type*} [Field K] [IsAlgClosed K] [LieRing H]
+theorem exists_add_inner_abelian_semisimple {K H V : Type*} [Field K] [LieRing H]
     [LieAlgebra K H] [IsLieAbelian H] [AddCommGroup V] [Module K V] [LieRingModule H V]
     [LieModule K H V] [FiniteDimensional K V] [ComplementedLattice (LieSubmodule K H V)]
     {δ : K} (hδ : δ ≠ 0) {D : H →ₗ[K] V} (hD : LieModule.IsDeltaDerivation δ D) :
-    ∃ (φ : H →ₗ[K] LieModule.maxTrivSubmodule K H V) (v : V), ∀ x : H, D x = (φ x : V) + ⁅x, v⁆ :=
-  hD.exists_add_inner_of_isLieAbelian_of_complementedLattice hδ
+    ∃ (φ : H →ₗ[K] LieModule.maxTrivSubmodule K H V) (v : V),
+      ∀ x : H, D x = (φ x : V) + ⁅x, v⁆ := by
+  classical
+  obtain ⟨S, hindep, hSsup, hSatom⟩ :=
+    exists_sSupIndep_of_sSup_atoms_eq_top (α := LieSubmodule K H V) sSup_atoms_eq_top
+  let N : S → LieSubmodule K H V := fun i ↦ i.1
+  have hInt : DirectSum.IsInternal fun i : S ↦ (N i).toSubmodule := by
+    refine DirectSum.isInternal_submodule_of_iSupIndep_of_iSup_eq_top ?_ ?_
+    · rw [LieSubmodule.iSupIndep_toSubmodule]; exact (sSupIndep_iff S).1 hindep
+    · rw [LieSubmodule.iSup_toSubmodule_eq_top, ← sSup_eq_iSup']; exact hSsup
+  have hirr : ∀ i : S, LieModule.IsIrreducible K H (N i) :=
+    fun i ↦ (TauCeti.isIrreducible_iff_isAtom _).2 (hSatom i.2)
+  let bV := Module.finBasis K V
+  let e := DirectSum.lieModuleEquivOfIsInternal N hInt
+  let F : Finset S := Finset.univ.biUnion fun j ↦ (e.symm (bV j)).support
+  refine exists_add_inner_of_isInternal_isIrreducible_finset N hInt hirr hδ hD F fun i hi x ↦ ?_
+  change DirectSum.component K S (fun k ↦ N k) i (e.symm (D x)) = 0
+  rw [← bV.sum_repr (D x), map_sum, map_sum]
+  refine Finset.sum_eq_zero fun j _ ↦ ?_
+  have hj : i ∉ (e.symm (bV j)).support := fun hm ↦
+    hi (Finset.mem_biUnion.mpr ⟨j, Finset.mem_univ j, hm⟩)
+  rw [map_smul, map_smul]
+  change bV.repr (D x) j • (e.symm (bV j) i) = 0
+  rw [DFinsupp.notMem_support_iff.mp hj, smul_zero]
+
+/-- **Lemma 7 (arbitrary field, finite-dimensional `H`)**: for a finite-dimensional abelian Lie
+algebra `H` over an arbitrary field `K`, an arbitrary (possibly infinite-dimensional) semisimple
+`H`-module `V`, and `δ ≠ 0`, every `δ`-derivation `D : H →ₗ[K] V` decomposes as
+`D x = φ x + ⁅x, v⁆` for some linear map `φ : H →ₗ[K] V^H` and some `v : V`. -/
+theorem exists_add_inner_abelian_semisimple_of_finiteDimensional_lieAlgebra {K H V : Type*}
+    [Field K] [LieRing H] [LieAlgebra K H] [IsLieAbelian H] [FiniteDimensional K H]
+    [AddCommGroup V] [Module K V] [LieRingModule H V] [LieModule K H V]
+    [ComplementedLattice (LieSubmodule K H V)]
+    {δ : K} (hδ : δ ≠ 0) {D : H →ₗ[K] V} (hD : LieModule.IsDeltaDerivation δ D) :
+    ∃ (φ : H →ₗ[K] LieModule.maxTrivSubmodule K H V) (v : V),
+      ∀ x : H, D x = (φ x : V) + ⁅x, v⁆ := by
+  classical
+  obtain ⟨S, hindep, hSsup, hSatom⟩ :=
+    exists_sSupIndep_of_sSup_atoms_eq_top (α := LieSubmodule K H V) sSup_atoms_eq_top
+  let N : S → LieSubmodule K H V := fun i ↦ i.1
+  have hInt : DirectSum.IsInternal fun i : S ↦ (N i).toSubmodule := by
+    refine DirectSum.isInternal_submodule_of_iSupIndep_of_iSup_eq_top ?_ ?_
+    · rw [LieSubmodule.iSupIndep_toSubmodule]; exact (sSupIndep_iff S).1 hindep
+    · rw [LieSubmodule.iSup_toSubmodule_eq_top, ← sSup_eq_iSup']; exact hSsup
+  have hirr : ∀ i : S, LieModule.IsIrreducible K H (N i) :=
+    fun i ↦ (TauCeti.isIrreducible_iff_isAtom _).2 (hSatom i.2)
+  let bH := Module.finBasis K H
+  let e := DirectSum.lieModuleEquivOfIsInternal N hInt
+  let F : Finset S := Finset.univ.biUnion fun j ↦ (e.symm (D (bH j))).support
+  refine exists_add_inner_of_isInternal_isIrreducible_finset N hInt hirr hδ hD F fun i hi x ↦ ?_
+  change DirectSum.component K S (fun k ↦ N k) i (e.symm (D x)) = 0
+  rw [← bH.sum_repr x, map_sum, map_sum, map_sum]
+  refine Finset.sum_eq_zero fun j _ ↦ ?_
+  have hj : i ∉ (e.symm (D (bH j))).support := fun hm ↦
+    hi (Finset.mem_biUnion.mpr ⟨j, Finset.mem_univ j, hm⟩)
+  rw [map_smul, map_smul, map_smul]
+  change bH.repr x j • (e.symm (D (bH j)) i) = 0
+  rw [DFinsupp.notMem_support_iff.mp hj, smul_zero]
 end Lemmas567
 
 /-! ### Lemma 8: Root-vanishing characterization of `sl₂` -/

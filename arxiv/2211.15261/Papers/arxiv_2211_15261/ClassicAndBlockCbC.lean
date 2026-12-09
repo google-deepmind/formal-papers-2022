@@ -11,8 +11,8 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.HoareRefinement.GuardedCommand
-public import PaperLib.Logic.HoareRefinement.Refinement
+public import Papers.arxiv_2211_15261.Prerequisites.Logic.HoareRefinement.GuardedCommand
+public import Papers.arxiv_2211_15261.Prerequisites.Logic.HoareRefinement.Refinement
 public import Mathlib.Data.Int.Basic
 public import Mathlib.Data.Set.Defs
 

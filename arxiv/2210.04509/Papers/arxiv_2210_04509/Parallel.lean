@@ -17,7 +17,7 @@ public import Papers.arxiv_2210_04509.MetricAndIntegrability
 
 This module formalizes Section 3 (second half: metric-connection identities `(k)`, `(l)` and
 parallelism characterizations of `D'`, `D^*`, and `D''` in Theorems 6, 7, and 8, labeled
-`\label{B}`, and `\label{D}`) from Kazan and Yıldırım, *Screen Almost Semi-Invariant
+`B`, `C`, and `D`) from Kazan and Yıldırım, *Screen Almost Semi-Invariant
 Lightlike Submanifolds of Indefinite Kaehler Manifolds* (`arXiv:2210.04509v1`).
 
 ## Main declarations
@@ -35,9 +35,9 @@ Lightlike Submanifolds of Indefinite Kaehler Manifolds* (`arXiv:2210.04509v1`).
 From `main.tex` (`arXiv:2210.04509v1`):
 - Equations `(k)`–`(l)` (`main.tex:801-811`): `inducedMetric_Dprime_Dstar_eq`,
   `inducedMetric_Dprime_Dplus_eq`
-- Theorem 6 (`\label{B}`, `main.tex:775-817`): `SASISubmanifold.isParallel_Dprime_iff`
-- Theorem 7 (`\label{C}`, `main.tex:819-862`): `SASISubmanifold.isParallel_Dstar_iff`
-- Theorem 8 (`\label{D}`, `main.tex:864-907`): `SASISubmanifold.isParallel_Dplus_iff`
+- Theorem 6 (labeled `B`, `main.tex:775-817`): `SASISubmanifold.isParallel_Dprime_iff`
+- Theorem 7 (labeled `C`, `main.tex:819-862`): `SASISubmanifold.isParallel_Dstar_iff`
+- Theorem 8 (labeled `D`, `main.tex:864-907`): `SASISubmanifold.isParallel_Dplus_iff`
 
 ## Formalization Notes
 
@@ -493,9 +493,9 @@ theorem inducedMetric_Dprime_Dplus_eq (S : SASISubmanifold L hK)
   congr 2
   abel
 
-/-! ### 3. Parallelism of `D'`, `D^*`, and `D''` (`Theorems \label{B}) -/
+/-! ### 3. Parallelism of `D'`, `D^*`, and `D''` (`Theorems B, C, D`) -/
 
-/-- **Theorem `\label{B}` (`main.tex:775-787`)**:
+/-- **Theorem 6 (labeled `B`, `main.tex:775-787`)**:
 the invariant distribution `D' = D ⊕_⊥ Rad(TN)` is parallel with respect to `∇`
 (`∀ X Y ∈ Γ(D'), ∇_X Y ∈ Γ(D')`) if and only if for all `X ∈ Γ(D')`, `V ∈ Γ(D^*)`, `Z ∈ Γ(D'')`:
 1. For all `Y ∈ Γ(D)`, `g_N(A_{\overline{J} V} X, Y) = 0` and
@@ -816,7 +816,7 @@ theorem isParallel_Dprime_iff (S : SASISubmanifold L hK)
         exact map_add _ _ _
       rw [hJsum, hgsum, hd_part, hrad_part, add_zero, neg_zero]
 
-/-- **Theorem `\label{C}` (`main.tex:819-830`, repaired)**:
+/-- **Theorem 7 (labeled `C`, `main.tex:819-830`, repaired)**:
 on a SASI-lightlike submanifold, `D^*` is parallel with respect to `∇`
 (`∀ V W ∈ Γ(D^*), ∇_W V ∈ Γ(D^*)`) if and only if for all differentiable `V, W ∈ Γ(D^*)`:
 1. `A_{w V} W` has no component on `D` or `Rad(TN)` (i.e. `g_N(A_{w V} W, X) = 0` for all
@@ -972,7 +972,7 @@ theorem isParallel_Dstar_iff (S : SASISubmanifold L hK)
     · rw [hnp_eq hV_diff hV hz, hc3 z hz, neg_add_cancel]
     · rw [hn_eq hV_diff hV hN₁, hc2 (J (ι x) N₁) (S.ltr_invariant x hN₁), neg_zero]
 
-/-- **Theorem `\label{C}` (`main.tex:819-830`, sufficient condition)**:
+/-- **Theorem 7 (labeled `C`, `main.tex:819-830`, sufficient condition)**:
 if for all differentiable `V, W ∈ Γ(D^*)`, `A_{w V} W` has no component on `D`, `D''`, or
 `Rad(TN)`, and `∇^s_W(w V)` has no component on `μ`, then `D^*` is parallel with respect to `∇`. -/
 theorem isParallel_Dstar_of_no_Dplus_and_no_mu (S : SASISubmanifold L hK)
@@ -999,7 +999,7 @@ theorem isParallel_Dstar_of_no_Dplus_and_no_mu (S : SASISubmanifold L hK)
   refine ⟨hc1, hc2, fun z hz ↦ ?_⟩
   rw [hc3 (S.tanJ x z) (S.tanJ_mem_Dplus x hz), hc4 (S.transvJ x z) (S.transvJ_mem_mu x hz)]
 
-/-- **Theorem `\label{D}` (`main.tex:864-874`, repaired)**:
+/-- **Theorem 8 (labeled `D`, `main.tex:864-874`, repaired)**:
 on a SASI-lightlike submanifold, `D'' = D_0 ⊕_⊥ D_1` is parallel with respect to `∇`
 (`∀ Z U ∈ Γ(D''), ∇_Z U ∈ Γ(D'')`) if and only if for all differentiable `Z, U ∈ Γ(D'')`:
 1. `∇_Z(T U) - A_{w U} Z` has no component on `D` or `Rad(TN)` (i.e.
@@ -1160,7 +1160,7 @@ theorem isParallel_Dplus_iff (S : SASISubmanifold L hK)
       rw [ho_eq hU_diff hv, ((S.mem_mu_iff_ortho_J_Dstar x hscr_mem).mp hc3) v hv]
     · rw [hq_eq hU_diff hN₁, hc2 (J (ι x) N₁) (S.ltr_invariant x hN₁)]
 
-/-- **Theorem `\label{D}` (`main.tex:864-874`, sufficient condition)**:
+/-- **Theorem 8 (labeled `D`, `main.tex:864-874`, sufficient condition)**:
 if `∇_Z(T U) - A_{w U} Z` has no component on `D` or `Rad(TN)` and `h^s(Z, T U) = -∇^s_Z(w U)`
 for all differentiable `Z, U ∈ Γ(D'')`, then `D''` is parallel with respect to `∇`. -/
 theorem isParallel_Dplus_of_hS_eq_neg_connScreen (S : SASISubmanifold L hK)

@@ -26,7 +26,9 @@ Lightlike Submanifolds of Indefinite Kaehler Manifolds* (`arXiv:2210.04509v1`, S
 - `Papers.arxiv_2210_04509.SASISubmanifold.covDeriv_tanJ_eq` (`Eq. (d)`),
   `SASISubmanifold.mixedTransvDL_transvJ_eq` (`Eq. (e)`),
   `SASISubmanifold.hS_tanJ_add_connScreen_transvJ_eq` (`Eq. (f)`).
-- `Papers.arxiv_2210_04509.SASISubmanifold.isMetricConnection_iff_tanJ_radShape_eq` and
+- `Papers.arxiv_2210_04509.SASISubmanifold.IsMetricConnectionAt`,
+  `SASISubmanifold.isMetricConnectionAt_iff_rad_parallel`,
+  `SASISubmanifold.isMetricConnection_iff_tanJ_radShape_eq`, and
   `SASISubmanifold.isMetricConnection_iff_radShape_sub_radTransvConn_mem_rad` (`Theorem 2`).
 - `Papers.arxiv_2210_04509.SASISubmanifold.isInvolutive_Dprime_iff` (`Theorem 3`).
 - `Papers.arxiv_2210_04509.SASISubmanifold.isInvolutive_Dstar_iff` (`Theorem 4`).
@@ -36,7 +38,7 @@ Lightlike Submanifolds of Indefinite Kaehler Manifolds* (`arXiv:2210.04509v1`, S
 
 From `main.tex` (`arXiv:2210.04509v1`):
 - Equations `(d)`–`(f)` (`main.tex:606-617`)
-- Theorem 2 (`\label{A}`, `main.tex:654-696`)
+- Theorem 2 (labeled A, `main.tex:654-696`)
 - Theorem 3 (`main.tex:698-726`)
 - Theorem 4 (`main.tex:728-742`)
 - Theorem 5 (`main.tex:744-770`)
@@ -584,10 +586,130 @@ abbrev SubbundleSmoothExt (_S : SASISubmanifold L hK)
     ∃ Y : Π y : N, TangentSpace I' y,
       MDiffAt (T% Y) x ∧ (∀ y, Y y ∈ D y) ∧ Y x = v
 
-/-- **Sharp characterization of metricity (`Theorem \label{A}`, exact version)**:
-`∇` is a metric connection (equivalently `Rad(TN)` is parallel) if and only if
-`T(A^*_{JY} X) = B h(X, JY)` for all differentiable `X ∈ Γ(TN)` and `Y ∈ Γ(Rad(TN))`. -/
-theorem isMetricConnection_iff_tanJ_radShape_eq (S : SASISubmanifold L hK)
+/-- **Metricity of the induced connection `∇` at `x`** (`main.tex:366-369`):
+`(∇_X ρ)(Y, Z) = X(ρ(Y, Z)) - ρ(∇_X Y, Z) - ρ(Y, ∇_X Z) = 0` for all differentiable tangent
+vector fields `X, Y, Z`. -/
+@[expose] def IsMetricConnectionAt (_S : SASISubmanifold L hK)
+    (GW : PseudoRiemannian.LightlikeGaussWeingarten cov L Damb) (x : N) : Prop :=
+  ∀ X Y Z : Π y : N, TangentSpace I' y,
+    MDiffAt (T% X) x → MDiffAt (T% Y) x → MDiffAt (T% Z) x →
+      mvfderiv I' (fun y ↦ PseudoRiemannian.inducedMetric (I' := I') g ι y (Y y) (Z y)) x (X x) =
+        PseudoRiemannian.inducedMetric (I' := I') g ι x (GW.inducedConn X Y x) (Z x) +
+          PseudoRiemannian.inducedMetric (I' := I') g ι x (Y x) (GW.inducedConn X Z x)
+
+/-- **Duggal--Bejancu metricity equivalence (`main.tex:366-369`)**:
+the induced connection `∇` is a metric connection at `x` (`(∇_X ρ)(Y, Z) = 0`) if and only if
+`Rad(TN)` is parallel with respect to `∇` at `x` (`∇_X Y ∈ Rad(T_x N)` for all differentiable
+`X ∈ Γ(TN)` and `Y ∈ Γ(Rad(TN))`). -/
+theorem isMetricConnectionAt_iff_rad_parallel (S : SASISubmanifold L hK)
+    (GW : PseudoRiemannian.LightlikeGaussWeingarten cov L Damb) (x : N)
+    (hdiff : S.DiffSectionExtendable)
+    (hrad_ext : S.SubbundleSmoothExt
+      (PseudoRiemannian.radicalDistribution (I' := I') g ι))
+    (hscr_ext : S.SubbundleSmoothExt L.screen) :
+    S.IsMetricConnectionAt GW x ↔
+      (∀ (X Y : Π y : N, TangentSpace I' y), MDiffAt (T% X) x → MDiffAt (T% Y) x →
+        (∀ y, Y y ∈ PseudoRiemannian.radicalDistribution (I' := I') g ι y) →
+          GW.inducedConn X Y x ∈ PseudoRiemannian.radicalDistribution (I' := I') g ι x) := by
+  constructor
+  · intro hmet X Y hX hY hY_rad
+    rw [PseudoRiemannian.mem_radicalDistribution_iff]
+    intro w
+    rcases hscr_ext x (L.screenProj x w : TangentSpace I' x) (L.screenProj x w).2 with
+      ⟨Z, hZ_diff, _, hZx⟩
+    have h0 : (fun y ↦ PseudoRiemannian.inducedMetric (I' := I') g ι y (Y y) (Z y)) =
+        fun _ ↦ 0 := by
+      ext y
+      exact (PseudoRiemannian.mem_radicalDistribution_iff g ι y (Y y)).mp (hY_rad y) (Z y)
+    have hm := hmet X Y Z hX hY hZ_diff
+    rw [h0, mvfderiv_const, zero_apply] at hm
+    have hYZ : PseudoRiemannian.inducedMetric (I' := I') g ι x (Y x) (GW.inducedConn X Z x) =
+        0 :=
+      (PseudoRiemannian.mem_radicalDistribution_iff g ι x (Y x)).mp (hY_rad x) _
+    rw [hYZ, add_zero, hZx] at hm
+    have hrad_w : PseudoRiemannian.inducedMetric (I' := I') g ι x
+        (GW.inducedConn X Y x) (L.radProj x w : TangentSpace I' x) = 0 := by
+      rw [(PseudoRiemannian.inducedMetric_symm g ι x).eq]
+      exact (PseudoRiemannian.mem_radicalDistribution_iff g ι x _).mp (L.radProj x w).2 _
+    calc PseudoRiemannian.inducedMetric (I' := I') g ι x (GW.inducedConn X Y x) w
+        = PseudoRiemannian.inducedMetric (I' := I') g ι x (GW.inducedConn X Y x)
+            ((L.radProj x w : TangentSpace I' x) + (L.screenProj x w : TangentSpace I' x)) := by
+            rw [L.radProj_add_screenProj x w]
+      _ = PseudoRiemannian.inducedMetric (I' := I') g ι x
+            (GW.inducedConn X Y x) (L.radProj x w : TangentSpace I' x) +
+          PseudoRiemannian.inducedMetric (I' := I') g ι x
+            (GW.inducedConn X Y x) (L.screenProj x w : TangentSpace I' x) := map_add _ _ _
+      _ = 0 := by rw [hrad_w, ← hm, add_zero]
+  · intro hrad_par X Y Z hX hY hZ
+    have hhL_scr := (GW.rad_parallel_iff_hL_screen_eq_zero x (hdiff x) (hrad_ext x)
+      (hscr_ext x)).mp hrad_par
+    have hnm := GW.non_metricity_identity (X := X) (Y := Y) (Z := Z)
+      (hdiff x Y hY) (hdiff x Z hZ)
+    rcases hdiff x X hX with ⟨X_ext, hX_ext, hX_loc⟩
+    have hhL_split : ∀ (W : Π y : N, TangentSpace I' y), MDiffAt (T% W) x →
+        ∀ (Wr Ws : Π y : N, TangentSpace I' y),
+          MDiffAt (T% Wr) x → MDiffAt (T% Ws) x →
+          (∀ y, Ws y ∈ L.screen y) → W x = Wr x + Ws x →
+          GW.hL X W x = GW.hL X Wr x := by
+      intro W hW Wr Ws hWr hWs hWs_mem hW_eq
+      have hsym : GW.hL X W x = GW.hL W X x := GW.hL_symm hX hW
+      have hW_deriv : Damb.deriv (fun y ↦ mfderiv I' I ι y (X y)) W x =
+          Damb.deriv (fun y ↦ mfderiv I' I ι y (X y)) (Wr + Ws) x := by
+        rw [Damb.deriv_comp_eq hX_ext hX_loc W, Damb.deriv_comp_eq hX_ext hX_loc (Wr + Ws)]
+        change cov X_ext (ι x) (mfderiv I' I ι x (W x)) =
+          cov X_ext (ι x) (mfderiv I' I ι x (Wr x + Ws x))
+        rw [hW_eq]
+      have hW_hL : GW.hL X W x = GW.hL X Wr x + GW.hL X Ws x := by
+        rw [hsym]
+        change (L.ltrProj x (Damb.deriv (fun y ↦ mfderiv I' I ι y (X y)) W x) :
+          TangentSpace I (ι x)) = _
+        rw [hW_deriv, Damb.deriv_dir_add, map_add, Submodule.coe_add]
+        have h1 : (L.ltrProj x (Damb.deriv (fun y ↦ mfderiv I' I ι y (X y)) Wr x) :
+            TangentSpace I (ι x)) = GW.hL X Wr x := (GW.hL_symm hX hWr).symm
+        have h2 : (L.ltrProj x (Damb.deriv (fun y ↦ mfderiv I' I ι y (X y)) Ws x) :
+            TangentSpace I (ι x)) = GW.hL X Ws x := (GW.hL_symm hX hWs).symm
+        rw [h1, h2]
+      rw [hW_hL, hhL_scr X Ws hX hWs hWs_mem, add_zero]
+    rcases hrad_ext x (L.radProj x (Y x)) (L.radProj x (Y x)).2 with
+      ⟨Yr, hYr_diff, hYr_mem, hYr_x⟩
+    rcases hscr_ext x (L.screenProj x (Y x)) (L.screenProj x (Y x)).2 with
+      ⟨Ys, hYs_diff, hYs_mem, hYs_x⟩
+    rcases hrad_ext x (L.radProj x (Z x)) (L.radProj x (Z x)).2 with
+      ⟨Zr, hZr_diff, hZr_mem, hZr_x⟩
+    rcases hscr_ext x (L.screenProj x (Z x)) (L.screenProj x (Z x)).2 with
+      ⟨Zs, hZs_diff, hZs_mem, hZs_x⟩
+    have hYx : Y x = Yr x + Ys x := by
+      rw [hYr_x, hYs_x, L.radProj_add_screenProj x (Y x)]
+    have hZx : Z x = Zr x + Zs x := by
+      rw [hZr_x, hZs_x, L.radProj_add_screenProj x (Z x)]
+    have hLY := hhL_split Y hY Yr Ys hYr_diff hYs_diff hYs_mem hYx
+    have hLZ := hhL_split Z hZ Zr Zs hZr_diff hZs_diff hZs_mem hZx
+    have hnm_rad := GW.non_metricity_identity (X := X) (Y := Yr) (Z := Zr)
+      (hdiff x Yr hYr_diff) (hdiff x Zr hZr_diff)
+    have h0_rad : (fun y ↦ PseudoRiemannian.inducedMetric (I' := I') g ι y (Yr y) (Zr y)) =
+        fun _ ↦ 0 := by
+      ext y
+      exact (PseudoRiemannian.mem_radicalDistribution_iff g ι y (Yr y)).mp (hYr_mem y) (Zr y)
+    have h1_rad : PseudoRiemannian.inducedMetric (I' := I') g ι x
+        (GW.inducedConn X Yr x) (Zr x) = 0 := by
+      rw [(PseudoRiemannian.inducedMetric_symm g ι x).eq]
+      exact (PseudoRiemannian.mem_radicalDistribution_iff g ι x (Zr x)).mp (hZr_mem x) _
+    have h2_rad : PseudoRiemannian.inducedMetric (I' := I') g ι x
+        (Yr x) (GW.inducedConn X Zr x) = 0 :=
+      (PseudoRiemannian.mem_radicalDistribution_iff g ι x (Yr x)).mp (hYr_mem x) _
+    rw [h0_rad, mvfderiv_const, zero_apply, h1_rad, h2_rad,
+      sub_zero, sub_zero] at hnm_rad
+    have hortho1 : g (ι x) (GW.hL X Yr x) (mfderiv I' I ι x (Zs x)) = 0 :=
+      L.ortho_ltr_screen x (GW.hL_mem_ltr X Yr x) (hZs_mem x)
+    have hortho2 : g (ι x) (GW.hL X Zr x) (mfderiv I' I ι x (Ys x)) = 0 :=
+      L.ortho_ltr_screen x (GW.hL_mem_ltr X Zr x) (hYs_mem x)
+    have hsum0 : g (ι x) (GW.hL X Y x) (mfderiv I' I ι x (Z x)) +
+        g (ι x) (GW.hL X Z x) (mfderiv I' I ι x (Y x)) = 0 := by
+      rw [hLY, hLZ, hZx, hYx, map_add, map_add, map_add, map_add,
+        hortho1, hortho2, add_zero, add_zero, ← hnm_rad]
+    linarith
+
+private theorem isRadParallel_iff_tanJ_radShape_eq (S : SASISubmanifold L hK)
     (GW : PseudoRiemannian.LightlikeGaussWeingarten cov L Damb) (x : N)
     (hdiff : S.DiffSectionExtendable)
     (hrad_J_ext : ∀ (Y : Π y : N, TangentSpace I' y), MDiffAt (T% Y) x →
@@ -644,22 +766,46 @@ theorem isMetricConnection_iff_tanJ_radShape_eq (S : SASISubmanifold L hK)
   exact (hmem_rad_iff X Y JY_tan hY_diff hY hJY).mpr
     (hcond X Y JY_tan hX_diff hY_diff hJY_diff hY hJY)
 
-/-- **Theorem 2 (`\label{A}`, `main.tex:654-664`)**:
-`∇` is a metric connection (equivalently `Rad(TN)` is parallel: `∇_X Y ∈ Γ(Rad(TN))` for all
-`X ∈ Γ(TN)` and `Y ∈ Γ(Rad(TN))`) if and only if for all differentiable `X ∈ Γ(TN)` and
-`Y ∈ Γ(Rad(TN))`, `(A^*_{\overline{J} Y} X - \nabla^{*t}_X \overline{J} Y)` belongs to
-`\Gamma(\mathrm{Rad}(TN))` and `B h(X, \overline{J} Y) = 0`. -/
-theorem isMetricConnection_iff_radShape_sub_radTransvConn_mem_rad (S : SASISubmanifold L hK)
+/-- **Sharp characterization of metricity (Theorem 2 / labeled A, exact version)**:
+`∇` is a metric connection (`IsMetricConnectionAt`, equivalently `Rad(TN)` is parallel) if and only
+if `T(A^*_{JY} X) = B h(X, JY)` for all differentiable `X ∈ Γ(TN)` and `Y ∈ Γ(Rad(TN))`. -/
+theorem isMetricConnection_iff_tanJ_radShape_eq (S : SASISubmanifold L hK)
     (GW : PseudoRiemannian.LightlikeGaussWeingarten cov L Damb) (x : N)
     (hdiff : S.DiffSectionExtendable)
+    (hrad_ext : S.SubbundleSmoothExt
+      (PseudoRiemannian.radicalDistribution (I' := I') g ι))
+    (hscr_ext : S.SubbundleSmoothExt L.screen)
     (hrad_J_ext : ∀ (Y : Π y : N, TangentSpace I' y), MDiffAt (T% Y) x →
       (∀ y, Y y ∈ PseudoRiemannian.radicalDistribution (I' := I') g ι y) →
       ∃ JY_tan : Π y : N, TangentSpace I' y,
         MDiffAt (T% JY_tan) x ∧
           ∀ y, mfderiv I' I ι y (JY_tan y) = J (ι y) (mfderiv I' I ι y (Y y))) :
-    (∀ (X Y : Π y : N, TangentSpace I' y), MDiffAt (T% X) x → MDiffAt (T% Y) x →
+    S.IsMetricConnectionAt GW x ↔
+      (∀ (X Y JY_tan : Π y : N, TangentSpace I' y),
+        MDiffAt (T% X) x → MDiffAt (T% Y) x → MDiffAt (T% JY_tan) x →
+        (∀ y, Y y ∈ PseudoRiemannian.radicalDistribution (I' := I') g ι y) →
+        (∀ y, mfderiv I' I ι y (JY_tan y) = J (ι y) (mfderiv I' I ι y (Y y))) →
+        S.tanJ x (GW.radShape JY_tan X x) = S.tanTransvJ x (GW.secondFF X JY_tan x)) :=
+  (S.isMetricConnectionAt_iff_rad_parallel GW x hdiff hrad_ext hscr_ext).trans
+    (S.isRadParallel_iff_tanJ_radShape_eq GW x hdiff hrad_J_ext)
+
+/-- **Theorem 2 (labeled A, `main.tex:654-664`)**:
+`∇` is a metric connection (`IsMetricConnectionAt`, equivalently `Rad(TN)` is parallel) if and only
+if for all differentiable `X ∈ Γ(TN)` and `Y ∈ Γ(Rad(TN))`,
+`(A^*_{\overline{J} Y} X - \nabla^{*t}_X \overline{J} Y)` belongs to `\Gamma(\mathrm{Rad}(TN))`
+and `B h(X, \overline{J} Y) = 0`. -/
+theorem isMetricConnection_iff_radShape_sub_radTransvConn_mem_rad (S : SASISubmanifold L hK)
+    (GW : PseudoRiemannian.LightlikeGaussWeingarten cov L Damb) (x : N)
+    (hdiff : S.DiffSectionExtendable)
+    (hrad_ext : S.SubbundleSmoothExt
+      (PseudoRiemannian.radicalDistribution (I' := I') g ι))
+    (hscr_ext : S.SubbundleSmoothExt L.screen)
+    (hrad_J_ext : ∀ (Y : Π y : N, TangentSpace I' y), MDiffAt (T% Y) x →
       (∀ y, Y y ∈ PseudoRiemannian.radicalDistribution (I' := I') g ι y) →
-        GW.inducedConn X Y x ∈ PseudoRiemannian.radicalDistribution (I' := I') g ι x) ↔
+      ∃ JY_tan : Π y : N, TangentSpace I' y,
+        MDiffAt (T% JY_tan) x ∧
+          ∀ y, mfderiv I' I ι y (JY_tan y) = J (ι y) (mfderiv I' I ι y (Y y))) :
+    S.IsMetricConnectionAt GW x ↔
       (∀ (X Y JY_tan : Π y : N, TangentSpace I' y),
         MDiffAt (T% X) x → MDiffAt (T% Y) x → MDiffAt (T% JY_tan) x →
         (∀ y, Y y ∈ PseudoRiemannian.radicalDistribution (I' := I') g ι y) →
@@ -667,6 +813,7 @@ theorem isMetricConnection_iff_radShape_sub_radTransvConn_mem_rad (S : SASISubma
         (GW.radShape JY_tan X x - GW.radTransvConn JY_tan X x ∈
           PseudoRiemannian.radicalDistribution (I' := I') g ι x) ∧
         S.tanTransvJ x (GW.secondFF X JY_tan x) = 0) := by
+  rw [S.isMetricConnectionAt_iff_rad_parallel GW x hdiff hrad_ext hscr_ext]
   refine ⟨fun hrad X Y JY_tan hX_diff hY_diff hJY_diff hY hJY ↦ ?_, fun hcond ↦ ?_⟩
   · have hJY_rad : ∀ y, JY_tan y ∈ PseudoRiemannian.radicalDistribution (I' := I') g ι y := by
       intro y
@@ -688,11 +835,11 @@ theorem isMetricConnection_iff_radShape_sub_radTransvConn_mem_rad (S : SASISubma
     refine ⟨?_, ?_⟩
     · rw [hA_zero, zero_sub]
       exact Submodule.neg_mem _ (GW.radTransvConn_mem_rad JY_tan X x)
-    · have htan := (S.isMetricConnection_iff_tanJ_radShape_eq GW x hdiff hrad_J_ext).mp hrad
+    · have htan := (S.isRadParallel_iff_tanJ_radShape_eq GW x hdiff hrad_J_ext).mp hrad
         X Y JY_tan hX_diff hY_diff hJY_diff hY hJY
       rw [hA_zero, map_zero] at htan
       exact htan.symm
-  · refine (S.isMetricConnection_iff_tanJ_radShape_eq GW x hdiff hrad_J_ext).mpr
+  · refine (S.isRadParallel_iff_tanJ_radShape_eq GW x hdiff hrad_J_ext).mpr
       fun X Y JY_tan hX_diff hY_diff hJY_diff hY hJY ↦ ?_
     rcases hcond X Y JY_tan hX_diff hY_diff hJY_diff hY hJY with ⟨hrad_sub, hB0⟩
     have hA_rad : GW.radShape JY_tan X x ∈
@@ -946,7 +1093,11 @@ theorem isInvolutive_Dstar_iff (S : SASISubmanifold L hK)
 on a SASI-lightlike submanifold, the mixed distribution `D'' = D_0 ⊕_⊥ D_1` is integrable
 (involutive) if and only if for all differentiable sections `Z, U ∈ Γ(D'')`:
 1. `(h^s(Z, T U) - h^s(U, T Z) + ∇^s_Z (w U) - ∇^s_U (w Z)) ∈ μ`,
-2. `(∇_Z (T U) - ∇_U (T Z) - A_{w U} Z + A_{w Z} U) ∈ D''`. -/
+2. `(∇_Z (T U) - ∇_U (T Z) - A_{w U} Z + A_{w Z} U) ∈ D''`.
+Note: unlike the printed statement (`main.tex:750-751`), `D^l(U, w Z) = D^l(Z, w U)` (equivalently
+`h^l(Z, T U) = h^l(U, T Z)`) and hence membership of the full `h` expression in `μ` are NOT
+necessary for integrability of `D''` (witnessed by `erratum_theorem5_Dl_necessity` in
+`CurvedCounterexamples.lean`), and the `∇^s` terms appear as `∇^s_Z(w U) - ∇^s_U(w Z)`. -/
 theorem isInvolutive_Dplus_iff (S : SASISubmanifold L hK)
     (GW : PseudoRiemannian.LightlikeGaussWeingarten cov L Damb)
     (hdiff : S.DiffSectionExtendable) :
@@ -1050,10 +1201,11 @@ theorem isInvolutive_Dplus_iff (S : SASISubmanifold L hK)
     exact (S.mem_Dplus_iff_tanJ_mem_Dplus_and_transvJ_mem_mu _ _).mpr
       ⟨htan_eq.symm ▸ htan_Dp, htr_eq.symm ▸ htr_mu⟩
 
-/-- **Theorem 5 (`main.tex:744-755`, full second-fundamental-form version)**:
+/-- **Theorem 5 (`main.tex:744-755`, sufficient full-`h` implication)**:
 if `(h(Z, T U) - h(U, T Z) + ∇^s_Z (w U) - ∇^s_U (w Z)) ∈ μ` and
 `(∇_Z (T U) - ∇_U (T Z) - A_{w U} Z + A_{w Z} U) ∈ D''`, then `D''` is involutive and
-`D^l(Z, w U) = D^l(U, w Z)`. -/
+`D^l(Z, w U) = D^l(U, w Z)`. The converse does not hold in general
+(`erratum_theorem5_Dl_necessity`). -/
 theorem isInvolutive_Dplus_of_secondFF_mem_mu (S : SASISubmanifold L hK)
     (GW : PseudoRiemannian.LightlikeGaussWeingarten cov L Damb)
     (hdiff : S.DiffSectionExtendable)

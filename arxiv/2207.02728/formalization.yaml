@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -38,6 +39,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "https://www.isa-afp.org/entries/Fishers_Inequality.html"
+    name: "Companion Lean/Rocq/Coq formalization (Chelsea Edmonds, Lawrence C. Paulson)"
+    relationship: "independent"
+    url: "https://www.isa-afp.org/entries/Fishers_Inequality.html"
+    note: "Original Lean/Rocq/Coq formalization referenced in arXiv:2207.02728; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

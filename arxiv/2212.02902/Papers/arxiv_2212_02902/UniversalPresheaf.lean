@@ -11,9 +11,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Order.Lattice.LatticeSheaf
-public import PaperLib.RingTheory.Spectrum.ZariskiLattice.Basic
-public import PaperLib.RingTheory.Spectrum.ZariskiLattice.Universal
+public import Papers.arxiv_2212_02902.Prerequisites.Order.Lattice.LatticeSheaf
+public import Papers.arxiv_2212_02902.Prerequisites.RingTheory.Spectrum.ZariskiLattice.Basic
+public import Papers.arxiv_2212_02902.Prerequisites.RingTheory.Spectrum.ZariskiLattice.Universal
 public import Mathlib.Algebra.Category.Ring.Limits
 public import Mathlib.Algebra.Category.Ring.Under.Basic
 public import Mathlib.CategoryTheory.Limits.Over

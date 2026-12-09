@@ -33,6 +33,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/leanprover/cslib"
     relationship: "builds-on"
+  - id: "https://zenodo.org/records/7585369"
+    name: "Zenodo 7585369 / 10.5281/zenodo.7488894 (Coq/Iris formalization by Justus Fasse and Bart Jacobs)"
+    relationship: "independent"
+    url: "https://zenodo.org/records/7585369"
+    note: "Authors' original Coq/Iris 4.0 artifact (version 1.1, concept DOI 10.5281/zenodo.7488894) accompanying arXiv:2212.14126 (2022); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

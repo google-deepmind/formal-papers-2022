@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2210_04509.Defs
+public import PaperLib.Geometry.PseudoRiemannian.LightlikeSubmanifold
 public import Papers.arxiv_2210_04509.Ex1Algebra
 public import TauCeti.Geometry.Manifold.Immersion.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial

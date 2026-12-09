@@ -54,7 +54,7 @@ fixed $t \in \partial\Omega^i$) impose no regularity in the spatial variable $t 
 \partial\Omega^i$ on either $t \mapsto (\partial_\epsilon F)(0, t, \zeta^i)$ or $t \mapsto
 G(0, t, \zeta^i)$ (in fact, (`zetaicond`) and (`F1`) do not mention $G$ at all).
 
-In the proof of Theorem 6.2 (`main.tex` lines 632–641), Lemma 6.1 (label `limsyslem`) is invoked
+In the proof of Theorem 6.2 (`main.tex` lines 633–648), Lemma 6.1 (label `limsyslem`) is invoked
 with boundary data
 
 $$f_1(t) := (\partial_\epsilon F)(0, t, \zeta^i) - t \cdot \nabla u^o(0), \qquad
@@ -95,7 +95,7 @@ continuous on $\partial\Omega^i$).
 #### Impact on Downstream Results
 
 In Section 7, the standing Nemytskii real-analyticity assumption (`realanalhp`;
-`Papers.arxiv_2211_12533.HasRealAnalyticNemytskii`) is introduced at `main.tex` lines 703–713
+`Papers.arxiv_2211_12533.HasRealAnalyticNemytskii`) is introduced at `main.tex` lines 704–715
 (immediately after Proposition 7.1, Definition 7.2, and Remark 7.3). It assumes real analyticity
 of the superposition operators $\mathcal{N}_F: (-\epsilon_0, \epsilon_0) \times
 C^{1,\alpha}(\partial\Omega^i) \to C^{1,\alpha}(\partial\Omega^i)$ and
@@ -124,11 +124,11 @@ In `main.tex`, the nonlinear operator $M = (M_1, M_2, M_3)$ is declared at lines
 codomain $C^{1,\alpha}(\partial\Omega^o) \times C^{1,\alpha}(\partial\Omega^i) \times
 C^{0,\alpha}(\partial\Omega^i)$, and Proposition 7.1 (lines 679–684) is stated assuming only
 (`zetaicond`) and (`F1`), before the Nemytskii real-analyticity assumption (`realanalhp`) is
-introduced at lines 703–713. Without spatial regularity in $t \in \partial\Omega^i$ on $F$ and $G$,
+introduced at lines 704–715. Without spatial regularity in $t \in \partial\Omega^i$ on $F$ and $G$,
 the terms $(\partial_\epsilon F)(0, \cdot, \zeta^i)$ and $\tilde{F}(\epsilon, \cdot, \zeta^i,
-(\frac{1}{2} I + W_{\partial\Omega^i})[\psi^i](\cdot))$ in $M_2$ need not lie in
+(\frac{1}{2} I + W_{\partial\Omega^i})[\psi^i] (\cdot))$ in $M_2$ need not lie in
 $C^{1,\alpha}(\partial\Omega^i)$, and $G(\epsilon, \cdot, \epsilon(\frac{1}{2} I +
-W_{\partial\Omega^i})[\psi^i](\cdot) + \zeta^i)$ in $M_3$ need not lie in
+W_{\partial\Omega^i})[\psi^i] (\cdot) + \zeta^i)$ in $M_3$ need not lie in
 $C^{0,\alpha}(\partial\Omega^i)$.
 
 To type $M$ directly into the Banach target space `IntegralSystemTarget α Ωo Ωi`,
@@ -214,10 +214,10 @@ for small $\epsilon > 0$, via the Functional Analytic Approach of Lanza de Crist
 | [`Defs.lean`](Papers/arxiv_2211_12533/Defs.lean) | 797 | Sections 1–2, 5, 7: domain setup, problem (`princeq`), `outerDirichletSol`, and standing hypotheses (`zetaicond`, `F1`, `realanalhp`) |
 | [`ClassicalPotentialTheory.lean`](Papers/arxiv_2211_12533/ClassicalPotentialTheory.lean) | 1,252 | Sections 3 & 9 (Appendix): classical harmonic layer-potential exports (Theorems 3.4–3.7 in full generality on arbitrary bounded $C^{1,\alpha}$ domains) and Banach-space analyticity / Pettis-integral exports (Definitions 9.1–9.2, Theorem 9.3) |
 | [`PreliminaryIsomorphisms.lean`](Papers/arxiv_2211_12533/PreliminaryIsomorphisms.lean) | 1,325 | Section 4: harmonic perforated-domain and exterior-boundary layer-potential isomorphisms (Lemmas 4.1–4.2) |
-| [`IntegralFormulation.lean`](Papers/arxiv_2211_12533/IntegralFormulation.lean) | 1,319 | Section 5: ansatz bijection (Proposition 5.1), integral Taylor expansions (Lemmas 5.2–5.3), integral system equivalence (Proposition 5.4) |
+| [`IntegralFormulation.lean`](Papers/arxiv_2211_12533/IntegralFormulation.lean) | 1,316 | Section 5: ansatz bijection (Proposition 5.1), integral Taylor expansions (Lemmas 5.2–5.3), integral system equivalence (Proposition 5.4) |
 | [`ExteriorTransmission.lean`](Papers/arxiv_2211_12533/ExteriorTransmission.lean) | 1,102 | Section 6 Part I: `ExteriorC1Holder` carrier, exterior layer representation, and linear auxiliary transmission problem (Lemma 6.1) |
-| [`LimitingSystem.lean`](Papers/arxiv_2211_12533/LimitingSystem.lean) | 700 | Section 6 Part II: limiting system (`limsys`) & (`LP`), equivalence, uniqueness, amended Theorem 6.2, and 3D counterexamples |
-| [`ImplicitFunctionAnalysis.lean`](Papers/arxiv_2211_12533/ImplicitFunctionAnalysis.lean) | 1,405 | Section 7: operator $M$ (Proposition 7.1), Nemytskii differentials (Remark 7.3), analyticity of $\tilde{F}$ and $M$ (Lemma 7.4, Proposition 7.5), limiting zero-set (Proposition 7.6), linearized isomorphism (Lemma 7.7), real-analytic IFT branch (Theorem 7.8) |
+| [`LimitingSystem.lean`](Papers/arxiv_2211_12533/LimitingSystem.lean) | 788 | Section 6 Part II: limiting system (`limsys`) & (`LP`), equivalence, uniqueness, amended Theorem 6.2, $\zeta_0$ integral identity, and 3D counterexamples |
+| [`ImplicitFunctionAnalysis.lean`](Papers/arxiv_2211_12533/ImplicitFunctionAnalysis.lean) | 1,420 | Section 7: operator $M$ (Proposition 7.1), Nemytskii differentials (Remark 7.3), analyticity of $\tilde{F}$ and $M$ (Lemma 7.4, Proposition 7.5), limiting zero-set (Proposition 7.6), linearized isomorphism (Lemma 7.7), real-analytic IFT branch (Theorem 7.8) |
 | [`AnalyticRepresentation.lean`](Papers/arxiv_2211_12533/AnalyticRepresentation.lean) | 631 | Section 8: standard solution family (Definition 8.1), existence theorem (Theorem 8.2), macroscopic & microscopic real-analytic representations (Theorem 8.3 (i)–(iii)), and 3D nonlinear witness |
 
 ## Paper-to-Lean Correspondence (`namespace Papers.arxiv_2211_12533`)
@@ -242,14 +242,14 @@ for small $\epsilon > 0$, via the Functional Analytic Approach of Lanza de Crist
 | Proposition 5.4 (`equivsol`, `equivsol3`–`equivsol2`) & $\zeta$ integral formula | `IsIntegralSystemSol`, `isTransmissionSolution_ansatz_iff`, `integralSystemSol_zeta_eq_integral` | `IntegralFormulation.lean` |
 | Lemma 6.1 (`limsyslem`, equation `aux`, linear exterior auxiliary transmission problem) | `ExteriorC1Holder`, `IsExteriorAuxTransmissionSol`, `exteriorAuxTransmission_unique`, `existsUnique_exteriorAuxTransmission` | `ExteriorTransmission.lean` |
 | Limiting integral system (`limsys`) and limiting PDE (`LP`) | `IsLimitingSystemSol`, `IsLimitingTransmissionSol` | `LimitingSystem.lean` |
-| Theorem 6.2 (`limsysthm`: equivalence, uniqueness, sharp repaired existence, & 3D counterexamples) | `isLimitingSystemSol_iff`, `limitingTransmissionSol_unique`, `limitingSystemSol_unique`, `existsUnique_limitingTransmissionSol`, `existsUnique_limitingSystemSol`, `exists_limitingTransmission_unsolvable_without_spatial_regularity`, `exists_limitingSystem_unsolvable_without_spatial_regularity` | `LimitingSystem.lean` |
+| Theorem 6.2 (`limsysthm`: equivalence, uniqueness, sharp repaired existence, $\zeta_0$ integral formula, & 3D counterexamples) | `isLimitingSystemSol_iff`, `limitingTransmissionSol_unique`, `limitingSystemSol_unique`, `existsUnique_limitingTransmissionSol`, `existsUnique_limitingSystemSol`, `limitingSystemSol_zeta_eq_integral`, `exists_limitingTransmission_unsolvable_without_spatial_regularity`, `exists_limitingSystem_unsolvable_without_spatial_regularity` | `LimitingSystem.lean` |
 | Proposition 7.1 (`Me=0`, nonlinear operator $M = 0$ equivalence) | `integralSystemMap`, `integralSystemMap_eq_zero_iff` | `ImplicitFunctionAnalysis.lean` |
 | Definition 7.2 (Nemytskii operator $\mathcal{N}_H$) & standing hypothesis (`realanalhp`) | `nemytskiiFun`, `HasC1HolderNemytskii`, `HasHolderNemytskii`, `HasRealAnalyticNemytskii`, `nemytskiiOpF`, `nemytskiiOpG` | `Defs.lean` |
 | Remark 7.3 (`differenzialeN_H`, `d_vN_Hformula`, partial differential of $\mathcal{N}_H$) | `fderiv_snd_nemytskiiC1HolderOp_apply`, `fderiv_snd_nemytskiiHolderOnHolder_apply` | `ImplicitFunctionAnalysis.lean` |
 | Lemma 7.4 (`Fana`, real analyticity of $\tilde{F}$ operator) | `taylorRemFOp`, `analyticOnNhd_taylorRemFOp`, `taylorRemFOp_apply` | `ImplicitFunctionAnalysis.lean` |
 | Proposition 7.5 (`Mana`, real analyticity of $M$) | `analyticOnNhd_integralSystemMap` | `ImplicitFunctionAnalysis.lean` |
 | Proposition 7.6 (`M0=0`, solvability of $M[0, \cdot] = 0$) | `integralSystemMap_zero_iff_and_existsUnique`, `limitingDensityQuadruple` | `ImplicitFunctionAnalysis.lean` |
-| Lemma 7.7 (`dMiso`, partial differential isomorphism $\partial_q M[0, q_0]$) | `partialZeroLinearOp`, `partialFDeriv_integralSystemMap_zero_eq`, `partialFDerivIntegralSystemMapZeroCLE` | `ImplicitFunctionAnalysis.lean` |
+| Lemma 7.7 (`dMiso`, partial differential isomorphism $\partial_q M[0, q_0]$) | `partialZeroLinearOp`, `partialFDeriv_integralSystemMap_zero_eq`, `partialFDerivIntegralSystemMapZeroCLE`, `partialFDerivIntegralSystemMapZeroCLE_eq` | `ImplicitFunctionAnalysis.lean` |
 | Theorem 7.8 (`ThmM`, real-analytic implicit density family $(\Phi^o, \Phi^i, Z, \Psi^i)$) | `exists_analyticOnNhd_implicitDensities`, `implicitRadius`, `implicitDensities`, `analyticOnNhd_implicitDensities` | `ImplicitFunctionAnalysis.lean` |
 | Definition 8.1 (`defstandardsolution`, standard solution pair $(u^o_\epsilon, u^i_\epsilon)$) | `standardOuterSol`, `standardInnerSol` | `AnalyticRepresentation.lean` |
 | Theorem 8.2 (`uesol`, $(u^o_\epsilon, u^i_\epsilon)$ solves `princeq` for $\epsilon \in (0, \epsilon')$) | `isTransmissionSolution_standardSol` | `AnalyticRepresentation.lean` |

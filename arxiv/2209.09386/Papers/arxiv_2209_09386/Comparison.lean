@@ -11,7 +11,7 @@ module
 -/
 
 public import PaperLib.Probability.Coupling.StochasticOrder
-public import PaperLib.Probability.StochasticAiryBeta.Scaling
+public import Papers.arxiv_2209_09386.Prerequisites.Probability.StochasticAiryBeta.Scaling
 public import PaperLib.Probability.StochasticAiryBeta.RightTail
 public import PaperLib.Probability.StochasticAiryBeta.LeftTail
 

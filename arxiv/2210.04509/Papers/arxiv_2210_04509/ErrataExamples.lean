@@ -17,30 +17,19 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Basic
 
 /-!
-# Differential Verification of Example 1, Operator Domain Notes, and Non-Vacuity Witnesses
+# Operator Domain Notes and Non-Vacuity Witnesses
 
 This module provides:
-1. Explicit computation of the differential `mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) (example1Map α β) y` of the
-   nonlinear immersion `F(u, v, t, m, n, l, w)` (`main.tex:499-504`), verifying that its partial
-   derivatives along `(u, v, t, m, n, l, w)` reproduce `{F₁, F₂, F₃, F₄, F₅, F₇, F₆}`
-   (`main.tex:507-520`) and specialize at `(0, 0, π/2, 0, 0, 0, 0)` (`α = β = 0`) to
-   `ex1LinearMap` up to the `(l, w)` coordinate order.
-2. Concrete operator-domain witness `erratum_theoremFG_domain` on `ex1SASI` (`Example 1`) for
-   Theorems `\label{F}` and `\label{G}`.
-3. Joint smooth-extension non-vacuity witness `ex1_joint_hypotheses` on `ex1SASI`.
-4. Explicit 2-dimensional totally lightlike SASI-lightlike submanifold `exTLSASI` of `ℝ⁴₂` and
+1. Concrete operator-domain witness `erratum_theoremFG_domain` on `ex1SASI` (`Example 1`) for
+   Theorems 10 and 11 (labeled `F` and `G`).
+2. Joint smooth-extension non-vacuity witness `ex1_joint_hypotheses` on `ex1SASI`.
+3. Explicit 2-dimensional totally lightlike SASI-lightlike submanifold `exTLSASI` of `ℝ⁴₂` and
    joint non-vacuity witness `exTotallyLightlike_joint_witness` for Theorem 1(i)–(ii).
 
 ## Main declarations
 
-- `Papers.arxiv_2210_04509.example1FDeriv`, `example1FDeriv_apply`: tangent linear map of
-  `example1Map α β`.
-- `Papers.arxiv_2210_04509.mfderiv_example1Map_apply`: explicit formula for the differential of
-  `example1Map α β` at every point `y : V7`.
-- `Papers.arxiv_2210_04509.mfderiv_example1Map_basepoint`: evaluation at `(0, 0, π/2, 0, 0, 0, 0)`
-  for `α = β = 0`.
 - `Papers.arxiv_2210_04509.erratum_theoremFG_domain`: witness to the transversal operator
-  domain/metric notation in Theorems `\label{F}` and `\label{G}` (`main.tex:982-1039`).
+  domain/metric notation in Theorems 10 and 11 (labeled `F` and `G`, `main.tex:982-1039`).
 - `Papers.arxiv_2210_04509.ex1_joint_hypotheses`: simultaneous satisfaction of smooth-extension
   and tangential `J`-differentiability hypotheses on `ex1SASI`.
 - `Papers.arxiv_2210_04509.exTLMap`, `exTLMetric`, `exTLCov`, `exTLIsKaehler`, `exTLLightlike`,
@@ -50,20 +39,19 @@ This module provides:
 ## Source correspondence
 
 From `main.tex` (`arXiv:2210.04509v1`):
-- Example 1 Jacobian frame (`main.tex:499-520`): `mfderiv_example1Map_apply`,
-  `mfderiv_example1Map_basepoint`
 - Theorem 1(i)–(ii) (`main.tex:620-652`): `exTotallyLightlike_joint_witness`
-- Theorems `\label{F}` and `\label{G}` (`main.tex:982-1039`): `erratum_theoremFG_domain`
+- Theorems 10 and 11 (`main.tex:982-1039`): `erratum_theoremFG_domain`
 
 ## Formalization Notes
 
 See `Papers/arxiv_2210_04509/README.md` (`## Formalization Notes`):
 - Note 2 (Theorem 1(ii) screen-trivial formulation vs. strict `IsIsotropic`) is witnessed by
   `exTotallyLightlike_joint_witness`.
-- Note 6 (operator domains in Theorems `\label{F}` and `\label{G}`) is witnessed on `ex1SASI` by
+- Note 6 (operator domains in Theorems 10 and 11) is witnessed on `ex1SASI` by
   `erratum_theoremFG_domain`.
-- The curved SASI counterexamples for Notes 3–6 (Theorem 5(i), Theorems `\label{C}`, and
-  `\label{G}`) live in `Papers/arxiv_2210_04509/CurvedCounterexamples.lean`.
+- The curved SASI counterexamples for Notes 3–6 (Theorem 5(i), Theorem 7, Theorem 8, and Theorems
+  10–11) live in `Papers/arxiv_2210_04509/CurvedCounterexamples.lean` and
+  `Papers/arxiv_2210_04509/CurvedCounterexamplesFG.lean`.
 -/
 
 public section
@@ -75,139 +63,9 @@ noncomputable section
 
 namespace Papers.arxiv_2210_04509
 
-/-! ### 1. Differential of the Nonlinear Example 1 Immersion (`main.tex:499-520`) -/
+/-! ### 1. Operator Domain Witness for Theorems 10 and 11 (labeled `F` and `G`) -/
 
-/-- Tangent linear map `y' ↦ ∑ ∂_i F(y) y'_i` of `example1Map α β` at `y : V7`. -/
-@[expose] def example1FDeriv (α β : ℝ) (y : V7) : V7 →L[ℝ] V12 :=
-  LinearMap.toContinuousLinearMap
-    { toFun := fun h ↦
-        h 0 • ex1F1 α + h 1 • ex1F2 α + h 2 • ex1F3 (y 2) (y 3) +
-          h 3 • ex1F4 (y 2) (y 3) + h 4 • ex1F5 β + h 6 • ex1F6 β + h 5 • ex1F7 (y 5)
-      map_add' := fun _ _ ↦ by
-        simp only [WithLp.ofLp_add, Pi.add_apply, add_smul]
-        module
-      map_smul' := fun _ _ ↦ by
-        simp only [WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, mul_smul, smul_add,
-          RingHom.id_apply] }
-
-theorem example1FDeriv_apply (α β : ℝ) (y h : V7) :
-    example1FDeriv α β y h =
-      h 0 • ex1F1 α + h 1 • ex1F2 α + h 2 • ex1F3 (y 2) (y 3) +
-        h 3 • ex1F4 (y 2) (y 3) + h 4 • ex1F5 β + h 6 • ex1F6 β + h 5 • ex1F7 (y 5) := rfl
-
-private theorem hasFDerivAt_coord (i : Fin 7) (y : V7) :
-    HasFDerivAt (fun z : V7 ↦ z i) (PiLp.proj (p := 2) (𝕜 := ℝ) (fun _ : Fin 7 ↦ ℝ) i) y :=
-  (PiLp.proj (p := 2) (𝕜 := ℝ) (fun _ : Fin 7 ↦ ℝ) i).hasFDerivAt
-
-private theorem hasFDerivAt_example1Map_pi (α β : ℝ) (y : V7) :
-    HasFDerivAt (fun z : V7 ↦ fun i : Fin 12 ↦ example1Map α β z i)
-      (ContinuousLinearMap.pi fun i : Fin 12 ↦
-        (PiLp.proj (p := 2) (𝕜 := ℝ) (fun _ : Fin 12 ↦ ℝ) i).comp (example1FDeriv α β y)) y := by
-  rw [hasFDerivAt_pi]
-  intro i
-  fin_cases i
-  · exact (hasFDerivAt_coord 0 y).congr_fderiv (by
-      ext h; simp [example1FDeriv_apply])
-  · exact (hasFDerivAt_coord 1 y).congr_fderiv (by
-      ext h; simp [example1FDeriv_apply])
-  · exact (HasFDerivAt.cos (hasFDerivAt_coord 2 y)).neg.congr_fderiv (by
-      ext h
-      simp [example1FDeriv_apply]
-      ring)
-  · exact (HasFDerivAt.sin (hasFDerivAt_coord 2 y)).congr_fderiv (by
-      ext h
-      simp [example1FDeriv_apply]
-      ring)
-  · exact ((HasFDerivAt.neg (hasFDerivAt_coord 2 y)).mul
-        (HasFDerivAt.cos (hasFDerivAt_coord 3 y))).congr_fderiv (by
-      ext h
-      simp [example1FDeriv_apply]
-      ring)
-  · exact ((HasFDerivAt.neg (hasFDerivAt_coord 2 y)).mul
-        (HasFDerivAt.sin (hasFDerivAt_coord 3 y))).congr_fderiv (by
-      ext h
-      simp [example1FDeriv_apply]
-      ring)
-  · exact (((hasFDerivAt_coord 4 y).mul_const (Real.cos β)).sub
-        ((hasFDerivAt_coord 6 y).mul_const (Real.sin β))).congr_fderiv (by
-      ext h
-      simp [example1FDeriv_apply]
-      ring)
-  · exact (((hasFDerivAt_coord 4 y).mul_const (Real.sin β)).add
-        ((hasFDerivAt_coord 6 y).mul_const (Real.cos β))).congr_fderiv (by
-      ext h
-      simp [example1FDeriv_apply]
-      ring)
-  · exact (HasFDerivAt.cos (hasFDerivAt_coord 5 y)).congr_fderiv (by
-      ext h
-      simp [example1FDeriv_apply]
-      ring)
-  · exact (HasFDerivAt.sin (hasFDerivAt_coord 5 y)).congr_fderiv (by
-      ext h
-      simp [example1FDeriv_apply]
-      ring)
-  · exact (((hasFDerivAt_coord 0 y).mul_const (Real.cos α)).sub
-        ((hasFDerivAt_coord 1 y).mul_const (Real.sin α))).congr_fderiv (by
-      ext h
-      simp [example1FDeriv_apply]
-      ring)
-  · exact (((hasFDerivAt_coord 0 y).mul_const (Real.sin α)).add
-        ((hasFDerivAt_coord 1 y).mul_const (Real.cos α))).congr_fderiv (by
-      ext h
-      simp [example1FDeriv_apply]
-      ring)
-
-/-- **Differential of `example1Map α β` (`main.tex:499-520`)**: at every `y : V7`, the manifold
-differential of `example1Map α β` equals `example1FDeriv α β y`, whose coordinate partials along
-`(u, v, t, m, n, l, w)` are `F₁, F₂, F₃, F₄, F₅, F₇, F₆`. -/
-theorem mfderiv_example1Map_apply (α β : ℝ) (y h : V7) :
-    mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) (example1Map α β) y h =
-      h 0 • ex1F1 α + h 1 • ex1F2 α + h 2 • ex1F3 (y 2) (y 3) +
-        h 3 • ex1F4 (y 2) (y 3) + h 4 • ex1F5 β + h 6 • ex1F6 β + h 5 • ex1F7 (y 5) := by
-  have hcomp : HasFDerivAt (example1Map α β) (example1FDeriv α β y) y := by
-    have h1 := ((PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 12 ↦ ℝ)).symm.hasFDerivAt).comp y
-      (hasFDerivAt_example1Map_pi α β y)
-    have hfun : ((PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 12 ↦ ℝ)).symm ∘
-        fun z : V7 ↦ fun i : Fin 12 ↦ example1Map α β z i) = example1Map α β := rfl
-    have hder :
-        ((PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 12 ↦ ℝ)).symm :
-            (Fin 12 → ℝ) →L[ℝ] V12).comp
-          (ContinuousLinearMap.pi fun i : Fin 12 ↦
-            (PiLp.proj (p := 2) (𝕜 := ℝ) (fun _ : Fin 12 ↦ ℝ) i).comp (example1FDeriv α β y)) =
-          example1FDeriv α β y := by
-      ext v j
-      rfl
-    rw [hfun, hder] at h1
-    exact h1
-  rw [hcomp.hasMFDerivAt.mfderiv]
-  rfl
-
-/-- At `y₀ = (0, 0, π/2, 0, 0, 0, 0)` with `α = β = 0`, the differential of `example1Map`
-evaluated on `(y₀, y₁, y₂, y₃, y₄, y₆, y₅)` agrees identically with `ex1LinearMap` on
-`(y₀, y₁, y₂, y₃, y₄, y₅, y₆)`. -/
-theorem mfderiv_example1Map_basepoint (h : V7) :
-    let y₀ : V7 := (WithLp.equiv 2 (Fin 7 → ℝ)).symm ![0, 0, Real.pi / 2, 0, 0, 0, 0]
-    let h_swap : V7 := (WithLp.equiv 2 (Fin 7 → ℝ)).symm ![h 0, h 1, h 2, h 3, h 4, h 6, h 5]
-    mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) (example1Map 0 0) y₀ h = ex1LinearMap h_swap := by
-  intro y₀ h_swap
-  have h1 := mfderiv_example1Map_apply 0 0 y₀ h
-  change mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) (example1Map 0 0) y₀ h = ex1LinearMap h_swap
-  rw [h1, ex1LinearMap_apply]
-  have hy2 : y₀ 2 = Real.pi / 2 := rfl
-  have hy3 : y₀ 3 = 0 := rfl
-  have hy5 : y₀ 5 = 0 := rfl
-  have hs0 : h_swap 0 = h 0 := rfl
-  have hs1 : h_swap 1 = h 1 := rfl
-  have hs2 : h_swap 2 = h 2 := rfl
-  have hs3 : h_swap 3 = h 3 := rfl
-  have hs4 : h_swap 4 = h 4 := rfl
-  have hs5 : h_swap 5 = h 6 := rfl
-  have hs6 : h_swap 6 = h 5 := rfl
-  rw [hy2, hy3, hy5, hs0, hs1, hs2, hs3, hs4, hs5, hs6]
-
-/-! ### 2. Operator Domain Witness for Theorems `\label{F}` and `\label{G}` -/
-
-/-- **Formalization Note 6 (`main.tex:982-1039`, Theorems `\label{F}` and `\label{G}` domains)**:
+/-- **Formalization Note 6 (`main.tex:982-1039`, Theorems 10 and 11 domains)**:
 On `ex1SASI`, `E = W₁(π/2) ∈ μ 0` lies in the transversal bundle `S(T_0 N^⊥)` and is not in the
 range of `dι_0 : T_0 N → T_{ι(0)} M`; the operators `B` (`tanTransvJ`) and `C_s` acting on
 `S(T_0 N^⊥)` send `E` to `B E = -(1/2) e₇ 2 ≠ 0` and `C_s E = -(1/2) W₃(π/2, 0) ≠ 0`. -/

@@ -1205,16 +1205,12 @@ theorem integralSystemSol_zeta_eq_integral {n : ℕ} {α : ℝ≥0}
     {F G : ℝ → EuclideanSpace ℝ (Fin n) → ℝ → ℝ} {fo : BoundaryC1Holder α Ωo} {ζi : ℝ}
     {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < criticalRadius Ωo Ωi)
     {q : DensityQuadruple α Ωo Ωi}
-    (hsol : IsIntegralSystemSol hdom F G fo ζi ε ⟨by linarith, hε1⟩ q)
-    (hG : ∃ gH : TauCeti.HolderSpace α (frontier Ωi) ℝ, ∀ t : frontier Ωi,
-      gH t = G ε t.1 (ε * ((2 : ℝ)⁻¹ * q.2.2.2 t +
-        doubleLayerBoundaryCLM hdom.hn hdom.hα₀ hdom.hα₁ hdom.hΩi q.2.2.2 t) + ζi)) :
+    (hsol : IsIntegralSystemSol hdom F G fo ζi ε ⟨by linarith, hε1⟩ q) :
     q.2.2.1 =
       ∫ y, extFrontierFun Ωi (fun t ↦ G ε t.1 (ε * ((2 : ℝ)⁻¹ * q.2.2.2 t +
           doubleLayerBoundaryCLM hdom.hn hdom.hα₀ hdom.hα₁ hdom.hΩi q.2.2.2 t) + ζi)) y
         ∂(TauCeti.PDE.euclideanSurfaceMeasure Ωi) := by
   have hε : ε ∈ Set.Ioo (-(criticalRadius Ωo Ωi)) (criticalRadius Ωo Ωi) := ⟨by linarith, hε1⟩
-  obtain ⟨gH, hgH⟩ := hG
   let hbInt := holderBoundaryIntegralCLM (α := α) hdom.hfin_i
   let uo_dil := rescaledDoubleLayerInHarmonicOp (α₂ := α) hdom.hn_pos hdom.hΩi.isOpen
     hdom.hΩi.isBounded hdom.hα_le_one hdom.hΩo ε q.1
@@ -1256,15 +1252,16 @@ theorem integralSystemSol_zeta_eq_integral {n : ℕ} {α : ℝ≥0}
         hdom.h0_notMem_frontier_Ωi z).symm]
     exact integral_normalDeriv_laplaceFundamentalSolution_eq_one hdom.hn hdom.hα₀ hdom.hα₁
       hdom.hΩi hdom.h0_mem_Ωi
-  have heq_holder : ε • gH =
-      HarmonicClosureC1Holder.normalDerivCLM hdom.hΩi u0_dil +
-      ε • HarmonicClosureC1Holder.normalDerivCLM hdom.hΩi uo_dil +
-      ε • doubleLayerMinusNormalDerivCLM hdom.hn hdom.hα₀ hdom.hα₁ hdom.hΩi
-        q.2.1.toBoundaryC1Holder +
-      (ε * q.2.2.1) • snND -
-      ε • HarmonicClosureC1Holder.normalDerivCLM hdom.hΩi
-        (doubleLayerPlusCLM hdom.hn hdom.hα₀ hdom.hα₁ hdom.hΩi q.2.2.2) := by
-    ext t
+  let gH : TauCeti.HolderSpace α (frontier Ωi) ℝ :=
+    ε⁻¹ • HarmonicClosureC1Holder.normalDerivCLM hdom.hΩi u0_dil +
+    HarmonicClosureC1Holder.normalDerivCLM hdom.hΩi uo_dil +
+    doubleLayerMinusNormalDerivCLM hdom.hn hdom.hα₀ hdom.hα₁ hdom.hΩi
+      q.2.1.toBoundaryC1Holder +
+    q.2.2.1 • snND -
+    HarmonicClosureC1Holder.normalDerivCLM hdom.hΩi
+      (doubleLayerPlusCLM hdom.hn hdom.hα₀ hdom.hα₁ hdom.hΩi q.2.2.2)
+  have hgH : ∀ t : frontier Ωi, gH t = G ε t.1 (ε * ((2 : ℝ)⁻¹ * q.2.2.2 t +
+      doubleLayerBoundaryCLM hdom.hn hdom.hα₀ hdom.hα₁ hdom.hΩi q.2.2.2 t) + ζi) := fun t ↦ by
     have hnd_u0 : HarmonicClosureC1Holder.normalDerivCLM hdom.hΩi u0_dil t =
         ε * (outerDirichletSol hdom fo).gradHolder
           ⟨ε • t.1, subset_closure (smul_mem_open_of_mem_Ioo hε (frontier_subset_closure t.2))⟩
@@ -1298,15 +1295,15 @@ theorem integralSystemSol_zeta_eq_integral {n : ℕ} {α : ℝ≥0}
           (doubleLayerPlusCLM_apply_of_mem hdom.hn hdom.hα₀ hdom.hα₁ hdom.hΩo q.1
             hx)).symm).fderiv.symm ▸ rfl
     have hs3 := hsol.2.2 t
-    dsimp only at hs3
+    dsimp only [gH] at hs3 ⊢
     simp only [TauCeti.HolderSpace.add_apply, TauCeti.HolderSpace.sub_apply,
-      TauCeti.HolderSpace.smul_apply, hgH t, hnd_u0, hnd_uo, smul_eq_mul]
+      TauCeti.HolderSpace.smul_apply, hnd_u0, hnd_uo, smul_eq_mul, inv_mul_cancel_left₀ hε0.ne']
     dsimp only [snND]
     rw [laplaceFundamentalSolutionNormalDerivHolder_apply, ← hs3]
+  have hval : q.2.2.1 = hbInt gH := by
+    dsimp only [gH]
+    simp only [map_sub, map_add, map_smul, h1, h2, h3, h4, h5, smul_eq_mul]
     ring
-  have hb_apply := congrArg hbInt heq_holder
-  simp only [map_smul, map_sub, map_add, h1, h2, h3, h4, h5, smul_eq_mul] at hb_apply
-  have hval : q.2.2.1 = hbInt gH := mul_left_cancel₀ hε0.ne' (by linarith)
   rw [hval, holderBoundaryIntegralCLM_eq_integral_of_eqOn hdom.hfin_i gH
     (g := extFrontierFun Ωi fun t ↦ G ε t.1 (ε * ((2 : ℝ)⁻¹ * q.2.2.2 t +
       doubleLayerBoundaryCLM hdom.hn hdom.hα₀ hdom.hα₁ hdom.hΩi q.2.2.2 t) + ζi))

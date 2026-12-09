@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -37,6 +38,10 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/cslib-community/cslib-frontier"
     relationship: "builds-on"
+  - id: "prior-mechanization-arxiv-2205.11700"
+    name: "Original Isabelle/AFP/ACL2 formalization (William D. Young)"
+    relationship: "independent"
+    note: "Original Isabelle/AFP/ACL2 formalization described in arXiv:2205.11700; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

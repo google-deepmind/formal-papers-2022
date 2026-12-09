@@ -35,6 +35,11 @@ classification:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "https://github.com/uds-psl/coq-library-undecidability"
+    name: "Companion Rocq/Coq/Isabelle/AFP formalization (Ana de Almeida Borges)"
+    relationship: "independent"
+    url: "https://github.com/uds-psl/coq-library-undecidability"
+    note: "Original Rocq/Coq/Isabelle/AFP formalization referenced in arXiv:2206.03358; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

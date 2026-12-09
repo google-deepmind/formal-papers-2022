@@ -152,3 +152,7 @@ All declarations below reside in `namespace Papers.arxiv_2207_02728`.
 | `Papers/arxiv_2207_02728/DesignAlgebra.lean` | `Configuration.BlockDesign` bridge, complements, isomorphisms, regular PBD matrix characterization & Theorem 3 refutations |
 | `Papers/arxiv_2207_02728/DualSystems.lean` | Dual incidence systems, transpose identity, constant-intersect/PBD duality |
 | `Papers/arxiv_2207_02728/FishersInequality.lean` | Uniform Fisher's, Odd Town, generalised Fisher's, dual Fisher's, concrete design witnesses |
+
+## Related formalizations
+
+- **Companion Lean/Rocq/Coq formalization (Chelsea Edmonds, Lawrence C. Paulson)** ([https://www.isa-afp.org/entries/Fishers_Inequality.html](https://www.isa-afp.org/entries/Fishers_Inequality.html)) — Original Lean/Rocq/Coq formalization referenced in arXiv:2207.02728; this Lean 4 package is an independent AI-generated formalization from the paper.

@@ -12,7 +12,7 @@ module
 
 public import PaperLib.Analysis.GromovHyperbolicDomains.AveragingDomains.Basic
 public import PaperLib.Analysis.GromovHyperbolicDomains.AveragingDomains.ConnectedUnions
-public import PaperLib.Analysis.GromovHyperbolicDomains.AveragingDomains.ConvexDomains
+public import Papers.arxiv_2207_08039.Prerequisites.Analysis.GromovHyperbolicDomains.AveragingDomains.ConvexDomains
 public import PaperLib.Analysis.GromovHyperbolicDomains.AveragingDomains.Sufficiency
 public import PaperLib.Analysis.Sobolev.StarShapedPoincare
 

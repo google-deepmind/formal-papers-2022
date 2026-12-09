@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Order.Lattice.LatticeSheaf
+public import Papers.arxiv_2212_02902.Prerequisites.Order.Lattice.LatticeSheaf
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 public import Mathlib.CategoryTheory.Limits.Shapes.Terminal
 

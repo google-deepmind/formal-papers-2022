@@ -33,6 +33,10 @@ classification:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "prior-mechanization-arxiv-2204.11298-minlog"
+    name: "Companion Minlog formalization (Iosif Petrakis)"
+    relationship: "independent"
+    note: "Authors' companion Minlog formalization described in arXiv:2204.11298 (no separate public repository URL); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

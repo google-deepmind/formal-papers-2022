@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2210_09979.NoisyErrorBounds
-public import PaperLib.Analysis.Approximation.TchebychevSystem.TStarSystem
+public import Papers.arxiv_2210_09979.Prerequisites.Analysis.Approximation.TchebychevSystem.TStarSystem
 
 import Papers.arxiv_2210_09979.Noiseless
 import Mathlib.Analysis.Calculus.Deriv.MeanValue

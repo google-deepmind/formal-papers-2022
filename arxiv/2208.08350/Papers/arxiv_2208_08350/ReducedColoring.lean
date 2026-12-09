@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Combinatorics.Regularity.TwoColorSzemeredi
+public import Papers.arxiv_2208_08350.Prerequisites.Combinatorics.Regularity.TwoColorSzemeredi
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Papers.arxiv_2208_08350.Defs
 public import Papers.arxiv_2208_08350.RegularityFacts

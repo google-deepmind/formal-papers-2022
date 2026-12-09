@@ -32,7 +32,7 @@ Non-mathematical prose, tool-implementation, user-study, empirical evaluation, a
 comparison sections (Sections 1, 3.3–3.5, 4.3 evaluation summary, 5–7, and Appendix A) contain no
 mathematical theorems and are outside formal scope.
 
-- **Reusable Hoare Logic & Guarded Command Infrastructure (`PaperLib.Logic.HoareRefinement.GuardedCommand` & `PaperLib.Logic.HoareRefinement.Refinement`)**:
+- **Reusable Hoare Logic & Guarded Command Infrastructure (`Papers.arxiv_2211_15261.Prerequisites.Logic.HoareRefinement.GuardedCommand` & `Papers.arxiv_2211_15261.Prerequisites.Logic.HoareRefinement.Refinement`)**:
   Deeply embedded Guarded Command Language (`HoareRefinement.Stmt`) with total-correctness
   weakest-precondition calculus (`HoareRefinement.Wp`), Hoare validity
   (`HoareRefinement.HoareValid`), dynamic-logic termination (`HoareRefinement.Diamond`),
@@ -83,7 +83,7 @@ mathematical theorems and are outside formal scope.
 
 | Paper Section / Artifact | Formalized Content | Lean Module |
 | :--- | :--- | :--- |
-| Section 2 (`def:refinementRules`, Fig. 1) | Guarded Command Language (`Stmt`), total-correctness `Wp` / `HoareValid`, `CbCDerivation.sound`, 8 `CbC` refinement rules (`cbc_skip_iff`--`cbc_varProcCall_iff`, `varProcCall_inc_witness`) | `PaperLib.Logic.HoareRefinement.GuardedCommand`, `PaperLib.Logic.HoareRefinement.Refinement`, & `Papers.arxiv_2211_15261.ClassicAndBlockCbC` |
+| Section 2 (`def:refinementRules`, Fig. 1) | Guarded Command Language (`Stmt`), total-correctness `Wp` / `HoareValid`, `CbCDerivation.sound`, 8 `CbC` refinement rules (`cbc_skip_iff`--`cbc_varProcCall_iff`, `varProcCall_inc_witness`) | `Papers.arxiv_2211_15261.Prerequisites.Logic.HoareRefinement.GuardedCommand`, `Papers.arxiv_2211_15261.Prerequisites.Logic.HoareRefinement.Refinement`, & `Papers.arxiv_2211_15261.ClassicAndBlockCbC` |
 | Section 3 (`Rule 1`, `Rule 2`, Sec. 3.2) | `CbC-Block` rules (`blockIntro_sound`, `blockFramedIntro_sound`, `blockInst_sound`, `blockFramedInst_sound`, `blockInst_iff_of_det`, `blockInst_expand_sound`), $\alpha$-conversion (`blockExec_alphaConvert`), scoped `BlockTranslation` (`methodView`, `writeAssignable`, `Valid`, `toMethodSpec`, `swapBlock_call_valid`, `readOnlyOffset_call_valid`) | `Papers.arxiv_2211_15261.ClassicAndBlockCbC` |
 | Section 3.1 (`Listings 1--4`) | `maxElement` derivation (`maxElement_b2_valid`, `maxElement_b1_valid`, `maxElement_final_valid`, `maxElement_final_diamond`, `maxElement_concrete_witness`) and `Listing 2` precondition counterexample (`maxElement_b1_fails_without_init`, `maxElement_pre_nonvacuous`) | `Papers.arxiv_2211_15261.MaxElementCaseStudy` |
 | Sections 4.2.1--4.2.3 (`f:syntax`, `f:typing`, `f:reduction`) | `TraitCbC` syntax, `WellFormedDecls`, `AssertionLogic`, `RefinesMethod`, nominal `InstanceOf`, `ExprHasTypeWith`, `ExprHasType`, `MethodOK`, `BodyOK`, `ProgramOK`, `ReduceStep`, `ReduceSteps`, `not_reduceStep_of_isValue` | `Papers.arxiv_2211_15261.TraitSyntaxAndTyping` |

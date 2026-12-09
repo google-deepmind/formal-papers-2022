@@ -35,12 +35,12 @@ without theorem statements.
 ## Module Map
 
 ### Shared Weak Kleene Foundation (`PaperLib`)
-- [`PaperLib/Logic/ManyValued/WeakKleene/Defs.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Logic/ManyValued/WeakKleene/Defs.lean):
+- [`Papers/arxiv_2209_13079/Prerequisites/Logic/ManyValued/WeakKleene/Defs.lean`](Papers/arxiv_2209_13079/Prerequisites/Logic/ManyValued/WeakKleene/Defs.lean):
   Three-valued truth carrier `Kleene3`, Weak and Strong Kleene truth-functional connectives,
   four-valued Boolean-product compression `Kleene3.ofBoolPair`, propositional language
   `WeakKleeneFormula`, coordinate valuations `evalClassical`/`evalInfectious`, and absence of
   Weak Kleene tautologies (`not_entails_empty`).
-- [`PaperLib/Logic/ManyValued/WeakKleene/Completeness.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Logic/ManyValued/WeakKleene/Completeness.lean):
+- [`Papers/arxiv_2209_13079/Prerequisites/Logic/ManyValued/WeakKleene/Completeness.lean`](Papers/arxiv_2209_13079/Prerequisites/Logic/ManyValued/WeakKleene/Completeness.lean):
   Variable containment, Petrukhin natural deduction `WeakKleeneFormula.Derives`, cut admissibility,
   syntactic compactness, Zorn–Lindenbaum extension, canonical Truth Lemma, strong completeness
   (`derives_iff_entails`), and the valuation–MCS equivalence `valuationEquivMCS`.

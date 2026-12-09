@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Combinatorics.Regularity.TwoColorSzemeredi
+public import Papers.arxiv_2208_08350.Prerequisites.Combinatorics.Regularity.TwoColorSzemeredi
 
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.FieldTheory.Finite.GaloisField

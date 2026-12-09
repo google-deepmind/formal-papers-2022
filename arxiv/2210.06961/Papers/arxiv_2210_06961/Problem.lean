@@ -14,7 +14,7 @@ public import Papers.arxiv_2210_06961.Spectral
 public import PaperLib.Analysis.AbstractConvexity.Envelope
 public import PaperLib.Optimization.FirstOrder.ProximalGradient
 public import PaperLib.Optimization.FirstOrder.Smoothness
-public import PaperLib.Statistics.HighDimensional.ElasticNet
+public import Papers.arxiv_2210_06961.Prerequisites.Statistics.HighDimensional.ElasticNet
 
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Topology.MetricSpace.ProperSpace

@@ -15,13 +15,14 @@ public import Papers.arxiv_2210_04509.CurvedCounterexamplesBase
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 
 /-!
 # Curved SASI-Lightlike Submanifold Counterexamples for Theorems 10 and 11 in `ℝ¹²₂`
 
 This module constructs explicit smooth curved proper `SASISubmanifold` instances in `(ℝ¹²₂, \bar{ρ},
-\bar{J})` witnessing Counterexamples 4 and 5 (`arXiv:2210.04509v1`, Section 3) for Theorems
-`\label{F}` and `\label{G}`.
+\bar{J})` witnessing Counterexamples 4 and 5 (`arXiv:2210.04509v1`, Section 3) for Theorems 10 and
+11 (labeled `F` and `G`).
 
 ## Main results
 
@@ -42,7 +43,7 @@ noncomputable section
 
 namespace Papers.arxiv_2210_04509
 
-/-! ### 4. Counterexample 4: Vacuity in Theorem `\label{F}` (`main.tex:982-994`) -/
+/-! ### 4. Counterexample 4: Vacuity in Theorem 10 (labeled `F`, `main.tex:982-994`) -/
 
 private theorem v12_8_apply (a2 a3 a4 a5 a6 a7 a8 a9 : ℝ) (i : Fin 12) :
     v12_8 a2 a3 a4 a5 a6 a7 a8 a9 i = ![0, 0, a2, a3, a4, a5, a6, a7, a8, a9, 0, 0] i := rfl
@@ -155,13 +156,328 @@ private noncomputable def curvedFData : OrthogonalSASIData V7 where
   hJ_F4 _ := by dsimp only [cFF4, cFF3, cFW3]; rw [indefR12J₀_v12_8, v12_8_smul, v12_8_smul,
     v12_8_add]; congr 1 <;> ring
 
-/-- **Formalization Note 6 (`main.tex:982-994`, Theorem 10(ii) `\label{F}`)**:
+/-- **Formalization Note 6 (`main.tex:982-994`, Theorem 10(ii), labeled `F`)**:
 there exists a smooth curved proper `SASISubmanifold` of `(ℝ¹²₂, \bar{ρ}, \bar{J})` such that for
-`X = F₅ ∈ Γ(D) ⊆ Γ(D')` and `V = F₇ ∈ Γ(D^*)` at `0`:
-1. `D^l(X, w V) = 0`;
-2. for all `w ∈ D^*`, `C_s(J(dι w)) = 0` (so `g(∇^s_X(w V), C_s E) = 0` holds vacuously);
-3. for all `E ∈ μ`, `g_N(A_{w V} X, B E) = g(∇^s_X(w V), C_s E)` holds;
-4. yet `h^s(X, V) ≠ 0` and `h(X, V) ≠ 0`. -/
+all `y : V7`, all differentiable `X ∈ Γ(D')`, and all differentiable `V ∈ Γ(D^*)`:
+1. `D^l(X, w V)(y) = 0` (so `g(D^l(X, w V), dι ξ) = 0` for all `ξ ∈ Rad(TN)(y)`);
+2. for all `w ∈ D^*(y)`, with `E = \overline{J}(dι w) ∈ \overline{J}(D^*)(y)`, `C_s E = 0` and
+   `g(∇^s_X(w V), C_s E) = 0` holds vacuously;
+3. for all `E ∈ μ(y)`, `g_N(A_{w V} X, B E) = g(∇^s_X(w V), C_s E)` holds;
+4. yet `¬ S.IsMixedGeodesicWithDstar GW` (`h^s(F₅, F₇)(0) ≠ 0`). -/
+private theorem curvedF_vacuous_calc :
+    let L := mkOrthogonalLightlike curvedFData
+    let S := mkOrthogonalSASI curvedFData
+    let Damb := flatAmbientDeriv curvedFData.ι curvedFData.hι
+    let GW : PseudoRiemannian.LightlikeGaussWeingarten indefR12Cov L Damb := {}
+    ∀ (y : V7) (X V : Π z : V7, TangentSpace 𝓘(ℝ, V7) z),
+      MDifferentiableAt 𝓘(ℝ, V7) (𝓘(ℝ, V7).prod 𝓘(ℝ, V7))
+        (fun z ↦ TotalSpace.mk' V7 z (X z)) y →
+      MDifferentiableAt 𝓘(ℝ, V7) (𝓘(ℝ, V7).prod 𝓘(ℝ, V7))
+        (fun z ↦ TotalSpace.mk' V7 z (V z)) y →
+      (∀ z, X z ∈ S.Dprime z) → (∀ z, V z ∈ S.Dstar z) →
+      (GW.mixedTransvDL X (fun z ↦ S.transvJ z (V z)) y :
+        TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y)) = 0 ∧
+      (∀ ξ ∈ PseudoRiemannian.radicalDistribution (I' := 𝓘(ℝ, V7)) indefR12Metric curvedFData.ι y,
+        indefR12Metric (curvedFData.ι y)
+          (GW.mixedTransvDL X (fun z ↦ S.transvJ z (V z)) y :
+            TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y))
+          (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y ξ) = 0) ∧
+      (∀ w ∈ S.Dstar y,
+        let E : TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y) :=
+          indefR12J.toEndomorphism (curvedFData.ι y)
+            (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y w)
+        (L.screenTransvProj y (indefR12J.toEndomorphism (curvedFData.ι y) E) :
+          TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y)) = 0 ∧
+        indefR12Metric (curvedFData.ι y)
+          (GW.connScreen (fun z ↦ S.transvJ z (V z)) X y :
+            TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y))
+          (L.screenTransvProj y (indefR12J.toEndomorphism (curvedFData.ι y) E) :
+            TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y)) = 0) ∧
+      (∀ E ∈ S.mu y,
+        PseudoRiemannian.inducedMetric (I' := 𝓘(ℝ, V7)) indefR12Metric curvedFData.ι y
+          (GW.shapeScreen (fun z ↦ S.transvJ z (V z)) X y) (S.tanTransvJ y E) =
+          indefR12Metric (curvedFData.ι y)
+            (GW.connScreen (fun z ↦ S.transvJ z (V z)) X y :
+              TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y))
+            (L.screenTransvProj y (indefR12J.toEndomorphism (curvedFData.ι y) E) :
+              TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y))) := by
+  intro L S Damb GW y X V _ hV _ hVD
+  have hmemV : ∀ (z : V7) (U : TangentSpace 𝓘(ℝ, V7) z), U ∈ S.Dstar z →
+      U = ofT7 U 6 • toT7 z (e7 6) := fun z U hU ↦ by
+    rw [show S = mkOrthogonalSASI curvedFData from rfl,
+      mkOrthogonalSASI_Dstar_eq, Submodule.mem_span_singleton] at hU
+    rcases hU with ⟨c, hc⟩
+    have hc' : c • e7 6 = ofT7 U := hc
+    have h6 : c = ofT7 U 6 := by simpa [e7_apply] using congrFun (congrArg WithLp.ofLp hc') 6
+    rw [← h6]; exact hc'.symm
+  let a : V7 → ℝ := fun z ↦ ofT7 (V z) 6
+  have ha_diff : MDifferentiableAt 𝓘(ℝ, V7) 𝓘(ℝ, ℝ) a y := by
+    rw [mdifferentiableAt_section] at hV; simp only [trivializationAt_model_space_apply] at hV
+    exact (proj7 6).differentiableAt.mdifferentiableAt.comp y hV
+  let wV : Π z : V7, TangentSpace 𝓘(ℝ, V12) (curvedFData.ι z) := fun z ↦ S.transvJ z (V z)
+  let g : V7 → V12 := fun z ↦ tangentV12ToV12 (wV z)
+  have hg_eq : g = fun z ↦ a z • cFW2 z := by
+    funext z; dsimp only [g, wV]
+    conv_lhs => rw [hmemV z (V z) (hVD z), map_smul]
+    change a z • tangentV12ToV12 (S.transvJ z (toT7 z (curvedFData.f7 z))) = _
+    rw [show S = mkOrthogonalSASI curvedFData from rfl, mkOrthogonalSASI_transvJ_f7 curvedFData z]
+    rfl
+  have hcFW2_diff : ContMDiff 𝓘(ℝ, V7) 𝓘(ℝ, V12) ∞ cFW2 := by
+    refine contMDiff_v12_of_coords fun i ↦ ?_
+    fin_cases i <;> simp only [cFW2, v12_8_apply]
+    · exact contDiff_const
+    · exact contDiff_const
+    · exact contDiff_const
+    · exact contDiff_const
+    · exact contDiff_const
+    · exact contDiff_const
+    · exact (contDiff_coord7 5).exp.mul (contDiff_coord7 6).sin
+    · exact (contDiff_coord7 4).neg.mul (contDiff_coord7 6).sin
+    · exact (contDiff_coord7 5).exp.neg.mul (contDiff_coord7 6).cos
+    · exact (contDiff_coord7 4).mul (contDiff_coord7 6).cos
+    · exact contDiff_const
+    · exact contDiff_const
+  have hg_diff : MDifferentiableAt 𝓘(ℝ, V7) 𝓘(ℝ, V12) g y := by
+    rw [hg_eq]; exact ha_diff.smul (hcFW2_diff.mdifferentiableAt (by simp))
+  let d : V12 := tangentV12ToV12 (Damb.deriv wV X y)
+  have hd_zero : ∀ i : Fin 12, i ∉ ({6, 7, 8, 9} : Finset (Fin 12)) → d i = 0 := by
+    intro i hi
+    have hcomp : (PiLp.proj (p := 2) (𝕜 := ℝ) (fun _ : Fin 12 ↦ ℝ) i) ∘ g = fun _ ↦ (0 : ℝ) := by
+      funext z; change g z i = 0; rw [hg_eq]
+      fin_cases i <;> simp at hi <;> simp [cFW2, v12_8_apply]
+    have hmf := ((PiLp.proj (p := 2) (𝕜 := ℝ) (fun _ : Fin 12 ↦ ℝ) i).hasMFDerivAt.comp y
+      hg_diff.hasMFDerivAt).mfderiv
+    rw [hcomp, mfderiv_const] at hmf
+    dsimp only [d]; rw [flatAmbientDeriv_deriv_eq curvedFData.hι hg_diff X]
+    exact (DFunLike.congr_fun hmf (X y)).symm
+  have hD_rad : ∀ ξ ∈ PseudoRiemannian.radicalDistribution (I' := 𝓘(ℝ, V7)) indefR12Metric
+      curvedFData.ι y,
+      indefR12Metric (curvedFData.ι y)
+        (GW.mixedTransvDL X wV y : TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y))
+        (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y ξ) = 0 := by
+    intro ξ hξ
+    have hwg : Damb.deriv wV X y =
+        -(mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y (GW.shapeScreen wV X y)) +
+          GW.mixedTransvDL X wV y + GW.connScreen wV X y :=
+      GW.weingarten_screenTransversal wV X y
+    have hpair : indefR12Metric (curvedFData.ι y) (Damb.deriv wV X y)
+        (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y ξ) =
+        indefR12Metric (curvedFData.ι y)
+          (GW.mixedTransvDL X wV y : TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y))
+          (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y ξ) := by
+      have ht : indefR12Metric (curvedFData.ι y)
+          (-(mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y (GW.shapeScreen wV X y)))
+          (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y ξ) = 0 := by
+        have h0 := (PseudoRiemannian.mem_radicalDistribution_iff indefR12Metric
+          curvedFData.ι y ξ).mp hξ (GW.shapeScreen wV X y)
+        rw [PseudoRiemannian.inducedMetric_apply] at h0
+        rw [map_neg, neg_apply, indefR12Metric.apply_comm, h0, neg_zero]
+      have hs : indefR12Metric (curvedFData.ι y)
+          (GW.connScreen wV X y : TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y))
+          (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y ξ) = 0 :=
+        L.screenTransversal_le_normal y (GW.connScreen_mem_screenTransversal wV X y) ξ
+      have hpair0 := congrArg (fun u ↦ indefR12Metric (curvedFData.ι y) u
+        (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y ξ)) hwg
+      rw [map_add, map_add, add_apply, add_apply, ht, zero_add, hs, add_zero] at hpair0
+      exact hpair0
+    rw [← hpair, indefR12Metric_apply]
+    rcases (mem_mkOrthogonalLightlike_radicalDistribution_iff curvedFData y ξ).mp hξ with
+      ⟨c0, c1, rfl⟩
+    rw [map_add, map_smul, map_smul]
+    change indefR12Bilin d (c0 • tangentV12ToV12 (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y
+        (toT7 y (e7 0))) +
+      c1 • tangentV12ToV12 (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y (toT7 y (e7 1)))) = 0
+    rw [curvedFData.hF1 y, curvedFData.hF2 y, show curvedFData.α = 0 from rfl]
+    simp only [indefR12Bilin_apply, WithLp.ofLp_add, Pi.add_apply, WithLp.ofLp_smul,
+      Pi.smul_apply, smul_eq_mul, ex1F1_apply, ex1F2_apply,
+      hd_zero 0 (by decide), hd_zero 1 (by decide), hd_zero 10 (by decide),
+      hd_zero 11 (by decide)]
+    simp [Real.cos_zero, Real.sin_zero]
+  have hDL0 : (GW.mixedTransvDL X wV y : TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y)) = 0 :=
+    L.nondegenerate_rad_ltr_right y (GW.mixedTransvDL_mem_ltr X wV y) fun ξ hξ ↦ by
+      rw [indefR12Metric.apply_comm]; exact hD_rad ξ hξ
+  refine ⟨hDL0, hD_rad, ?_, ?_⟩
+  · intro w _
+    have hJ2 : (indefR12J.toEndomorphism (curvedFData.ι y)
+        (indefR12J.toEndomorphism (curvedFData.ι y)
+          (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y w))) =
+        -mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y w := by
+      rw [indefR12J_toEndomorphism]; exact indefR12J₀_sq _
+    have hC0 : (L.screenTransvProj y (indefR12J.toEndomorphism (curvedFData.ι y)
+        (indefR12J.toEndomorphism (curvedFData.ι y)
+          (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y w))) :
+        TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y)) = 0 := by
+      rw [hJ2, map_neg, Submodule.coe_neg, L.screenTransvProj_mfderiv, neg_zero]
+    refine ⟨hC0, ?_⟩; rw [hC0, map_zero]
+  · intro E hE
+    rw [show S = mkOrthogonalSASI curvedFData from rfl, mkOrthogonalSASI_mu_eq] at hE
+    rcases Submodule.mem_sup.mp hE with ⟨_, hE1, _, hE3, rfl⟩
+    rw [Submodule.mem_span_singleton] at hE1 hE3
+    rcases hE1 with ⟨c1, rfl⟩; rcases hE3 with ⟨c3, rfl⟩
+    have hJW1 : indefR12J.toEndomorphism (curvedFData.ι y)
+        (v12ToTangentV12 (curvedFData.ι y) cFW1) =
+        mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y ((-(1 / 2 : ℝ)) • toT7 y (e7 2)) +
+          v12ToTangentV12 (curvedFData.ι y) ((1 / 2 : ℝ) • cFW3) := by
+      have hF3' : mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y (toT7 y (e7 2)) =
+          v12ToTangentV12 (curvedFData.ι y) cFF3 := curvedFData.hF3 y
+      rw [indefR12J_toEndomorphism, map_smul, hF3']
+      change v12ToTangentV12 (curvedFData.ι y) (indefR12J₀ cFW1) =
+        v12ToTangentV12 (curvedFData.ι y) ((-(1 / 2 : ℝ)) • cFF3 + (1 / 2 : ℝ) • cFW3)
+      dsimp only [cFW1, cFF3, cFW3]; rw [indefR12J₀_v12_8, v12_8_smul, v12_8_smul, v12_8_add]
+      congr 1; congr 1 <;> ring
+    have hJW3 : indefR12J.toEndomorphism (curvedFData.ι y)
+        (v12ToTangentV12 (curvedFData.ι y) cFW3) =
+        mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y (-toT7 y (e7 3)) +
+          v12ToTangentV12 (curvedFData.ι y) (-cFW1) := by
+      have hF4' : mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y (toT7 y (e7 3)) =
+          v12ToTangentV12 (curvedFData.ι y) cFF4 := curvedFData.hF4 y
+      rw [indefR12J_toEndomorphism, map_neg, hF4']
+      change v12ToTangentV12 (curvedFData.ι y) (indefR12J₀ cFW3) =
+        v12ToTangentV12 (curvedFData.ι y) (-cFF4 + -cFW1)
+      dsimp only [cFW3, cFF4, cFW1]; rw [indefR12J₀_v12_8]
+      congr 1; ext i; fin_cases i <;> simp [v12_8_apply]
+    have hBW1 : S.tanTransvJ y (v12ToTangentV12 (curvedFData.ι y) cFW1) =
+        (-(1 / 2 : ℝ)) • toT7 y (e7 2) := by
+      rw [SASISubmanifold.tanTransvJ_apply]; dsimp only
+      rw [hJW1, map_add, L.tanProj_mfderiv,
+        L.tanProj_of_mem_screenTransversal y
+          ((mem_mkOrthogonalLightlike_screenTransversal_iff curvedFData y _).mpr
+            ⟨0, 0, 1 / 2, by simp [curvedFData]⟩), add_zero]
+    have hBW3 : S.tanTransvJ y (v12ToTangentV12 (curvedFData.ι y) cFW3) = -toT7 y (e7 3) := by
+      rw [SASISubmanifold.tanTransvJ_apply]; dsimp only
+      rw [hJW3, map_add, L.tanProj_mfderiv,
+        L.tanProj_of_mem_screenTransversal y
+          ((mem_mkOrthogonalLightlike_screenTransversal_iff curvedFData y _).mpr
+            ⟨-1, 0, 0, by simp [curvedFData]⟩), add_zero]
+    have hCW1 : (L.screenTransvProj y (indefR12J.toEndomorphism (curvedFData.ι y)
+        (v12ToTangentV12 (curvedFData.ι y) cFW1)) : TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y)) =
+        v12ToTangentV12 (curvedFData.ι y) ((1 / 2 : ℝ) • cFW3) := by
+      rw [hJW1, map_add, Submodule.coe_add, L.screenTransvProj_mfderiv, zero_add]
+      exact L.screenTransvProj_of_mem_screenTransversal y
+        ((mem_mkOrthogonalLightlike_screenTransversal_iff curvedFData y _).mpr
+          ⟨0, 0, 1 / 2, by simp [curvedFData]⟩)
+    have hCW3 : (L.screenTransvProj y (indefR12J.toEndomorphism (curvedFData.ι y)
+        (v12ToTangentV12 (curvedFData.ι y) cFW3)) : TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y)) =
+        v12ToTangentV12 (curvedFData.ι y) (-cFW1) := by
+      rw [hJW3, map_add, Submodule.coe_add, L.screenTransvProj_mfderiv, zero_add]
+      exact L.screenTransvProj_of_mem_screenTransversal y
+        ((mem_mkOrthogonalLightlike_screenTransversal_iff curvedFData y _).mpr
+          ⟨-1, 0, 0, by simp [curvedFData]⟩)
+    let E' : TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y) :=
+      c1 • v12ToTangentV12 (curvedFData.ι y) (curvedFData.W1 y) +
+        c3 • v12ToTangentV12 (curvedFData.ι y) (curvedFData.W3 y)
+    have hBE : S.tanTransvJ y E' =
+        c1 • (-(1 / 2 : ℝ)) • toT7 y (e7 2) + c3 • (-toT7 y (e7 3)) := by
+      dsimp only [E']; change S.tanTransvJ y (c1 • v12ToTangentV12 (curvedFData.ι y) cFW1 +
+        c3 • v12ToTangentV12 (curvedFData.ι y) cFW3) = _
+      rw [map_add, map_smul, map_smul, hBW1, hBW3]
+    have hCE : (L.screenTransvProj y (indefR12J.toEndomorphism (curvedFData.ι y) E') :
+        TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y)) =
+        v12ToTangentV12 (curvedFData.ι y) ((c1 * (1 / 2 : ℝ)) • cFW3 + (-c3) • cFW1) := by
+      dsimp only [E']; change (L.screenTransvProj y (indefR12J.toEndomorphism (curvedFData.ι y)
+        (c1 • v12ToTangentV12 (curvedFData.ι y) cFW1 +
+          c3 • v12ToTangentV12 (curvedFData.ι y) cFW3)) :
+        TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y)) = _
+      rw [map_add, map_smul, map_smul, map_add, map_smul, map_smul, Submodule.coe_add,
+        Submodule.coe_smul, Submodule.coe_smul, hCW1, hCW3]
+      change v12ToTangentV12 (curvedFData.ι y) (c1 • ((1 / 2 : ℝ) • cFW3) + c3 • (-cFW1)) = _
+      congr 1; module
+    have hwg := GW.weingarten_screenTransversal wV X y
+    have hwg_v12 : d =
+        -tangentV12ToV12 (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y (GW.shapeScreen wV X y)) +
+        tangentV12ToV12 (GW.mixedTransvDL X wV y : TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y)) +
+        tangentV12ToV12 (GW.connScreen wV X y : TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y)) :=
+      congrArg tangentV12ToV12 hwg
+    have hLHS : PseudoRiemannian.inducedMetric (I' := 𝓘(ℝ, V7)) indefR12Metric curvedFData.ι y
+        (GW.shapeScreen wV X y) (S.tanTransvJ y E') = 0 := by
+      have hl : indefR12Bilin
+          (tangentV12ToV12 (GW.mixedTransvDL X wV y : TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y)))
+          (tangentV12ToV12 (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y (S.tanTransvJ y E'))) =
+          0 := by
+        change indefR12Metric (curvedFData.ι y)
+          (GW.mixedTransvDL X wV y : TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y))
+          (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y (S.tanTransvJ y E')) = 0
+        refine L.ortho_ltr_screen y (GW.mixedTransvDL_mem_ltr X wV y) ?_
+        rw [hBE]
+        have hmem3 : toT7 y (e7 2) ∈ L.screen y :=
+          S.D0_le_screen y (by
+            rw [show S = mkOrthogonalSASI curvedFData from rfl, mkOrthogonalSASI_D0_eq]
+            exact Submodule.subset_span rfl)
+        have hmem4 : toT7 y (e7 3) ∈ L.screen y :=
+          S.D1_le_screen y (by
+            rw [show S = mkOrthogonalSASI curvedFData from rfl, mkOrthogonalSASI_D1_eq]
+            exact Submodule.subset_span rfl)
+        exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.smul_mem _ _ hmem3))
+          (Submodule.smul_mem _ _ (Submodule.neg_mem _ hmem4))
+      have hs : indefR12Bilin
+          (tangentV12ToV12 (GW.connScreen wV X y : TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y)))
+          (tangentV12ToV12 (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y (S.tanTransvJ y E'))) =
+          0 :=
+        L.screenTransversal_le_normal y (GW.connScreen_mem_screenTransversal wV X y) _
+      have hd_lhs : indefR12Bilin d
+          (tangentV12ToV12 (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y (S.tanTransvJ y E'))) =
+          0 := by
+        rw [hBE, map_add, map_smul, map_smul, map_smul, map_neg]
+        change indefR12Bilin d (c1 • (-(1 / 2 : ℝ)) • tangentV12ToV12
+            (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y (toT7 y (e7 2))) +
+          c3 • -tangentV12ToV12 (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y (toT7 y (e7 3)))) = 0
+        rw [show tangentV12ToV12 (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y
+              (toT7 y (e7 2))) = cFF3 from curvedFData.hF3 y,
+          show tangentV12ToV12 (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y
+              (toT7 y (e7 3))) = cFF4 from curvedFData.hF4 y]
+        simp only [indefR12Bilin_apply, WithLp.ofLp_add, Pi.add_apply, WithLp.ofLp_smul,
+          Pi.smul_apply, WithLp.ofLp_neg, Pi.neg_apply, smul_eq_mul, cFF3, cFF4, v12_8_apply,
+          Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
+          hd_zero 2 (by decide), hd_zero 3 (by decide), hd_zero 4 (by decide),
+          hd_zero 5 (by decide)]
+        ring
+      let w0 : V12 := tangentV12ToV12
+        (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y (S.tanTransvJ y E'))
+      have hpair := congrArg (fun u ↦ indefR12Bilin u w0) hwg_v12
+      rw [map_add, map_add, add_apply, add_apply, map_neg, neg_apply,
+        hl, hs, add_zero, add_zero, hd_lhs] at hpair
+      simpa [PseudoRiemannian.inducedMetric_apply, indefR12Metric_apply, w0] using
+        (neg_eq_zero.mp hpair.symm)
+    have hRHS : indefR12Metric (curvedFData.ι y)
+        (GW.connScreen wV X y : TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y))
+        (L.screenTransvProj y (indefR12J.toEndomorphism (curvedFData.ι y) E') :
+          TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y)) = 0 := by
+      have ht : indefR12Bilin
+          (-tangentV12ToV12 (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y (GW.shapeScreen wV X y)))
+          (tangentV12ToV12 (L.screenTransvProj y (indefR12J.toEndomorphism (curvedFData.ι y) E') :
+            TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y))) = 0 := by
+        have hs0 := L.screenTransversal_le_normal y
+          (L.screenTransvProj y (indefR12J.toEndomorphism (curvedFData.ι y) E')).2
+          (GW.shapeScreen wV X y)
+        rw [indefR12Metric_apply] at hs0
+        rw [map_neg, neg_apply, indefR12Bilin_symm, hs0, neg_zero]
+      have hl : indefR12Bilin
+          (tangentV12ToV12 (GW.mixedTransvDL X wV y : TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y)))
+          (tangentV12ToV12 (L.screenTransvProj y (indefR12J.toEndomorphism (curvedFData.ι y) E') :
+            TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y))) = 0 :=
+        L.ortho_ltr_screenTransversal y (GW.mixedTransvDL_mem_ltr X wV y)
+          (L.screenTransvProj y _).2
+      have hd_rhs : indefR12Bilin d
+          (tangentV12ToV12 (L.screenTransvProj y (indefR12J.toEndomorphism (curvedFData.ι y) E') :
+            TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y))) = 0 := by
+        rw [hCE]
+        change indefR12Bilin d ((c1 * (1 / 2 : ℝ)) • cFW3 + (-c3) • cFW1) = 0
+        simp only [indefR12Bilin_apply, WithLp.ofLp_add, Pi.add_apply, WithLp.ofLp_smul,
+          Pi.smul_apply, smul_eq_mul, cFW1, cFW3, v12_8_apply, Fin.isValue,
+          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
+          hd_zero 2 (by decide), hd_zero 3 (by decide), hd_zero 4 (by decide),
+          hd_zero 5 (by decide)]
+        ring
+      let w1 : V12 := tangentV12ToV12
+        (L.screenTransvProj y (indefR12J.toEndomorphism (curvedFData.ι y) E') :
+          TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y))
+      have hpair := congrArg (fun u ↦ indefR12Bilin u w1) hwg_v12
+      rw [map_add, map_add, add_apply, add_apply, ht, hl, zero_add, zero_add, hd_rhs] at hpair
+      change indefR12Bilin
+        (tangentV12ToV12 (GW.connScreen wV X y : TangentSpace 𝓘(ℝ, V12) (curvedFData.ι y))) w1 = 0
+      exact hpair.symm
+    rw [hLHS, hRHS]
+
 theorem erratum_theoremF_vacuous :
     ∃ (ι : V7 → V12)
       (L : PseudoRiemannian.LightlikeSubmanifold (I' := 𝓘(ℝ, V7)) indefR12Metric ι)
@@ -169,205 +485,98 @@ theorem erratum_theoremF_vacuous :
       (Damb : PseudoRiemannian.AmbientDerivAlong (I' := 𝓘(ℝ, V7)) indefR12Metric indefR12Cov ι)
       (GW : PseudoRiemannian.LightlikeGaussWeingarten indefR12Cov L Damb),
       S.IsProper ∧
-      (let X : Π y : V7, TangentSpace 𝓘(ℝ, V7) y := fun y ↦ toT7 y (e7 4)
-       let V : Π y : V7, TangentSpace 𝓘(ℝ, V7) y := fun y ↦ toT7 y (e7 6)
-       (∀ y, X y ∈ S.D y) ∧ (∀ y, X y ∈ S.Dprime y) ∧ (∀ y, V y ∈ S.Dstar y) ∧
-       (GW.mixedTransvDL X (fun y ↦ S.transvJ y (V y)) (0 : V7) :
-         TangentSpace 𝓘(ℝ, V12) (ι (0 : V7))) = 0 ∧
-       (∀ w ∈ S.Dstar (0 : V7),
-         (L.screenTransvProj (0 : V7) (indefR12J.toEndomorphism (ι (0 : V7))
-           (indefR12J.toEndomorphism (ι (0 : V7))
-             (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) ι (0 : V7) w))) :
-           TangentSpace 𝓘(ℝ, V12) (ι (0 : V7))) = 0) ∧
-       (∀ E ∈ S.mu (0 : V7),
-         PseudoRiemannian.inducedMetric (I' := 𝓘(ℝ, V7)) indefR12Metric ι (0 : V7)
-           (GW.shapeScreen (fun y ↦ S.transvJ y (V y)) X (0 : V7)) (S.tanTransvJ (0 : V7) E) =
-           indefR12Metric (ι (0 : V7))
-             (GW.connScreen (fun y ↦ S.transvJ y (V y)) X (0 : V7) :
-               TangentSpace 𝓘(ℝ, V12) (ι (0 : V7)))
-             (L.screenTransvProj (0 : V7) (indefR12J.toEndomorphism (ι (0 : V7)) E) :
-               TangentSpace 𝓘(ℝ, V12) (ι (0 : V7)))) ∧
-       (GW.hS X V (0 : V7) : TangentSpace 𝓘(ℝ, V12) (ι (0 : V7))) ≠ 0 ∧
-       GW.secondFF X V (0 : V7) ≠ 0) := by
+      (∀ (y : V7) (X V : Π z : V7, TangentSpace 𝓘(ℝ, V7) z),
+        MDifferentiableAt 𝓘(ℝ, V7) (𝓘(ℝ, V7).prod 𝓘(ℝ, V7))
+          (fun z ↦ TotalSpace.mk' V7 z (X z)) y →
+        MDifferentiableAt 𝓘(ℝ, V7) (𝓘(ℝ, V7).prod 𝓘(ℝ, V7))
+          (fun z ↦ TotalSpace.mk' V7 z (V z)) y →
+        (∀ z, X z ∈ S.Dprime z) → (∀ z, V z ∈ S.Dstar z) →
+        (GW.mixedTransvDL X (fun z ↦ S.transvJ z (V z)) y :
+          TangentSpace 𝓘(ℝ, V12) (ι y)) = 0 ∧
+        (∀ ξ ∈ PseudoRiemannian.radicalDistribution (I' := 𝓘(ℝ, V7)) indefR12Metric ι y,
+          indefR12Metric (ι y)
+            (GW.mixedTransvDL X (fun z ↦ S.transvJ z (V z)) y :
+              TangentSpace 𝓘(ℝ, V12) (ι y))
+            (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) ι y ξ) = 0) ∧
+        (∀ w ∈ S.Dstar y,
+          let E : TangentSpace 𝓘(ℝ, V12) (ι y) :=
+            indefR12J.toEndomorphism (ι y) (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) ι y w)
+          (L.screenTransvProj y (indefR12J.toEndomorphism (ι y) E) :
+            TangentSpace 𝓘(ℝ, V12) (ι y)) = 0 ∧
+          indefR12Metric (ι y)
+            (GW.connScreen (fun z ↦ S.transvJ z (V z)) X y :
+              TangentSpace 𝓘(ℝ, V12) (ι y))
+            (L.screenTransvProj y (indefR12J.toEndomorphism (ι y) E) :
+              TangentSpace 𝓘(ℝ, V12) (ι y)) = 0) ∧
+        (∀ E ∈ S.mu y,
+          PseudoRiemannian.inducedMetric (I' := 𝓘(ℝ, V7)) indefR12Metric ι y
+            (GW.shapeScreen (fun z ↦ S.transvJ z (V z)) X y) (S.tanTransvJ y E) =
+            indefR12Metric (ι y)
+              (GW.connScreen (fun z ↦ S.transvJ z (V z)) X y :
+                TangentSpace 𝓘(ℝ, V12) (ι y))
+              (L.screenTransvProj y (indefR12J.toEndomorphism (ι y) E) :
+                TangentSpace 𝓘(ℝ, V12) (ι y)))) ∧
+      ¬ S.IsMixedGeodesicWithDstar GW := by
   refine ⟨curvedFData.ι, mkOrthogonalLightlike curvedFData, mkOrthogonalSASI curvedFData,
     flatAmbientDeriv curvedFData.ι curvedFData.hι, {},
-    mkOrthogonalSASI_isProper curvedFData, ?_⟩
-  dsimp only
-  let L := mkOrthogonalLightlike curvedFData
-  let S := mkOrthogonalSASI curvedFData
-  let Damb := flatAmbientDeriv curvedFData.ι curvedFData.hι
-  let GW : PseudoRiemannian.LightlikeGaussWeingarten indefR12Cov L Damb := {}
-  let X : Π y : V7, TangentSpace 𝓘(ℝ, V7) y := fun y ↦ toT7 y (e7 4)
-  let V : Π y : V7, TangentSpace 𝓘(ℝ, V7) y := fun y ↦ toT7 y (e7 6)
-  have h0c : HasFDerivAt (fun _ : V7 ↦ (0 : ℝ)) (0 : V7 →L[ℝ] ℝ) (0 : V7) :=
-    hasFDerivAt_const (0 : ℝ) (0 : V7)
-  have hwV : (fun y ↦ S.transvJ y (V y)) =
-      fun y ↦ v12ToTangentV12 (curvedFData.ι y) (cFW2 y) :=
-    funext (mkOrthogonalSASI_transvJ_f7 curvedFData)
-  have hwV_deriv : tangentV12ToV12 (Damb.deriv (fun y ↦ S.transvJ y (V y)) X 0) =
-      curvedFData.pushL 0 (toT7 0 (e7 6)) + ((0 : ℝ) • ex1N1 0 + (0 : ℝ) • ex1N2 0) +
-        (0 : V12) := by
-    rw [hwV]
-    have h6 : HasFDerivAt (fun z : V7 ↦ Real.exp (z 5) * Real.sin (z 6)) (proj7 6) (0 : V7) :=
-      ((HasFDerivAt.exp (hasFDerivAt_coord7 5 (0 : V7))).mul
-        (HasFDerivAt.sin (hasFDerivAt_coord7 6 0))).congr_fderiv
-        (by ext v; simp [proj7_apply])
-    have h7 : HasFDerivAt (fun z : V7 ↦ -z 4 * Real.sin (z 6)) (0 : V7 →L[ℝ] ℝ) (0 : V7) :=
-      (((hasFDerivAt_coord7 4 (0 : V7)).neg).mul
-        (HasFDerivAt.sin (hasFDerivAt_coord7 6 0))).congr_fderiv
-        (by ext v; simp)
-    have h8 : HasFDerivAt (fun z : V7 ↦ -Real.exp (z 5) * Real.cos (z 6))
-        (-proj7 5) (0 : V7) :=
-      (((HasFDerivAt.exp (hasFDerivAt_coord7 5 (0 : V7))).neg).mul
-        (HasFDerivAt.cos (hasFDerivAt_coord7 6 0))).congr_fderiv
-        (by ext v; simp [proj7_apply])
-    have h9 : HasFDerivAt (fun z : V7 ↦ z 4 * Real.cos (z 6)) (proj7 4) (0 : V7) :=
-      ((hasFDerivAt_coord7 4 (0 : V7)).mul
-        (HasFDerivAt.cos (hasFDerivAt_coord7 6 0))).congr_fderiv
-        (by ext v; simp [proj7_apply])
-    dsimp only [cFW2]
-    rw [flatAmbientDeriv_v12_8 curvedFData.hι h0c h0c h0c h0c h6 h7 h8 h9 X,
-      show e7 6 = curvedFData.f7 0 from rfl, curvedFData.pushL_f7]
-    ext i; fin_cases i <;> simp [curvedFData, cFF7, v12_8_apply, proj7_apply, ofT7_toT7, e7_apply,
-      X]
-  have hGW := mkGW_decomp curvedFData 0 _ 0 0
-    ((mem_mkOrthogonalLightlike_screenTransversal_iff curvedFData 0 _).mpr ⟨0, 0, 0, by simp⟩)
-    hwV_deriv
-  have hDL0 : (GW.mixedTransvDL X (fun y ↦ S.transvJ y (V y)) 0 :
-      TangentSpace 𝓘(ℝ, V12) (curvedFData.ι 0)) = 0 := by
-    have hwg := GW.weingarten_screenTransversal (fun y ↦ S.transvJ y (V y)) X 0
-    have hwV0 : Damb.deriv (fun y ↦ S.transvJ y (V y)) X 0 =
-        mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι 0 (toT7 0 (e7 6)) := by
-      change tangentV12ToV12 (Damb.deriv (fun y ↦ S.transvJ y (V y)) X 0) =
-        tangentV12ToV12 (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι 0 (toT7 0 (e7 6)))
-      rw [hwV_deriv, zero_smul, zero_smul, add_zero, add_zero, add_zero,
-        show e7 6 = curvedFData.f7 0 from rfl, curvedFData.pushL_f7]
-      exact (curvedFData.hF7 0).symm
-    rw [hwV0, hGW.1, hGW.2, map_neg, neg_neg,
-      show v12ToTangentV12 (curvedFData.ι 0) 0 = 0 from rfl, add_zero] at hwg
-    exact add_eq_left.mp hwg.symm
-  have hV_deriv : tangentV12ToV12 (Damb.deriv (fun y ↦ mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y
-        (V y)) X 0) =
-      curvedFData.pushL 0 (toT7 0 (0 : V7)) + ((0 : ℝ) • ex1N1 0 + (0 : ℝ) • ex1N2 0) +
-        (-cFW2 0) := by
-    have hmf : (fun y ↦ mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι y (V y)) =
-        fun y ↦ v12ToTangentV12 (curvedFData.ι y) (cFF7 y) :=
-      funext (fun y ↦ curvedFMap_mfderiv y 6)
-    rw [hmf]
-    have h6 : HasFDerivAt (fun z : V7 ↦ -z 4 * Real.sin (z 6)) (0 : V7 →L[ℝ] ℝ) (0 : V7) :=
-      (((hasFDerivAt_coord7 4 (0 : V7)).neg).mul
-        (HasFDerivAt.sin (hasFDerivAt_coord7 6 0))).congr_fderiv
-        (by ext v; simp)
-    have h7 : HasFDerivAt (fun z : V7 ↦ -Real.exp (z 5) * Real.sin (z 6))
-        (-proj7 6) (0 : V7) :=
-      (((HasFDerivAt.exp (hasFDerivAt_coord7 5 (0 : V7))).neg).mul
-        (HasFDerivAt.sin (hasFDerivAt_coord7 6 0))).congr_fderiv
-        (by ext v; simp [proj7_apply])
-    have h8 : HasFDerivAt (fun z : V7 ↦ z 4 * Real.cos (z 6)) (proj7 4) (0 : V7) :=
-      ((hasFDerivAt_coord7 4 (0 : V7)).mul
-        (HasFDerivAt.cos (hasFDerivAt_coord7 6 0))).congr_fderiv
-        (by ext v; simp [proj7_apply])
-    have h9 : HasFDerivAt (fun z : V7 ↦ Real.exp (z 5) * Real.cos (z 6)) (proj7 5) (0 : V7) :=
-      ((HasFDerivAt.exp (hasFDerivAt_coord7 5 (0 : V7))).mul
-        (HasFDerivAt.cos (hasFDerivAt_coord7 6 0))).congr_fderiv
-        (by ext v; simp [proj7_apply])
-    dsimp only [cFF7]
-    rw [flatAmbientDeriv_v12_8 curvedFData.hι h0c h0c h0c h0c h6 h7 h8 h9 X,
-      show toT7 (0 : V7) (0 : V7) = 0 from rfl, map_zero]
-    ext i; fin_cases i <;> simp [cFW2, v12_8_apply, proj7_apply, ofT7_toT7, e7_apply, X]
-  have hG2 := mkGW_gauss_decomp curvedFData 0 _ 0 0
-    ((mem_mkOrthogonalLightlike_screenTransversal_iff curvedFData 0 _).mpr
-      ⟨0, -1, 0, by simp [curvedFData]⟩) hV_deriv
-  refine ⟨fun y ↦ by rw [mkOrthogonalSASI_D_eq]; exact Submodule.subset_span (Or.inl rfl),
-    fun y ↦ Submodule.mem_sup_left
-      (by rw [mkOrthogonalSASI_D_eq]; exact Submodule.subset_span (Or.inl rfl)),
-    fun y ↦ by rw [mkOrthogonalSASI_Dstar_eq]; exact Submodule.subset_span rfl,
-    hDL0, ?_, ?_, ?_, ?_⟩
-  · intro w _
-    have hJ2 : (indefR12J.toEndomorphism (curvedFData.ι 0)
-        (indefR12J.toEndomorphism (curvedFData.ι 0)
-          (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι 0 w))) =
-        -mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι 0 w := by
-      rw [indefR12J_toEndomorphism]
-      exact indefR12J₀_sq _
-    rw [hJ2, map_neg, Submodule.coe_neg, L.screenTransvProj_mfderiv, neg_zero]
-  · intro E hE
-    rw [hGW.1, hGW.2, show v12ToTangentV12 (curvedFData.ι 0) 0 = 0 from rfl,
-      map_zero, zero_apply]
-    rcases Submodule.mem_sup.mp (by rwa [mkOrthogonalSASI_mu_eq] at hE) with ⟨_, hE1, _, hE3, rfl⟩
-    rw [Submodule.mem_span_singleton] at hE1 hE3
-    rcases hE1 with ⟨a, rfl⟩; rcases hE3 with ⟨b, rfl⟩
-    have hJW1 : indefR12J.toEndomorphism (curvedFData.ι 0)
-        (v12ToTangentV12 (curvedFData.ι 0) cFW1) =
-        mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι 0 ((-(1 / 2 : ℝ)) • toT7 0 (e7 2)) +
-          v12ToTangentV12 (curvedFData.ι 0) ((1 / 2 : ℝ) • cFW3) := by
-      rw [indefR12J_toEndomorphism, map_smul, show mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι 0
-        (toT7 0 (e7 2)) = v12ToTangentV12 (curvedFData.ι 0) cFF3 from curvedFMap_mfderiv 0 2]
-      change v12ToTangentV12 (curvedFData.ι 0) (indefR12J₀ cFW1) =
-        v12ToTangentV12 (curvedFData.ι 0) ((-(1 / 2 : ℝ)) • cFF3 + (1 / 2 : ℝ) • cFW3)
-      dsimp only [cFW1, cFF3, cFW3]; rw [indefR12J₀_v12_8, v12_8_smul, v12_8_smul, v12_8_add]
-      congr 1; ring
-    have hJW3 : indefR12J.toEndomorphism (curvedFData.ι 0)
-        (v12ToTangentV12 (curvedFData.ι 0) cFW3) =
-        mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι 0 (-toT7 0 (e7 3)) +
-          v12ToTangentV12 (curvedFData.ι 0) (-cFW1) := by
-      rw [indefR12J_toEndomorphism, map_neg, show mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι 0
-        (toT7 0 (e7 3)) = v12ToTangentV12 (curvedFData.ι 0) cFF4 from curvedFMap_mfderiv 0 3]
-      change v12ToTangentV12 (curvedFData.ι 0) (indefR12J₀ cFW3) =
-        v12ToTangentV12 (curvedFData.ι 0) (-cFF4 + -cFW1)
-      dsimp only [cFW3, cFF4, cFW1]; rw [indefR12J₀_v12_8]
-      congr 1; ext i; fin_cases i <;> simp [v12_8_apply]
-    have hBW1 : S.tanTransvJ 0 (v12ToTangentV12 (curvedFData.ι 0) cFW1) =
-        (-(1 / 2 : ℝ)) • toT7 0 (e7 2) := by
-      rw [SASISubmanifold.tanTransvJ_apply]; dsimp only
-      rw [hJW1, map_add, L.tanProj_mfderiv,
-        L.tanProj_of_mem_screenTransversal 0
-          ((mem_mkOrthogonalLightlike_screenTransversal_iff curvedFData 0 _).mpr
-            ⟨0, 0, 1 / 2, by simp [curvedFData]⟩), add_zero]
-    have hBW3 : S.tanTransvJ 0 (v12ToTangentV12 (curvedFData.ι 0) cFW3) = -toT7 0 (e7 3) := by
-      rw [SASISubmanifold.tanTransvJ_apply]; dsimp only
-      rw [hJW3, map_add, L.tanProj_mfderiv,
-        L.tanProj_of_mem_screenTransversal 0
-          ((mem_mkOrthogonalLightlike_screenTransversal_iff curvedFData 0 _).mpr
-            ⟨-1, 0, 0, by simp [curvedFData]⟩), add_zero]
-    have hBE : S.tanTransvJ 0 (a • v12ToTangentV12 (curvedFData.ι 0) (curvedFData.W1 0) +
-        b • v12ToTangentV12 (curvedFData.ι 0) (curvedFData.W3 0)) =
-        a • (-(1 / 2 : ℝ)) • toT7 0 (e7 2) + b • (-toT7 0 (e7 3)) := by
-      change S.tanTransvJ 0 (a • v12ToTangentV12 (curvedFData.ι 0) cFW1 +
-        b • v12ToTangentV12 (curvedFData.ι 0) cFW3) = _
-      rw [map_add, map_smul, map_smul, hBW1, hBW3]
-    rw [hBE, PseudoRiemannian.inducedMetric_apply, indefR12Metric_apply, map_neg, map_add,
-      map_smul, map_smul, map_smul, map_neg]
-    change indefR12Bilin
-        (-tangentV12ToV12 (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFMap 0 (toT7 0 (e7 6))))
-        (a • (-(1 / 2 : ℝ)) •
-            tangentV12ToV12 (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFMap 0 (toT7 0 (e7 2))) +
-          b • -tangentV12ToV12 (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFMap 0 (toT7 0 (e7 3)))) = 0
-    rw [curvedFMap_mfderiv 0 6, curvedFMap_mfderiv 0 2, curvedFMap_mfderiv 0 3]
-    change indefR12Bilin (-cFF7 0) (a • (-(1 / 2 : ℝ)) • cFF3 + b • -cFF4) = 0
-    simp only [map_add, map_smul, map_neg, neg_apply, cFF7, cFF3, cFF4, indefR12Bilin_v12_8]
-    ring
-  · rw [hG2.2.2]; intro h0
-    have h8c := congrFun (congrArg WithLp.ofLp (congrArg tangentV12ToV12 h0)) 8
-    change (-cFW2 0) 8 = (0 : V12) 8 at h8c
-    simp [cFW2, v12_8_apply] at h8c
-  · intro h0
+    mkOrthogonalSASI_isProper curvedFData, curvedF_vacuous_calc, ?_⟩
+  · intro hmg
+    let L := mkOrthogonalLightlike curvedFData
+    let S := mkOrthogonalSASI curvedFData
+    let Damb := flatAmbientDeriv curvedFData.ι curvedFData.hι
+    let GW : PseudoRiemannian.LightlikeGaussWeingarten indefR12Cov L Damb := {}
+    let X : Π z : V7, TangentSpace 𝓘(ℝ, V7) z := fun z ↦ toT7 z (e7 4)
+    let V : Π z : V7, TangentSpace 𝓘(ℝ, V7) z := fun z ↦ toT7 z (e7 6)
+    have h0c : HasFDerivAt (fun _ : V7 ↦ (0 : ℝ)) (0 : V7 →L[ℝ] ℝ) (0 : V7) :=
+      hasFDerivAt_const (0 : ℝ) (0 : V7)
+    have hV_deriv : tangentV12ToV12 (Damb.deriv (fun z ↦ mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12)
+        curvedFData.ι z (V z)) X 0) =
+        curvedFData.pushL 0 (toT7 0 (0 : V7)) + ((0 : ℝ) • ex1N1 0 + (0 : ℝ) • ex1N2 0) +
+          (-cFW2 0) := by
+      have hmf : (fun z ↦ mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) curvedFData.ι z (V z)) =
+          fun z ↦ v12ToTangentV12 (curvedFData.ι z) (cFF7 z) :=
+        funext (fun z ↦ curvedFMap_mfderiv z 6)
+      rw [hmf]
+      have h6 : HasFDerivAt (fun z : V7 ↦ -z 4 * Real.sin (z 6)) (0 : V7 →L[ℝ] ℝ) (0 : V7) :=
+        (((hasFDerivAt_coord7 4 (0 : V7)).neg).mul
+          (HasFDerivAt.sin (hasFDerivAt_coord7 6 0))).congr_fderiv (by ext v; simp)
+      have h7 : HasFDerivAt (fun z : V7 ↦ -Real.exp (z 5) * Real.sin (z 6))
+          (-proj7 6) (0 : V7) :=
+        (((HasFDerivAt.exp (hasFDerivAt_coord7 5 (0 : V7))).neg).mul
+          (HasFDerivAt.sin (hasFDerivAt_coord7 6 0))).congr_fderiv (by ext v; simp [proj7_apply])
+      have h8 : HasFDerivAt (fun z : V7 ↦ z 4 * Real.cos (z 6)) (proj7 4) (0 : V7) :=
+        ((hasFDerivAt_coord7 4 (0 : V7)).mul
+          (HasFDerivAt.cos (hasFDerivAt_coord7 6 0))).congr_fderiv (by ext v; simp [proj7_apply])
+      have h9 : HasFDerivAt (fun z : V7 ↦ Real.exp (z 5) * Real.cos (z 6)) (proj7 5) (0 : V7) :=
+        ((HasFDerivAt.exp (hasFDerivAt_coord7 5 (0 : V7))).mul
+          (HasFDerivAt.cos (hasFDerivAt_coord7 6 0))).congr_fderiv (by ext v; simp [proj7_apply])
+      dsimp only [cFF7]
+      rw [flatAmbientDeriv_v12_8 curvedFData.hι h0c h0c h0c h0c h6 h7 h8 h9 X,
+        show toT7 (0 : V7) (0 : V7) = 0 from rfl, map_zero]
+      ext i; fin_cases i <;> simp [cFW2, v12_8_apply, proj7_apply, ofT7_toT7, e7_apply, X]
+    have hG2 := mkGW_gauss_decomp curvedFData 0 _ 0 0
+      ((mem_mkOrthogonalLightlike_screenTransversal_iff curvedFData 0 _).mpr
+        ⟨0, -1, 0, by simp [curvedFData]⟩) hV_deriv
+    have hsec0 : GW.secondFF X V 0 = 0 := hmg X V
+      (fun z ↦ Submodule.mem_sup_left
+        (by rw [mkOrthogonalSASI_D_eq]; exact Submodule.subset_span (Or.inl rfl)))
+      (fun z ↦ by rw [mkOrthogonalSASI_Dstar_eq]; exact Submodule.subset_span rfl) 0
     have hL0 : GW.hL X V 0 = 0 := by
       have hl : GW.hL X V 0 ∈ L.lightlikeTransversal 0 ⊓ L.screenTransversal 0 := by
         refine ⟨GW.hL_mem_ltr X V 0, ?_⟩
-        change GW.hL X V 0 + GW.hS X V 0 = 0 at h0
-        rw [eq_neg_of_add_eq_zero_left h0]
+        change GW.hL X V 0 + GW.hS X V 0 = 0 at hsec0
+        rw [eq_neg_of_add_eq_zero_left hsec0]
         exact Submodule.neg_mem _ (GW.hS_mem_screenTransversal X V 0)
       rw [(L.disjoint_ltr_screenTransversal 0).eq_bot, Submodule.mem_bot] at hl; exact hl
     have hS0 : (GW.hS X V 0 : TangentSpace 𝓘(ℝ, V12) (curvedFData.ι 0)) = 0 := by
-      change GW.hL X V 0 + GW.hS X V 0 = 0 at h0
-      rw [hL0, zero_add] at h0; exact h0
+      change GW.hL X V 0 + GW.hS X V 0 = 0 at hsec0
+      rw [hL0, zero_add] at hsec0; exact hsec0
     rw [hG2.2.2] at hS0
     have h8c := congrFun (congrArg WithLp.ofLp (congrArg tangentV12ToV12 hS0)) 8
     change (-cFW2 0) 8 = (0 : V12) 8 at h8c
     simp [cFW2, v12_8_apply] at h8c
 
-/-! ### 5. Counterexample 5: Omitted `h^s(X, T Z)` in Theorem `\label{G}` (`main.tex:1021-1039`) -/
+/-! ### 5. Counterexample 5: Omitted `h^s(X, T Z)` in Theorem 11 (labeled G) -/
 
 private noncomputable def curvedGMap (y : V7) : V12 :=
   (WithLp.equiv 2 (Fin 12 → ℝ)).symm
@@ -518,14 +727,18 @@ private noncomputable def curvedGData : OrthogonalSASIData V7 where
     dsimp only [cGF4, cGF3, cGW3]; rw [indefR12J₀_v12_8, v12_8_smul, v12_8_smul, v12_8_add]
     congr 1 <;> ring
 
-/-- **Formalization Note 6 (`main.tex:1021-1039`, Theorem 11(ii) `\label{G}`)**:
-there exists a smooth curved proper `SASISubmanifold` of `(ℝ¹²₂, \bar{ρ}, \bar{J})` such that for
-`X = F₅ ∈ Γ(D) ⊆ Γ(D')`, `Z = F₃ ∈ Γ(D'')`, and `E = W₁(0) ∈ μ(0)` at `0`:
-1. `h(X, Z) = 0` and `h^s(X, T Z) = (1/2) W₃(0) ≠ 0`;
-2. the repaired Theorem 11(ii) equation
+/-- **Formalization Note 6 (`main.tex:1021-1039`, Theorem 11(ii), labeled `G`, per-pair witness)**:
+there exists a smooth curved proper `SASISubmanifold` of `(ℝ¹²₂, \bar{ρ}, \bar{J})` giving a
+per-pair witness at the fixed pair `(X, Z) = (F₅, F₃)` and `E = W₁(0) ∈ μ(0)` at `0`:
+1. `h(X, Z)(0) = 0` and `h^s(X, T Z)(0) = (1/2) W₃(0) ≠ 0`;
+2. the pointwise Theorem 11(ii) equation
    `g_N(A_{w Z} X - ∇_X(T Z), B E) = g(h^s(X, T Z) + ∇^s_X(w Z), C_s E)` holds (`0 = 0`);
 3. the printed equation omitting `h^s(X, T Z)`,
-   `g_N(A_{w Z} X - ∇_X(T Z), B E) = g(∇^s_X(w Z), C_s E)`, fails (`0 ≠ -1/2`). -/
+   `g_N(A_{w Z} X - ∇_X(T Z), B E) = g(∇^s_X(w Z), C_s E)`, fails for this pair (`0 ≠ -1/2`).
+Note: this submanifold is NOT globally `IsMixedGeodesicWithDplus` (`h^s(F₅, F₄)(0) ≠ 0`); under
+global `IsMixedGeodesicWithDplus`, `T(D'') ⊆ D''` makes `h^l(X, T Z) = 0` and `h^s(X, T Z) = 0`
+identically, and on finite-dimensional positive-definite `D''` and `μ` (such as `ℝ¹²₂`) global
+sufficiency holds without those terms after fixing `TE → BE` and `wE → C_s E`. -/
 theorem erratum_theoremG_missing_h :
     ∃ (ι : V7 → V12)
       (L : PseudoRiemannian.LightlikeSubmanifold (I' := 𝓘(ℝ, V7)) indefR12Metric ι)

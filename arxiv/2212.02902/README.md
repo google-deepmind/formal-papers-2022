@@ -24,7 +24,7 @@ Sections 3–5 of `arXiv:2212.02902` under standard Lean axioms (`propext`, `Cla
 - Reusable `PaperLib` carriers: `RingTheory.ZariskiLattice` and `RingTheory.ZariskiSupport`
   (`PaperLib.RingTheory.Spectrum.ZariskiLattice.{Basic,Universal}`), and
   `Order.SheafDiagOb`, `Order.SheafDiagHom`, `Order.IsLatticeBasis`, `Order.IsLatticeSheaf`,
-  `Order.IsBasisSheaf`, and `Order.basisRan` (`PaperLib.Order.Lattice.LatticeSheaf`).
+  `Order.IsBasisSheaf`, and `Order.basisRan` (`Papers.arxiv_2212_02902.Prerequisites.Order.Lattice.LatticeSheaf`).
 
 ## Section-to-Module Map
 
@@ -67,3 +67,7 @@ Sections 3–5 of `arXiv:2212.02902` under standard Lean axioms (`propext`, `Cla
     for arbitrary finite covers `Fin n`.
 - **Scope**: Section 6 ("Conclusion") consists of historical remarks, comparison discussion, and
   future directions without new theorems.
+
+## Related formalizations
+
+- **Companion Lean/Rocq/Coq formalization (Max Zeuner, Anders Mörtberg)** ([https://github.com/agda/cubical/blob/310a0956bb45ea49a5f0aede0e10245292ae41e0/Cubical/Papers/AffineSchemes.agda](https://github.com/agda/cubical/blob/310a0956bb45ea49a5f0aede0e10245292ae41e0/Cubical/Papers/AffineSchemes.agda)) — Original Lean/Rocq/Coq formalization referenced in arXiv:2212.02902; this Lean 4 package is an independent AI-generated formalization from the paper.

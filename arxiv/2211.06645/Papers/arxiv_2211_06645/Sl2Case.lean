@@ -34,7 +34,7 @@ a field `K` of characteristic zero, under standard Lean axioms.
 
 * `Papers.arxiv_2211_06645.slFinTwo_deltaDerivationSubmodule_eq_bot_of_ne`: parameter vanishing;
   if `LieModule.deltaDerivationSubmodule K (sl (Fin 2) K) (TauCeti.Sl2Std K n) δ ≠ ⊥`, then
-  `1 ≤ n` and `δ ∈ {1, -2 / n, 2 / (n + 2)}`.
+  `1 ≤ n` and `δ = 1`, `δ = -2 / n`, or (`δ = 2 / (n + 2)` and `2 ≤ n`).
 * `Papers.arxiv_2211_06645.slFinTwo_derOne_eq_inner` and
   `Papers.arxiv_2211_06645.slFinTwo_derOne_finrank`: for `δ = 1`, every `1`-derivation is inner
   and for `1 ≤ n` the space has dimension `n + 1` (while for `n = 0` it vanishes).
@@ -1147,15 +1147,15 @@ end Simplicity
 
 section LemmaNine
 
-/-- **Lemma 9 (parameter vanishing, `arXiv:2211.06645`, Section 3)**:
+/-- **Lemma 9 (parameter vanishing, `arXiv:2211.06645v2`, Section 3)**:
 Over a field `K` of characteristic zero, if `sl (Fin 2) K` admits a nonzero `δ`-derivation into
-the irreducible representation `TauCeti.Sl2Std K n` (`V(n)`), then `1 ≤ n` and
-`δ ∈ {1, -2 / n, 2 / (n + 2)}`. -/
+the irreducible representation `TauCeti.Sl2Std K n` (`V(n)`), then `1 ≤ n` and either `δ = 1`,
+`δ = -2 / n`, or (`δ = 2 / (n + 2)` and `2 ≤ n`). -/
 theorem slFinTwo_deltaDerivationSubmodule_eq_bot_of_ne
     {K : Type*} [Field K] [CharZero K] (n : ℕ) (δ : K)
     (hne : LieModule.deltaDerivationSubmodule K (SpecialLinear.sl (Fin 2) K)
       (TauCeti.Sl2Std K n) δ ≠ ⊥) :
-    1 ≤ n ∧ (δ = 1 ∨ δ = -2 / (n : K) ∨ δ = 2 / ((n : K) + 2)) := by
+    1 ≤ n ∧ (δ = 1 ∨ δ = -2 / (n : K) ∨ (δ = 2 / ((n : K) + 2) ∧ 2 ≤ n)) := by
   obtain ⟨D, hDne⟩ := Submodule.nonzero_mem_of_bot_lt (bot_lt_iff_ne_bot.mpr hne)
   have hD1_ne : D.1 ≠ 0 := fun h ↦ hDne (Subtype.ext h)
   rcases Nat.eq_zero_or_pos n with rfl | hnpos
@@ -1167,10 +1167,10 @@ theorem slFinTwo_deltaDerivationSubmodule_eq_bot_of_ne
       ⟨⟨LieModule.homogeneousComponent (sl2Grading K) (sl2StdGrading K n) D.1 γ, hγ_der⟩,
         fun _ _ hx ↦ homogeneousComponent_mem_of_mem (sl2Grading K) (sl2StdGrading K n) D.1 γ hx⟩
     rcases homogeneous_classification_of_one_le hnpos δ γ Dγ with
-      h0 | ⟨hδ, _, _, _⟩ | ⟨hδ, _, _, _, _⟩ | hδ
+      h0 | ⟨hδ, _, _, _⟩ | ⟨hδ, hn2, _, _, _⟩ | hδ
     · exfalso; exact hγ_ne (congrArg (fun E ↦ E.1.1) h0)
     · exact Or.inr (Or.inl hδ)
-    · exact Or.inr (Or.inr hδ)
+    · exact Or.inr (Or.inr ⟨hδ, hn2⟩)
     · exact Or.inl hδ
 
 /-- **Lemma 9 (`n = 0` vanishing)**: Since `V(0)` is the one-dimensional trivial module,
@@ -1452,33 +1452,12 @@ theorem slFinTwo_irred_delta_classification
     exact congrArg Subtype.val (e.injective (h0.trans (map_zero e).symm))
   obtain ⟨hn1, hcases⟩ := slFinTwo_deltaDerivationSubmodule_eq_bot_of_ne n δ hne_std
   refine ⟨hn1, ?_⟩
-  rcases hcases with h1 | h2 | h3
+  rcases hcases with h1 | h2 | ⟨h3, hn2⟩
   · refine Or.inl ⟨h1, ?_, fun D hD ↦ LieModule.exists_eq_inner_of_isDeltaDerivation_one hD⟩
     rw [e.finrank_eq, h1, slFinTwo_derOne_finrank n hn1]
   · refine Or.inr (Or.inl ⟨h2, ?_⟩)
     rw [e.finrank_eq, h2, slFinTwo_derNegTwoDivN_finrank n hn1]
-  · have hn2 : 2 ≤ n := by
-      by_contra hlt
-      have hn_eq1 : n = 1 := by omega
-      subst hn_eq1
-      obtain ⟨D, hDne⟩ := Submodule.nonzero_mem_of_bot_lt (bot_lt_iff_ne_bot.mpr hne_std)
-      have hD1_ne : D.1 ≠ 0 := fun h ↦ hDne (Subtype.ext h)
-      obtain ⟨γ, hγ_ne, hγ_der⟩ := D.2.exists_homogeneousComponent_ne_zero (sl2Grading K)
-        (sl2StdGrading K 1) hD1_ne
-      let Dγ : HomogDeltaSub 1 δ γ :=
-        ⟨⟨LieModule.homogeneousComponent (sl2Grading K) (sl2StdGrading K 1) D.1 γ, hγ_der⟩,
-          fun _ _ hx ↦ homogeneousComponent_mem_of_mem (sl2Grading K) (sl2StdGrading K 1) D.1 γ hx⟩
-      rcases homogeneous_classification_of_one_le (le_refl 1) δ γ Dγ with
-        h0 | ⟨hδ_neg, _, _, _⟩ | ⟨_, h2le, _, _, _⟩ | hδ_one
-      · exact hγ_ne (congrArg (fun E ↦ E.1.1) h0)
-      · have hc : (2 : K) / (((1 : ℕ) : K) + 2) = -2 / ((1 : ℕ) : K) := h3.symm.trans hδ_neg
-        have hcross : ((4 : ℕ) : K) = 0 := by field_simp at hc; push_cast; linear_combination hc
-        exact Nat.cast_ne_zero.mpr (by omega) hcross
-      · omega
-      · have hc : (2 : K) / (((1 : ℕ) : K) + 2) = 1 := h3.symm.trans hδ_one
-        have hcross : ((1 : ℕ) : K) = 0 := by field_simp at hc; linear_combination -hc
-        exact Nat.cast_ne_zero.mpr (by omega) hcross
-    refine Or.inr (Or.inr ⟨h3, hn2, ?_⟩)
+  · refine Or.inr (Or.inr ⟨h3, hn2, ?_⟩)
     rw [e.finrank_eq, h3, slFinTwo_derTwoDivNAddTwo_finrank n hn2]
 
 end GeneralIrreducible

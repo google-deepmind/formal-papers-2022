@@ -12,8 +12,8 @@ module
 
 public import Papers.arxiv_2211_06645.Auxiliary
 public import Papers.arxiv_2211_06645.Sl2Case
-public import Papers.arxiv_2211_06645.HigherRank
 
+import Papers.arxiv_2211_06645.HigherRank
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the first half of Section 5 (*"Completion of the proof of the main
 theorem"*, lines 868–913) of Arezoo Zohrabi and Pasha Zusmanovich,
-*"A $\delta$-first Whitehead Lemma"* (`arXiv:2211.06645v1`, *J. Algebra* **573** (2021), 476–491),
+*"A $\delta$-first Whitehead Lemma"* (`arXiv:2211.06645v2`, *J. Algebra* **573** (2021), 476–491),
 on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers under standard Lean axioms.
 
 ## Main declarations
@@ -36,8 +36,9 @@ on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers under standard Lean a
      $\dim_K \mathrm{Der}_\delta(\mathfrak{g}, V) = n + 3$;
   2. $\delta = 2 / (n + 2)$ ($n \ge 3$), $\mathfrak{g} \simeq \mathfrak{sl}_2(K)$,
      $V \simeq V(n)$, and $\dim_K \mathrm{Der}_\delta(\mathfrak{g}, V) = n - 1$;
-  3. $\delta = 1 / 2$, $V \simeq \mathfrak{g}$ (adjoint module), and
-     $\dim_K \mathrm{Der}_\delta(\mathfrak{g}, V) = 1$.
+  3. $\delta = 1 / 2$, $V \simeq \mathfrak{g}$ (adjoint module),
+     $\dim_K \mathrm{Der}_\delta(\mathfrak{g}, V) = 1$, and $\mathrm{Der}_{1/2}(\mathfrak{g}, V)$
+     is spanned by any adjoint module isomorphism $\mathfrak{g} \simeq V$.
 * `Papers.arxiv_2211_06645.semisimple_irred_delta_classification`: extension to a
   finite-dimensional semisimple Lie algebra $\mathfrak{g} \simeq \prod_{i=1}^m \mathfrak{g}_i$
   acting on a finite-dimensional irreducible $\mathfrak{g}$-module $W$ ($\delta \neq 1$), showing
@@ -210,6 +211,27 @@ end Helpers
 
 section SimpleIrreducible
 
+private theorem half_der_eq_span_of_finrank_one
+    {K g V : Type*} [Field K] [CharZero K]
+    [LieRing g] [LieAlgebra K g] [LieAlgebra.IsSimple K g]
+    [AddCommGroup V] [Module K V] [LieRingModule g V] [LieModule K g V]
+    (hdim : Module.finrank K (LieModule.deltaDerivationSubmodule K g V (2 : K)⁻¹) = 1)
+    (ψ : g ≃ₗ⁅K,g⁆ V) :
+    LieModule.deltaDerivationSubmodule K g V (2 : K)⁻¹ = K ∙ ψ.toLinearMap := by
+  have hψ_mem : ψ.toLinearMap ∈ LieModule.deltaDerivationSubmodule K g V (2 : K)⁻¹ :=
+    LieModule.isDeltaDerivation_of_two_mul_eq_one_of_map_lie_eq (by norm_num)
+      fun x y ↦ ψ.map_lie x y
+  have hψ_ne : (⟨ψ.toLinearMap, hψ_mem⟩ :
+      LieModule.deltaDerivationSubmodule K g V (2 : K)⁻¹) ≠ 0 := by
+    intro h0
+    have hfun := congrArg Subtype.val h0
+    have _ : Nontrivial g := LieAlgebra.IsSimple.nontrivial K g
+    obtain ⟨x, hx⟩ := exists_ne (0 : g)
+    exact hx (ψ.injective ((LinearMap.congr_fun hfun x).trans ψ.map_zero.symm))
+  refine le_antisymm (fun D hD ↦ ?_) ((Submodule.span_singleton_le_iff_mem _ _).mpr hψ_mem)
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' ⟨ψ.toLinearMap, hψ_mem⟩ hψ_ne).mp hdim ⟨D, hD⟩
+  exact Submodule.mem_span_singleton.mpr ⟨c, congrArg Subtype.val hc⟩
+
 /-- **Simple-algebra + irreducible-module assembly**:
 Let `K` be an algebraically closed field of characteristic zero, `g` a finite-dimensional simple
 Lie `K`-algebra, `V` a finite-dimensional irreducible `g`-module, and `δ ≠ 1`. Whenever
@@ -218,7 +240,8 @@ holds:
 1. `δ = -2 / n` (`1 ≤ n`), `g ≃ sl (Fin 2) K`, `V ≃ V(n)`, and `finrank = n + 3`;
 2. `δ = 2 / (n + 2)` (`3 ≤ n`), `g ≃ sl (Fin 2) K`, `V ≃ V(n)`, and `finrank = n - 1`
    (the `n = 2` case has `δ = 1 / 2` and `V(2) ≃ sl₂`, which belongs to Case 3);
-3. `δ = (2 : K)⁻¹`, `V` is isomorphic to the adjoint module `g`, and `finrank = 1`. -/
+3. `δ = (2 : K)⁻¹`, `V` is isomorphic to the adjoint module `g`, `finrank = 1`, and
+   `Der_{1/2}(g, V)` is spanned by any adjoint module isomorphism `ψ : g ≃ₗ⁅K,g⁆ V`. -/
 theorem simple_irred_delta_classification
     {K g V : Type*} [Field K] [IsAlgClosed K] [CharZero K]
     [LieRing g] [LieAlgebra K g] [FiniteDimensional K g] [LieAlgebra.IsSimple K g]
@@ -238,8 +261,10 @@ theorem simple_irred_delta_classification
         Nonempty (LieModule.Pullback φ.symm.toLieHom V ≃ₗ⁅K,
           SpecialLinear.sl (Fin 2) K⁆ TauCeti.Sl2Std K n)) ∧
       Module.finrank K (LieModule.deltaDerivationSubmodule K g V δ) = n - 1) ∨
-    (δ = (2 : K)⁻¹ ∧ Nonempty (g ≃ₗ⁅K, g⁆ V) ∧
-      Module.finrank K (LieModule.deltaDerivationSubmodule K g V δ) = 1) := by
+    (δ = (2 : K)⁻¹ ∧ Nonempty (g ≃ₗ⁅K,g⁆ V) ∧
+      Module.finrank K (LieModule.deltaDerivationSubmodule K g V δ) = 1 ∧
+      ∀ ψ : g ≃ₗ⁅K,g⁆ V,
+        LieModule.deltaDerivationSubmodule K g V δ = K ∙ ψ.toLinearMap) := by
   by_cases hsl2 : Nonempty (g ≃ₗ⁅K⁆ SpecialLinear.sl (Fin 2) K)
   · obtain ⟨φ₀⟩ := hsl2
     have hV₀_irr : LieModule.IsIrreducible K (SpecialLinear.sl (Fin 2) K)
@@ -299,18 +324,21 @@ theorem simple_irred_delta_classification
     · by_cases hneq2 : n = 2
       · subst hneq2
         obtain ⟨ψ₀⟩ := hfor_all_pos h3 φ₀
-        refine Or.inr (Or.inr ⟨?_, adjoint_equiv_of_slFinTwo_equiv_two φ₀ ψ₀, ?_⟩)
-        · rw [h3]; norm_num
-        · rw [eDer₀.finrank_eq, hdim]
+        have hδ_half : δ = (2 : K)⁻¹ := by rw [h3]; norm_num
+        have hdim1 : Module.finrank K (LieModule.deltaDerivationSubmodule K g V δ) = 1 := by
+          rw [eDer₀.finrank_eq, hdim]
+        refine Or.inr (Or.inr ⟨hδ_half, adjoint_equiv_of_slFinTwo_equiv_two φ₀ ψ₀, hdim1,
+          fun ψ ↦ by subst hδ_half; exact half_der_eq_span_of_finrank_one hdim1 ψ⟩)
       · refine Or.inr (Or.inl ⟨n, by omega, h3, ⟨φ₀⟩, hfor_all_pos h3, ?_⟩)
         rwa [eDer₀.finrank_eq]
   · have hnot : IsEmpty (g ≃ₗ⁅K⁆ SpecialLinear.sl (Fin 2) K) := not_nonempty_iff.mp hsl2
     obtain ⟨D, hDne⟩ := Submodule.nonzero_mem_of_bot_lt (bot_lt_iff_ne_bot.mpr hne)
     have hD1_ne : D.1 ≠ 0 := fun h ↦ hDne (Subtype.ext h)
     obtain ⟨hδ_half, hadj, _⟩ := simple_not_sl2_delta_classification hnot hδ D.2 hD1_ne
-    refine Or.inr (Or.inr ⟨hδ_half, hadj, ?_⟩)
-    rw [hδ_half]
-    exact simple_not_sl2_half_finrank_eq_one K g V hnot hadj
+    have hdim1 : Module.finrank K (LieModule.deltaDerivationSubmodule K g V δ) = 1 := by
+      rw [hδ_half]; exact simple_not_sl2_half_finrank_eq_one K g V hnot hadj
+    exact Or.inr (Or.inr ⟨hδ_half, hadj, hdim1, fun ψ ↦ by
+      subst hδ_half; exact half_der_eq_span_of_finrank_one hdim1 ψ⟩)
 
 end SimpleIrreducible
 
@@ -751,7 +779,12 @@ theorem semisimple_irred_delta_classification
          (δ = (2 : K)⁻¹ ∧
             Nonempty (G i ≃ₗ⁅K, G i⁆
               LieModule.Pullback (eG.symm.toLieHom.comp (LieHom.single K G i)) W) ∧
-            Module.finrank K (LieModule.deltaDerivationSubmodule K g W δ) = 1)) := by
+            Module.finrank K (LieModule.deltaDerivationSubmodule K g W δ) = 1 ∧
+            ∀ ψ : G i ≃ₗ⁅K, G i⁆
+                LieModule.Pullback (eG.symm.toLieHom.comp (LieHom.single K G i)) W,
+              LieModule.deltaDerivationSubmodule K (G i)
+                (LieModule.Pullback (eG.symm.toLieHom.comp (LieHom.single K G i)) W) δ =
+                K ∙ ψ.toLinearMap)) := by
   constructor
   · intro hne
     let W_pi := LieModule.Pullback eG.symm.toLieHom W
@@ -814,10 +847,10 @@ theorem semisimple_irred_delta_classification
         (V := LieModule.Pullback (eG.symm.toLieHom.comp (LieHom.single K G k)) W) hδ hne_k
       refine ⟨k, ⟨hntk', htrivk', hirrk', ⟨eDer⟩, ?_⟩, fun k' ⟨hntk'', htrivk'', hirrk'', _⟩ ↦ ?_⟩
       · rcases hclass with ⟨n, hn, hδ_eq, hsl2, hfor_all, hdim⟩ |
-          ⟨n, hn, hδ_eq, hsl2, hfor_all, hdim⟩ | ⟨hδ_eq, hadj, hdim⟩
+          ⟨n, hn, hδ_eq, hsl2, hfor_all, hdim⟩ | ⟨hδ_eq, hadj, hdim, hspan⟩
         · exact Or.inl ⟨n, hn, hδ_eq, hsl2, hfor_all, eDer.finrank_eq.trans hdim⟩
         · exact Or.inr (Or.inl ⟨n, hn, hδ_eq, hsl2, hfor_all, eDer.finrank_eq.trans hdim⟩)
-        · exact Or.inr (Or.inr ⟨hδ_eq, hadj, eDer.finrank_eq.trans hdim⟩)
+        · exact Or.inr (Or.inr ⟨hδ_eq, hadj, eDer.finrank_eq.trans hdim, hspan⟩)
       · refine hk_uniq k' ⟨?_, fun l hlk' ↦ ?_, ?_⟩
         · intro ht
           apply hntk''
@@ -865,7 +898,7 @@ theorem semisimple_irred_delta_classification
         exact (LieModule.Pullback.isTrivial_iff _).mp ht x w
   · rintro ⟨i, ⟨_, _, _, _, hreg⟩, _⟩
     have hpos : 0 < Module.finrank K (LieModule.deltaDerivationSubmodule K g W δ) := by
-      rcases hreg with ⟨n, _, _, _, _, hdim⟩ | ⟨n, hn, _, _, _, hdim⟩ | ⟨_, _, hdim⟩ <;> omega
+      rcases hreg with ⟨n, _, _, _, _, hdim⟩ | ⟨n, hn, _, _, _, hdim⟩ | ⟨_, _, hdim, _⟩ <;> omega
     exact Submodule.nontrivial_iff_ne_bot.mp (Module.finrank_pos_iff.mp hpos)
 
 end SemisimpleIrreducible

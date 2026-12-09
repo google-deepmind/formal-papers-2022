@@ -16,7 +16,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Coloring.EdgeLabeling
 public import Mathlib.Combinatorics.SimpleGraph.Matching
 public import Mathlib.Combinatorics.SimpleGraph.Regularity.Uniform
 
-import PaperLib.Combinatorics.Regularity.TwoColorSzemeredi
+import Papers.arxiv_2208_08350.Prerequisites.Combinatorics.Regularity.TwoColorSzemeredi
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
 /-!

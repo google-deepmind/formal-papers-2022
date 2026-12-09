@@ -38,17 +38,19 @@ This module formalizes the second half of Section 2.2 of `arXiv:2212.02408`:
    the Frobenius operator norm bound `opNorm_lyapunovCLM_pow_rpow_inv_le`, and the induced
    $\ell^1$ operator norm bound `l1OpNorm_lyapunovKroneckerMatrix_pow_rpow_inv_le` for the
    Kronecker-sum matrix representation `lyapunovKroneckerMatrix A = A ⊕ A`.
-4. **Table 1 (`\label{tab2.1}`) and Algorithm 2 (`\label{alg2.2}`, `select_m_s`)**:
+4. **Table 1 (`\label{tab2.1}`) and Algorithm 3 (`\label{alg2.2}`, `select_m_s`)**:
    the threshold lookup table `table1Theta` for $\mathrm{Tol} = 2^{-53}$, the bounding
-   sequences `alg2Dp` and `alg2Alpha`, the scaling parameter `alg2Scaling` (`\label{2.26}`),
-   and the cost-minimizing parameter selection procedure `selectMS` (`\label{2.27}`,
-   `\label{alg2.2}`) satisfying condition `\label{2.18}` (`selectMS_bound_holds`).
+   sequences `alg2DpL1`, `alg2AlphaL1` (Kronecker $\ell^1$) and `alg2Dp`, `alg2Alpha`
+   (Frobenius), the scaling parameter `alg2Scaling` (`\label{2.26}`), and the cost-minimizing
+   parameter selection procedure `selectMS` (`\label{2.27}`, `\label{alg2.2}`, $\ell^1$-norm,
+   together with its Frobenius variant `selectMSFrob`) satisfying condition `\label{2.18}`
+   (`selectMS_bound_holds`).
 
 ## Source correspondence
 
 - `arXiv:2212.02408v2`, Section 2.2 (`\label{sec:2.2}`): Table 1 (`\label{tab2.1}`),
-  Equations `\label{2.20}`, `\label{2.23}`, `\label{2.28}`, `\label{2.29}`, `\label{2.26}`,
-  `\label{2.27}`, and `select_m_s` (`\label{alg2.2}`).
+  Equations `\label{2.20}`, `\label{2.23}`, `\label{2.28}` (Eq. (16)), `\label{2.29}`,
+  `\label{2.26}`, `\label{2.27}`, and `select_m_s` (Algorithm 3, `\label{alg2.2}`).
 -/
 
 public section
@@ -744,17 +746,54 @@ theorem opNorm_lyapunovCLM_pow_rpow_inv_le_alg2Alpha {n : Type*} [Fintype n] [De
     _ = alg2Alpha A p := (alg2Alpha_def A p).symm
 
 /-- Bounding quantity $d_p^{(1)} = 2 \max_{0 \le j \le p} \|A^j\|_1^{1/p} \|A^{p-j}\|_1^{1/p}$
-for the induced $\ell^1$ operator norm in Algorithm 2. -/
+for the induced $\ell^1$ operator norm in Algorithm 3 (`\label{alg2.2}`). -/
 noncomputable def alg2DpL1 {n : Type*} [Fintype n] [DecidableEq n]
     (A : Matrix n n ℝ) (p : ℕ) : ℝ :=
   2 * Finset.sup' (Finset.range (p + 1)) Finset.nonempty_range_add_one
     (fun j ↦ ((A ^ j).l1OpNorm) ^ ((p : ℝ)⁻¹) * ((A ^ (p - j)).l1OpNorm) ^ ((p : ℝ)⁻¹))
 
+theorem alg2DpL1_nonneg {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℝ) (p : ℕ) :
+    0 ≤ alg2DpL1 A p := by
+  rw [alg2DpL1]
+  refine mul_nonneg (by norm_num) (le_trans ?_
+    (Finset.le_sup' (fun j ↦ ((A ^ j).l1OpNorm) ^ ((p : ℝ)⁻¹) *
+      ((A ^ (p - j)).l1OpNorm) ^ ((p : ℝ)⁻¹))
+      (Finset.mem_range.mpr (Nat.zero_lt_succ p))))
+  exact mul_nonneg (Real.rpow_nonneg (Matrix.l1OpNorm_nonneg _) _)
+    (Real.rpow_nonneg (Matrix.l1OpNorm_nonneg _) _)
+
+/-- Equivalence between `alg2DpL1 A p` and the Algorithm 3 (`\label{alg2.2}`, lines 2 & 4)
+formula $2 \left(\max_{0 \le j \le p} \|A^j\|_1 \|A^{p-j}\|_1\right)^{1/p}$. -/
+theorem alg2DpL1_eq {n : Type*} [Fintype n] [DecidableEq n]
+    (A : Matrix n n ℝ) (p : ℕ) :
+    alg2DpL1 A p =
+      2 * (Finset.sup' (Finset.range (p + 1)) Finset.nonempty_range_add_one
+        (fun j ↦ (A ^ j).l1OpNorm * (A ^ (p - j)).l1OpNorm)) ^ ((p : ℝ)⁻¹) := by
+  rw [alg2DpL1]
+  congr 1
+  have hp0 : (0 : ℝ) ≤ (p : ℝ)⁻¹ := inv_nonneg.mpr (Nat.cast_nonneg p)
+  apply le_antisymm
+  · refine Finset.sup'_le _ _ fun j hj ↦ ?_
+    rw [← Real.mul_rpow (Matrix.l1OpNorm_nonneg _) (Matrix.l1OpNorm_nonneg _)]
+    exact Real.rpow_le_rpow
+      (mul_nonneg (Matrix.l1OpNorm_nonneg _) (Matrix.l1OpNorm_nonneg _))
+      (Finset.le_sup' (fun k ↦ (A ^ k).l1OpNorm * (A ^ (p - k)).l1OpNorm) hj) hp0
+  · obtain ⟨j₀, hj₀, hmax⟩ := Finset.exists_mem_eq_sup'
+      (Finset.nonempty_range_add_one (n := p))
+      (fun k ↦ (A ^ k).l1OpNorm * (A ^ (p - k)).l1OpNorm)
+    rw [hmax, Real.mul_rpow (Matrix.l1OpNorm_nonneg _) (Matrix.l1OpNorm_nonneg _)]
+    exact Finset.le_sup'
+      (fun k ↦ ((A ^ k).l1OpNorm) ^ ((p : ℝ)⁻¹) * ((A ^ (p - k)).l1OpNorm) ^ ((p : ℝ)⁻¹)) hj₀
+
 /-- Combined $\ell^1$ norm power bound $\alpha_p^{(1)} = \max(d_p^{(1)}, d_{p+1}^{(1)})$
-in Algorithm 2. -/
+in Algorithm 3 (`\label{alg2.2}`). -/
 noncomputable def alg2AlphaL1 {n : Type*} [Fintype n] [DecidableEq n]
     (A : Matrix n n ℝ) (p : ℕ) : ℝ :=
   max (alg2DpL1 A p) (alg2DpL1 A (p + 1))
+
+theorem alg2AlphaL1_nonneg {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℝ) (p : ℕ) :
+    0 ≤ alg2AlphaL1 A p :=
+  le_max_of_le_left (alg2DpL1_nonneg A p)
 
 theorem l1OpNorm_lyapunovKroneckerMatrix_pow_rpow_inv_le_alg2AlphaL1
     {n : Type*} [Fintype n] [DecidableEq n]
@@ -803,19 +842,21 @@ theorem nonempty_alg2FeasiblePairs_default {l : ℕ} (hl : l ≤ 55) :
   refine ⟨(55 - l, 2), ?_⟩; rw [mem_alg2FeasiblePairs_iff]; dsimp only
   refine ⟨le_rfl, by omega, ?_, by omega⟩; change 2 * 1 ≤ 55 - l + l; omega
 
-/-- Operation-count cost $(m + l) \cdot s$ minimized in Algorithm 2. -/
+/-- Operation-count cost $(m + l) \cdot s$ minimized in Algorithm 3 (`\label{alg2.2}`) using the
+Kronecker $\ell^1$ operator norm bound `alg2AlphaL1`. -/
 noncomputable def alg2Cost {n : Type*} [Fintype n] [DecidableEq n]
     (θ : ℕ → ℝ) (l : ℕ) (A : Matrix n n ℝ) (mp : ℕ × ℕ) : ℕ :=
-  (mp.1 + l) * alg2Scaling (θ (mp.1 + l)) (alg2Alpha A mp.2)
+  (mp.1 + l) * alg2Scaling (θ (mp.1 + l)) (alg2AlphaL1 A mp.2)
 
-/-- Parameter selection procedure `select_m_s` (Algorithm 2): returns $(m_*, p_*, s)$ minimizing
-$(m + l) \cdot s$ over `alg2FeasiblePairs l mMax pMax` with
-$s = \max\{1, \lceil \alpha_{p_*} / \theta_{m_* + l} \rceil\}$. -/
+/-- Parameter selection procedure `select_m_s` (Algorithm 3, `\label{alg2.2}`): returns
+$(m_*, p_*, s)$ minimizing $(m + l) \cdot s$ over `alg2FeasiblePairs l mMax pMax` with the
+$\ell^1$ power bound $\alpha_{p_*}^{(1)}$ and
+$s = \max\{1, \lceil \alpha_{p_*}^{(1)} / \theta_{m_* + l} \rceil\}$. -/
 noncomputable def selectMS {n : Type*} [Fintype n] [DecidableEq n]
     (θ : ℕ → ℝ) (l mMax pMax : ℕ) (A : Matrix n n ℝ) : ℕ × ℕ × ℕ :=
   if h : (alg2FeasiblePairs l mMax pMax).Nonempty then
     let mp := Function.argminOn (alg2Cost θ l A) (alg2FeasiblePairs l mMax pMax : Set (ℕ × ℕ)) h
-    (mp.1, mp.2, alg2Scaling (θ (mp.1 + l)) (alg2Alpha A mp.2))
+    (mp.1, mp.2, alg2Scaling (θ (mp.1 + l)) (alg2AlphaL1 A mp.2))
   else (0, 2, 1)
 
 /-- Optimality and feasibility of `selectMS` whenever the feasible set is nonempty. -/
@@ -824,10 +865,10 @@ theorem selectMS_mem {n : Type*} [Fintype n] [DecidableEq n]
     (h : (alg2FeasiblePairs l mMax pMax).Nonempty) :
     let res := selectMS θ l mMax pMax A
     (res.1, res.2.1) ∈ alg2FeasiblePairs l mMax pMax ∧
-      res.2.2 = alg2Scaling (θ (res.1 + l)) (alg2Alpha A res.2.1) ∧
+      res.2.2 = alg2Scaling (θ (res.1 + l)) (alg2AlphaL1 A res.2.1) ∧
       ∀ mp ∈ alg2FeasiblePairs l mMax pMax,
         (res.1 + l) * res.2.2 ≤
-          (mp.1 + l) * alg2Scaling (θ (mp.1 + l)) (alg2Alpha A mp.2) := by
+          (mp.1 + l) * alg2Scaling (θ (mp.1 + l)) (alg2AlphaL1 A mp.2) := by
   dsimp only [selectMS]; rw [dite_eq_left h]
   exact ⟨Function.argminOn_mem _ _ h, rfl,
     fun mp hmp ↦ Function.argminOn_le (alg2Cost θ l A) _ hmp⟩
@@ -840,47 +881,59 @@ theorem selectMS_s_pos {n : Type*} [Fintype n] [DecidableEq n]
   · exact one_le_alg2Scaling _ _
   · exact le_rfl
 
-/-- Verification of the scaling threshold condition
-$s^{-1}\|\mathcal{L}_A^k\|^{1/k} \le \theta$ for all $k \ge m_* + l$ when
-$(m_*, p_*, s) = \mathrm{selectMS}$ and $\theta = \theta_{m_* + l} > 0$. -/
+/-- Verification of the scaling threshold condition `\label{2.18}` in the Kronecker $\ell^1$
+operator norm: $s^{-1}\|(A \oplus A)^k\|_1^{1/k} \le \theta_{m_* + l}$ for all $k \ge m_* + l$
+when $(m_*, p_*, s) = \mathrm{selectMS}$ and $\theta = \theta_{m_* + l} > 0$. -/
 theorem selectMS_bound_holds {n : Type*} [Fintype n] [DecidableEq n]
     (θ : ℕ → ℝ) (l mMax pMax : ℕ) (A : Matrix n n ℝ)
     (h : (alg2FeasiblePairs l mMax pMax).Nonempty)
     (hθ : 0 < θ ((selectMS θ l mMax pMax A).1 + l)) :
     let res := selectMS θ l mMax pMax A
     ∀ k : ℕ, res.1 + l ≤ k →
-      (res.2.2 : ℝ)⁻¹ * ‖lyapunovCLM A ^ k‖ ^ ((k : ℝ)⁻¹) ≤ θ (res.1 + l) := by
+      (res.2.2 : ℝ)⁻¹ * ((lyapunovKroneckerMatrix A ^ k).l1OpNorm) ^ ((k : ℝ)⁻¹) ≤
+        θ (res.1 + l) := by
   intro res k hk
   obtain ⟨hmem, hs_eq, _⟩ := selectMS_mem θ l mMax pMax A h
   obtain ⟨hp2, _, hp_pred, _⟩ := mem_alg2FeasiblePairs_iff.mp hmem
   have hs_pos : (0 : ℝ) < (res.2.2 : ℝ) := Nat.cast_pos.mpr (selectMS_s_pos θ l mMax pMax A)
-  have hnorm := opNorm_lyapunovCLM_pow_rpow_inv_le_alg2Alpha A hp2 (hp_pred.trans hk)
-  have halpha : alg2Alpha A res.2.1 ≤ (res.2.2 : ℝ) * θ (res.1 + l) := by
+  have hnorm :=
+    l1OpNorm_lyapunovKroneckerMatrix_pow_rpow_inv_le_alg2AlphaL1 A hp2 (hp_pred.trans hk)
+  have halpha : alg2AlphaL1 A res.2.1 ≤ (res.2.2 : ℝ) * θ (res.1 + l) := by
     rw [hs_eq]; exact alg2Alpha_le_alg2Scaling_mul hθ
   calc
-    (res.2.2 : ℝ)⁻¹ * ‖lyapunovCLM A ^ k‖ ^ ((k : ℝ)⁻¹)
+    (res.2.2 : ℝ)⁻¹ * ((lyapunovKroneckerMatrix A ^ k).l1OpNorm) ^ ((k : ℝ)⁻¹)
       ≤ (res.2.2 : ℝ)⁻¹ * ((res.2.2 : ℝ) * θ (res.1 + l)) :=
         mul_le_mul_of_nonneg_left (hnorm.trans halpha) (inv_nonneg.mpr hs_pos.le)
     _ = θ (res.1 + l) := by rw [← mul_assoc, inv_mul_cancel₀ hs_pos.ne', one_mul]
 
 /-- End-to-end quasi-backward error guarantee for the parameters $(m_*, p_*, s)$ produced by
-`selectMS` when $\theta(k) = \theta_k(\mathrm{Tol}) > 0$. -/
+`selectMS` (Algorithm 3, `\label{alg2.2}`) via the induced $\ell^1$ operator norm on
+`lyapunovKroneckerMatrix A` (expressed via `‖Mᵀ‖ = M.l1OpNorm` under
+`Matrix.linftyOpNormedRing`) when $\theta(k) = \theta_k(\mathrm{Tol}) > 0$. -/
 theorem selectMS_rel_quasiBackwardError_le {n : Type*} [Fintype n] [DecidableEq n]
     (l mMax pMax : ℕ) {tol : ℝ} (htol : 0 ≤ tol)
-    (A : Matrix n n ℝ) (hA : lyapunovCLM A ≠ 0)
+    (A : Matrix n n ℝ) (hA : lyapunovKroneckerMatrix A ≠ 0)
     (h : (alg2FeasiblePairs l mMax pMax).Nonempty)
     (hθ : 0 <
       thetaThreshold l (selectMS (fun k ↦ thetaThreshold l (k - l) tol) l mMax pMax A).1 tol)
-    (hray : ∀ t ∈ Set.Icc (0 : ℝ) 1,
-      let res := selectMS (fun k ↦ thetaThreshold l (k - l) tol) l mMax pMax A
-      ‖NormedSpace.exp (-(t • (((res.2.2 : ℝ)⁻¹) • lyapunovCLM A))) *
-        taylorExp l res.1 (t • (((res.2.2 : ℝ)⁻¹) • lyapunovCLM A)) - 1‖ < 1) :
+    (hray :
+      let _ : NormedRing (Matrix (n × n) (n × n) ℝ) := Matrix.linftyOpNormedRing
+      let _ : NormedAlgebra ℝ (Matrix (n × n) (n × n) ℝ) := Matrix.linftyOpNormedAlgebra
+      ∀ t ∈ Set.Icc (0 : ℝ) 1,
+        let res := selectMS (fun k ↦ thetaThreshold l (k - l) tol) l mMax pMax A
+        ‖NormedSpace.exp (-(t • (((res.2.2 : ℝ)⁻¹) • (lyapunovKroneckerMatrix A)ᵀ))) *
+          taylorExp l res.1 (t • (((res.2.2 : ℝ)⁻¹) • (lyapunovKroneckerMatrix A)ᵀ)) - 1‖ <
+          1) :
+    let _ : NormedRing (Matrix (n × n) (n × n) ℝ) := Matrix.linftyOpNormedRing
+    let _ : NormedAlgebra ℝ (Matrix (n × n) (n × n) ℝ) := Matrix.linftyOpNormedAlgebra
     let res := selectMS (fun k ↦ thetaThreshold l (k - l) tol) l mMax pMax A
     ‖(res.2.2 : ℝ) •
-        backwardErrorH l res.1 (((res.2.2 : ℝ)⁻¹) • lyapunovCLM A)‖ /
-      ‖lyapunovCLM A‖ ≤
+        backwardErrorH l res.1 (((res.2.2 : ℝ)⁻¹) • (lyapunovKroneckerMatrix A)ᵀ)‖ /
+      (lyapunovKroneckerMatrix A).l1OpNorm ≤
         backwardErrorMajorant l res.1 (thetaThreshold l res.1 tol) ∧
       backwardErrorMajorant l res.1 (thetaThreshold l res.1 tol) ≤ tol := by
+  let _ : NormedRing (Matrix (n × n) (n × n) ℝ) := Matrix.linftyOpNormedRing
+  let _ : NormedAlgebra ℝ (Matrix (n × n) (n × n) ℝ) := Matrix.linftyOpNormedAlgebra
   let θ : ℕ → ℝ := fun k ↦ thetaThreshold l (k - l) tol
   let res := selectMS θ l mMax pMax A
   obtain ⟨hmem, _, _⟩ := selectMS_mem θ l mMax pMax A h
@@ -895,12 +948,118 @@ theorem selectMS_rel_quasiBackwardError_le {n : Type*} [Fintype n] [DecidableEq 
   have hml : 1 ≤ mStar + l := by have : 2 ≤ mStar + l := h2le.trans hp_pred; omega
   have hs_pos : (0 : ℝ) < (res.2.2 : ℝ) := Nat.cast_pos.mpr (selectMS_s_pos θ l mMax pMax A)
   have hθ_eq : θ (mStar + l) = thetaThreshold l mStar tol := by dsimp [θ]; congr 1; omega
+  have hAT : (lyapunovKroneckerMatrix A)ᵀ ≠ 0 := fun h0 ↦
+    hA (Matrix.transpose_inj.mp (by simpa using h0))
+  have h218 : ∀ k : ℕ, mStar + l ≤ k →
+      (res.2.2 : ℝ)⁻¹ * ‖(lyapunovKroneckerMatrix A)ᵀ ^ k‖ ^ ((1 : ℝ) / (k : ℝ)) ≤
+        thetaThreshold l mStar tol := by
+    intro k hk
+    have hb :
+        (res.2.2 : ℝ)⁻¹ * ((lyapunovKroneckerMatrix A ^ k).l1OpNorm) ^ ((k : ℝ)⁻¹) ≤
+          θ (mStar + l) :=
+      selectMS_bound_holds θ l mMax pMax A h (by rwa [hθ_eq]) k hk
+    rw [Matrix.l1OpNorm_def, Matrix.transpose_pow, hθ_eq] at hb
+    rw [one_div]
+    exact hb
+  have hq := rel_quasiBackwardError_le l mStar hml hs_pos htol hAT hray h218
+  rw [Matrix.l1OpNorm_def]
+  exact hq
+
+/-- Frobenius-norm operation-count cost $(m + l) \cdot s$. -/
+noncomputable def alg2CostFrob {n : Type*} [Fintype n] [DecidableEq n]
+    (θ : ℕ → ℝ) (l : ℕ) (A : Matrix n n ℝ) (mp : ℕ × ℕ) : ℕ :=
+  (mp.1 + l) * alg2Scaling (θ (mp.1 + l)) (alg2Alpha A mp.2)
+
+/-- Frobenius-norm variant of `select_m_s` using `alg2Alpha`. -/
+noncomputable def selectMSFrob {n : Type*} [Fintype n] [DecidableEq n]
+    (θ : ℕ → ℝ) (l mMax pMax : ℕ) (A : Matrix n n ℝ) : ℕ × ℕ × ℕ :=
+  if h : (alg2FeasiblePairs l mMax pMax).Nonempty then
+    let mp := Function.argminOn (alg2CostFrob θ l A) (alg2FeasiblePairs l mMax pMax : Set (ℕ × ℕ)) h
+    (mp.1, mp.2, alg2Scaling (θ (mp.1 + l)) (alg2Alpha A mp.2))
+  else (0, 2, 1)
+
+/-- Optimality and feasibility of `selectMSFrob` whenever the feasible set is nonempty. -/
+theorem selectMSFrob_mem {n : Type*} [Fintype n] [DecidableEq n]
+    (θ : ℕ → ℝ) (l mMax pMax : ℕ) (A : Matrix n n ℝ)
+    (h : (alg2FeasiblePairs l mMax pMax).Nonempty) :
+    let res := selectMSFrob θ l mMax pMax A
+    (res.1, res.2.1) ∈ alg2FeasiblePairs l mMax pMax ∧
+      res.2.2 = alg2Scaling (θ (res.1 + l)) (alg2Alpha A res.2.1) ∧
+      ∀ mp ∈ alg2FeasiblePairs l mMax pMax,
+        (res.1 + l) * res.2.2 ≤
+          (mp.1 + l) * alg2Scaling (θ (mp.1 + l)) (alg2Alpha A mp.2) := by
+  dsimp only [selectMSFrob]; rw [dite_eq_left h]
+  exact ⟨Function.argminOn_mem _ _ h, rfl,
+    fun mp hmp ↦ Function.argminOn_le (alg2CostFrob θ l A) _ hmp⟩
+
+/-- Positivity $1 \le s$ of the scaling parameter returned by `selectMSFrob`. -/
+theorem selectMSFrob_s_pos {n : Type*} [Fintype n] [DecidableEq n]
+    (θ : ℕ → ℝ) (l mMax pMax : ℕ) (A : Matrix n n ℝ) :
+    1 ≤ (selectMSFrob θ l mMax pMax A).2.2 := by
+  dsimp only [selectMSFrob]; split_ifs with h
+  · exact one_le_alg2Scaling _ _
+  · exact le_rfl
+
+/-- Verification of the scaling threshold condition in the Frobenius operator norm for
+`selectMSFrob`. -/
+theorem selectMSFrob_bound_holds {n : Type*} [Fintype n] [DecidableEq n]
+    (θ : ℕ → ℝ) (l mMax pMax : ℕ) (A : Matrix n n ℝ)
+    (h : (alg2FeasiblePairs l mMax pMax).Nonempty)
+    (hθ : 0 < θ ((selectMSFrob θ l mMax pMax A).1 + l)) :
+    let res := selectMSFrob θ l mMax pMax A
+    ∀ k : ℕ, res.1 + l ≤ k →
+      (res.2.2 : ℝ)⁻¹ * ‖lyapunovCLM A ^ k‖ ^ ((k : ℝ)⁻¹) ≤ θ (res.1 + l) := by
+  intro res k hk
+  obtain ⟨hmem, hs_eq, _⟩ := selectMSFrob_mem θ l mMax pMax A h
+  obtain ⟨hp2, _, hp_pred, _⟩ := mem_alg2FeasiblePairs_iff.mp hmem
+  have hs_pos : (0 : ℝ) < (res.2.2 : ℝ) := Nat.cast_pos.mpr (selectMSFrob_s_pos θ l mMax pMax A)
+  have hnorm := opNorm_lyapunovCLM_pow_rpow_inv_le_alg2Alpha A hp2 (hp_pred.trans hk)
+  have halpha : alg2Alpha A res.2.1 ≤ (res.2.2 : ℝ) * θ (res.1 + l) := by
+    rw [hs_eq]; exact alg2Alpha_le_alg2Scaling_mul hθ
+  calc
+    (res.2.2 : ℝ)⁻¹ * ‖lyapunovCLM A ^ k‖ ^ ((k : ℝ)⁻¹)
+      ≤ (res.2.2 : ℝ)⁻¹ * ((res.2.2 : ℝ) * θ (res.1 + l)) :=
+        mul_le_mul_of_nonneg_left (hnorm.trans halpha) (inv_nonneg.mpr hs_pos.le)
+    _ = θ (res.1 + l) := by rw [← mul_assoc, inv_mul_cancel₀ hs_pos.ne', one_mul]
+
+/-- End-to-end quasi-backward error guarantee in the Frobenius operator norm for `selectMSFrob`
+when $\theta(k) = \theta_k(\mathrm{Tol}) > 0$. -/
+theorem selectMSFrob_rel_quasiBackwardError_le {n : Type*} [Fintype n] [DecidableEq n]
+    (l mMax pMax : ℕ) {tol : ℝ} (htol : 0 ≤ tol)
+    (A : Matrix n n ℝ) (hA : lyapunovCLM A ≠ 0)
+    (h : (alg2FeasiblePairs l mMax pMax).Nonempty)
+    (hθ : 0 <
+      thetaThreshold l (selectMSFrob (fun k ↦ thetaThreshold l (k - l) tol) l mMax pMax A).1 tol)
+    (hray : ∀ t ∈ Set.Icc (0 : ℝ) 1,
+      let res := selectMSFrob (fun k ↦ thetaThreshold l (k - l) tol) l mMax pMax A
+      ‖NormedSpace.exp (-(t • (((res.2.2 : ℝ)⁻¹) • lyapunovCLM A))) *
+        taylorExp l res.1 (t • (((res.2.2 : ℝ)⁻¹) • lyapunovCLM A)) - 1‖ < 1) :
+    let res := selectMSFrob (fun k ↦ thetaThreshold l (k - l) tol) l mMax pMax A
+    ‖(res.2.2 : ℝ) •
+        backwardErrorH l res.1 (((res.2.2 : ℝ)⁻¹) • lyapunovCLM A)‖ /
+      ‖lyapunovCLM A‖ ≤
+        backwardErrorMajorant l res.1 (thetaThreshold l res.1 tol) ∧
+      backwardErrorMajorant l res.1 (thetaThreshold l res.1 tol) ≤ tol := by
+  let θ : ℕ → ℝ := fun k ↦ thetaThreshold l (k - l) tol
+  let res := selectMSFrob θ l mMax pMax A
+  obtain ⟨hmem, _, _⟩ := selectMSFrob_mem θ l mMax pMax A h
+  obtain ⟨hp2, _, hp_pred, _⟩ := mem_alg2FeasiblePairs_iff.mp hmem
+  set mStar : ℕ := res.1
+  set pStar : ℕ := res.2.1
+  have h2le : 2 ≤ pStar * (pStar - 1) := by
+    rcases pStar with _ | _ | p'
+    · omega
+    · omega
+    · simp only [Nat.add_sub_cancel]; nlinarith
+  have hml : 1 ≤ mStar + l := by have : 2 ≤ mStar + l := h2le.trans hp_pred; omega
+  have hs_pos : (0 : ℝ) < (res.2.2 : ℝ) := Nat.cast_pos.mpr (selectMSFrob_s_pos θ l mMax pMax A)
+  have hθ_eq : θ (mStar + l) = thetaThreshold l mStar tol := by dsimp [θ]; congr 1; omega
   have h218 : ∀ k : ℕ, mStar + l ≤ k →
       (res.2.2 : ℝ)⁻¹ * ‖lyapunovCLM A ^ k‖ ^ ((1 : ℝ) / (k : ℝ)) ≤
         thetaThreshold l mStar tol := by
     intro k hk
     have hb : (res.2.2 : ℝ)⁻¹ * ‖lyapunovCLM A ^ k‖ ^ ((k : ℝ)⁻¹) ≤ θ (mStar + l) :=
-      selectMS_bound_holds θ l mMax pMax A h (by rwa [hθ_eq]) k hk
+      selectMSFrob_bound_holds θ l mMax pMax A h (by rwa [hθ_eq]) k hk
     rw [one_div]; rwa [hθ_eq] at hb
   exact rel_quasiBackwardError_le l mStar hml hs_pos htol hA hray h218
 

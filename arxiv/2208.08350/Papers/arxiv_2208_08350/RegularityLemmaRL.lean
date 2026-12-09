@@ -14,7 +14,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Copy
 public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 public import Papers.arxiv_2208_08350.Defs
 
-import PaperLib.Combinatorics.Regularity.TwoColorSzemeredi
+import Papers.arxiv_2208_08350.Prerequisites.Combinatorics.Regularity.TwoColorSzemeredi
 import Mathlib.Combinatorics.SimpleGraph.Clique
 import Papers.arxiv_2208_08350.ReducedColoring
 import Papers.arxiv_2208_08350.RegularityBridge

@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.ManyValued.WeakKleene.Defs
+public import Papers.arxiv_2209_13079.Prerequisites.Logic.ManyValued.WeakKleene.Defs
 
 import Mathlib.Basic.Countable.Basic
 import Mathlib.Logic.Equiv.List

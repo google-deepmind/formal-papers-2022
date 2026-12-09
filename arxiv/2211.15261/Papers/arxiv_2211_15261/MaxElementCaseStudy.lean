@@ -12,8 +12,8 @@ module
 -/
 
 import Papers.arxiv_2211_15261.ClassicAndBlockCbC
-public import PaperLib.Logic.HoareRefinement.GuardedCommand
-public import PaperLib.Logic.HoareRefinement.Refinement
+public import Papers.arxiv_2211_15261.Prerequisites.Logic.HoareRefinement.GuardedCommand
+public import Papers.arxiv_2211_15261.Prerequisites.Logic.HoareRefinement.Refinement
 
 /-!
 # CbC-Block Case Study: `maxElement` and `Listing 2` Precondition Counterexample

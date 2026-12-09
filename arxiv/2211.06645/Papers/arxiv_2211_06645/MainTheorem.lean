@@ -25,7 +25,7 @@ import TauCeti.Algebra.Lie.Weights.Rank
 
 This module completes Section 5 (*"Completion of the proof of the main theorem"*, lines 868–917)
 and formalizes the Main Theorem (lines 104–161) of Arezoo Zohrabi and Pasha Zusmanovich,
-*"A $\delta$-first Whitehead Lemma"* (`arXiv:2211.06645v1`, *J. Algebra* **573** (2021), 476–491),
+*"A $\delta$-first Whitehead Lemma"* (`arXiv:2211.06645v2`, *J. Algebra* **573** (2021), 476–491),
 building on `Papers.arxiv_2211_06645.SemisimpleAssembly` under standard Lean axioms.
 
 ## Main declarations
@@ -41,7 +41,8 @@ building on `Papers.arxiv_2211_06645.SemisimpleAssembly` under standard Lean axi
   `Papers.arxiv_2211_06645.IsHalfMatch`, and
   `Papers.arxiv_2211_06645.mainTheorem_directSum_formulas`: explicit direct-sum decompositions
   and dimension formulas for $\delta = -2/n$ ($n \ge 1$), $\delta = 2/(n+2)$ ($n \ge 3$), and
-  $\delta = 1/2$.
+  $\delta = 1/2$ (including that each matching $\delta = 1/2$ summand is spanned by any adjoint
+  module isomorphism $\mathfrak{g}_i \simeq W_j$).
 * `Papers.arxiv_2211_06645.mainTheorem_intended_domain_witness`: concrete non-degenerate
   intended-domain witness on $K = \overline{\mathbb{Q}}$,
   $\mathfrak{g} = \mathfrak{sl}_2(K) \times \mathfrak{sl}_2(K)$ (semisimple, non-simple, rank $2$),
@@ -191,13 +192,13 @@ theorem mainTheorem_nonvanishing_iff
       have hδ_param : (∃ n : ℕ, 1 ≤ n ∧ δ = -2 / (n : K)) ∨
           (∃ n : ℕ, 3 ≤ n ∧ δ = 2 / ((n : K) + 2)) ∨
           δ = (2 : K)⁻¹ := by
-        rcases hreg with ⟨n, hn, hδ_eq, _, _, _⟩ | ⟨n, hn, hδ_eq, _, _, _⟩ | ⟨hδ_eq, _, _⟩
+        rcases hreg with ⟨n, hn, hδ_eq, _, _, _⟩ | ⟨n, hn, hδ_eq, _, _, _⟩ | ⟨hδ_eq, _, _, _⟩
         · exact Or.inl ⟨n, hn, hδ_eq⟩
         · exact Or.inr (Or.inl ⟨n, hn, hδ_eq⟩)
         · exact Or.inr (Or.inr hδ_eq)
       refine ⟨hδ_param, m, S, eG, hSatom, hSsimple, r, W, hW, hWirr, j, i, hnti, htrivl, hirri, ?_⟩
       rcases hreg with ⟨n, hn, hδ_eq, hsl2, hfor_all, _⟩ |
-        ⟨n, hn, hδ_eq, hsl2, hfor_all, _⟩ | ⟨hδ_eq, hadj, _⟩
+        ⟨n, hn, hδ_eq, hsl2, hfor_all, _⟩ | ⟨hδ_eq, hadj, _, _⟩
       · exact Or.inl ⟨n, hn, hδ_eq, hsl2, hfor_all⟩
       · exact Or.inr (Or.inl ⟨n, hn, hδ_eq, hsl2, hfor_all⟩)
       · exact Or.inr (Or.inr ⟨hδ_eq, hadj⟩)
@@ -535,7 +536,8 @@ internal direct sum decomposition `W : Fin r → LieSubmodule K g V` into irredu
    matching pairs `(i, j)` of `Der_{2/(n+2)}(G i, W j)` (each of dimension `n - 1`), so its
    dimension equals `#{matching (i, j)} * (n - 1)`.
 3. For `δ = 1 / 2`, `Der_{1/2}(g, V)` decomposes as the direct sum over matching pairs `(i, j)`
-   of `Der_{1/2}(G i, W j)` (each of dimension `1`), so its dimension equals
+   of `Der_{1/2}(G i, W j)`, each of dimension `1` and spanned by any adjoint module isomorphism
+   `ψ : G i ≃ₗ⁅K, G i⁆ W j` considered as a linear map `G i →ₗ[K] W j`, so its dimension equals
    `#{matching (i, j)}`. -/
 theorem mainTheorem_directSum_formulas
     {K g V : Type*} {m r : ℕ} {G : Fin m → Type*}
@@ -591,7 +593,12 @@ theorem mainTheorem_directSum_formulas
        Module.finrank K
          (LieModule.deltaDerivationSubmodule K (G i)
            (LieModule.Pullback (eG.symm.toLieHom.comp (LieHom.single K G i)) (W j))
-           (2 : K)⁻¹) = 1) ∧
+           (2 : K)⁻¹) = 1 ∧
+       ∀ ψ : G i ≃ₗ⁅K, G i⁆
+           LieModule.Pullback (eG.symm.toLieHom.comp (LieHom.single K G i)) (W j),
+         LieModule.deltaDerivationSubmodule K (G i)
+           (LieModule.Pullback (eG.symm.toLieHom.comp (LieHom.single K G i)) (W j))
+           (2 : K)⁻¹ = K ∙ ψ.toLinearMap) ∧
      Module.finrank K (LieModule.deltaDerivationSubmodule K g V (2 : K)⁻¹) =
        (Finset.univ.filter fun p : Fin m × Fin r ↦ IsHalfMatch eG W p.1 p.2).card) := by
   have _ : ∀ j, LieModule.IsIrreducible K g (W j) := hWirr
@@ -616,7 +623,7 @@ theorem mainTheorem_directSum_formulas
         obtain ⟨i, ⟨hnti, htrivl, hirri, _, hreg⟩, _⟩ :=
           (semisimple_irred_delta_classification eG (negTwoDivN_ne_one hn)).mp hne
         rcases hreg with ⟨n', hn', hδ_eq, hsl2, hfor_all, _⟩ |
-          ⟨n', _, hδ_eq, _, _, _⟩ | ⟨hδ_eq, _, _⟩
+          ⟨n', _, hδ_eq, _, _, _⟩ | ⟨hδ_eq, _, _, _⟩
         · have heq_n : n' = n := negTwoDivN_inj hn' hn hδ_eq.symm
           subst heq_n
           exact ⟨i, hnti, htrivl, hirri, hsl2, hfor_all⟩
@@ -648,7 +655,7 @@ theorem mainTheorem_directSum_formulas
           (semisimple_irred_delta_classification eG
             (twoDivNAddTwo_ne_one (n := n) (by omega))).mp hne
         rcases hreg with ⟨n', hn', hδ_eq, _, _, _⟩ |
-          ⟨n', _, hδ_eq, hsl2, hfor_all, _⟩ | ⟨hδ_eq, _, _⟩
+          ⟨n', _, hδ_eq, hsl2, hfor_all, _⟩ | ⟨hδ_eq, _, _, _⟩
         · exact absurd hδ_eq.symm (negTwoDivN_ne_twoDivNAddTwo hn')
         · have heq_n : n' = n := twoDivNAddTwo_inj hδ_eq.symm
           subst heq_n
@@ -664,7 +671,12 @@ theorem mainTheorem_directSum_formulas
         Module.finrank K
           (LieModule.deltaDerivationSubmodule K (G i)
             (LieModule.Pullback (eG.symm.toLieHom.comp (LieHom.single K G i)) (W j))
-            (2 : K)⁻¹) = 1 := by
+            (2 : K)⁻¹) = 1 ∧
+        ∀ ψ : G i ≃ₗ⁅K, G i⁆
+            LieModule.Pullback (eG.symm.toLieHom.comp (LieHom.single K G i)) (W j),
+          LieModule.deltaDerivationSubmodule K (G i)
+            (LieModule.Pullback (eG.symm.toLieHom.comp (LieHom.single K G i)) (W j))
+            (2 : K)⁻¹ = K ∙ ψ.toLinearMap := by
       rintro i j ⟨hnti, htrivl, hirri, hadj⟩
       have hne_i : LieModule.deltaDerivationSubmodule K (G i)
           (LieModule.Pullback (eG.symm.toLieHom.comp (LieHom.single K G i)) (W j))
@@ -683,24 +695,24 @@ theorem mainTheorem_directSum_formulas
       rcases simple_irred_delta_classification (g := G i)
         (V := LieModule.Pullback (eG.symm.toLieHom.comp (LieHom.single K G i)) (W j))
         hhalf_ne_one hne_i with ⟨n, hn, hδ_eq, _, _, _⟩ | ⟨n, hn, hδ_eq, _, _, _⟩ |
-        ⟨_, _, hdim⟩
+        ⟨_, _, hdim, hspan⟩
       · exact absurd hδ_eq.symm (negTwoDivN_ne_half hn)
       · exact absurd hδ_eq.symm (twoDivNAddTwo_ne_half hn)
-      · exact hdim
+      · exact ⟨hdim, hspan⟩
     let eDS := directSumMatchReindex eG W hW hWirr hhalf_ne_one
       (IsHalfMatch eG W)
       (fun i j ⟨h1, h2, _⟩ ↦ ⟨h1, h2⟩)
       (fun j hne ↦ by
         obtain ⟨i, ⟨hnti, htrivl, hirri, _, hreg⟩, _⟩ :=
           (semisimple_irred_delta_classification eG hhalf_ne_one).mp hne
-        rcases hreg with ⟨n, hn, hδ_eq, _, _, _⟩ | ⟨n, hn, hδ_eq, _, _, _⟩ | ⟨_, hadj, _⟩
+        rcases hreg with ⟨n, hn, hδ_eq, _, _, _⟩ | ⟨n, hn, hδ_eq, _, _, _⟩ | ⟨_, hadj, _, _⟩
         · exact absurd hδ_eq.symm (negTwoDivN_ne_half hn)
         · exact absurd hδ_eq.symm (twoDivNAddTwo_ne_half hn)
         · exact ⟨i, hnti, htrivl, hirri, hadj⟩)
     refine ⟨⟨eDS⟩, hdim_ij, ?_⟩
     rw [eDS.finrank_eq, Module.finrank_directSum]
     simp_rw [fun p : { p : Fin m × Fin r // IsHalfMatch eG W p.1 p.2 } ↦
-      hdim_ij p.1.1 p.1.2 p.2]
+      (hdim_ij p.1.1 p.1.2 p.2).1]
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_subtype, smul_eq_mul, mul_one]
 
 end MainTheorem

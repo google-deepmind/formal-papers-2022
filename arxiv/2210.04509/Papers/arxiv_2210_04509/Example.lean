@@ -10,25 +10,38 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2210_04509.CurvedCounterexamplesBase
+public import Papers.arxiv_2210_04509.CurvedFrame
 public import Papers.arxiv_2210_04509.ExampleAmbient
 public import Papers.arxiv_2210_04509.ExampleModel
 
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # Example 1: A Proper SASI-Lightlike Submanifold of `ℝ¹²₂`
 
-This module instantiates `SASISubmanifold` (`ex1SASI`) on the Example 1 tangent model
-`ex1LinearMap : ℝ⁷ → ℝ¹²₂` (`arXiv:2210.04509v1`, `main.tex:485-564`), proves properness
-(`ex1SASI_isProper`), and records `erratum_example1_W2_sign` for the sign discrepancy in `W₂`
-at `main.tex:541`.
+This module provides:
+1. The tangent-plane `SASISubmanifold` model `ex1SASI` on `ex1LinearMap : ℝ⁷ → ℝ¹²₂` at the regular
+   basepoint `(0, 0, π/2, 0, 0, 0, 0)` with `α = β = 0`, together with properness
+   (`ex1SASI_isProper`).
+2. The full nonlinear `SASISubmanifold` instantiation `example1SASI α β` on the open regular domain
+   `Example1Domain = {y : ℝ⁷ | y 2 ≠ 0}` for arbitrary parameters `α, β : ℝ`
+   (`arXiv:2210.04509v1`, `main.tex:485-564`), explicit differential verification
+   (`mfderiv_example1Map_apply`), and properness (`example1SASI_isProper`).
+3. Counterexample `erratum_example1_W2_sign` for the sign discrepancy in `W₂` at `main.tex:541`.
 
 ## Main declarations
 
-- `Papers.arxiv_2210_04509.ex1SASI`, `ex1SASI_isProper`: full `SASISubmanifold` instantiation
-  and properness witness.
+- `Papers.arxiv_2210_04509.Example1Domain`, `example1Restrict`, `example1Data`,
+  `example1Lightlike`, `example1SASI`, `example1SASI_isProper`: full nonlinear `SASISubmanifold`
+  instantiation and properness theorem for Example 1 (`main.tex:485-564`) with arbitrary `α, β`.
+- `Papers.arxiv_2210_04509.example1FDeriv`, `mfderiv_example1Map_apply`,
+  `mfderiv_example1Map_basepoint`: explicit differential of `example1Map α β`.
+- `Papers.arxiv_2210_04509.ex1SASI`, `ex1SASI_isProper`: constant tangent-plane `SASISubmanifold`
+  model at `(0, 0, π/2, 0, 0, 0, 0)` (`α = β = 0`) and properness witness.
 - `Papers.arxiv_2210_04509.erratum_example1_W2_sign`: sign discrepancy in `W₂` (`main.tex:541`).
 
 ## Formalization Notes
@@ -291,7 +304,8 @@ theorem ex1_screenTransvProj_apply (x : V7) (v : V7) (Z : V12) (hZ : Z ∈ ex1Sc
   rw [h2, h1]
   rfl
 
-/-- Full `SASISubmanifold` instantiation for Example 1 (`main.tex:485-564`). -/
+/-- Constant tangent-plane `SASISubmanifold` model for Example 1 (`ex1LinearMap` at
+`(0, 0, π/2, 0, 0, 0, 0)` with `α = β = 0`; see `example1SASI` for the full nonlinear immersion). -/
 @[expose] def ex1SASI : SASISubmanifold ex1Lightlike indefR12IsKaehler where
   D _ := ex1DSub
   Dstar _ := ex1DstarSub
@@ -543,5 +557,408 @@ theorem erratum_example1_W2_sign :
   rw [indefR12J₀_apply] at h9
   have h9' : (-1 : ℝ) = 1 := by simpa [l, W₂_printed] using h9
   norm_num at h9'
+
+/-! ### 4. Differential of the Nonlinear Example 1 Immersion (`main.tex:499-520`) -/
+
+/-- Tangent linear map `y' ↦ ∑ ∂_i F(y) y'_i` of `example1Map α β` at `y : V7`. -/
+@[expose] def example1FDeriv (α β : ℝ) (y : V7) : V7 →L[ℝ] V12 :=
+  LinearMap.toContinuousLinearMap
+    { toFun := fun h ↦
+        h 0 • ex1F1 α + h 1 • ex1F2 α + h 2 • ex1F3 (y 2) (y 3) +
+          h 3 • ex1F4 (y 2) (y 3) + h 4 • ex1F5 β + h 6 • ex1F6 β + h 5 • ex1F7 (y 5)
+      map_add' := fun _ _ ↦ by
+        simp only [WithLp.ofLp_add, Pi.add_apply, add_smul]
+        module
+      map_smul' := fun _ _ ↦ by
+        simp only [WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, mul_smul, smul_add,
+          RingHom.id_apply] }
+
+theorem example1FDeriv_apply (α β : ℝ) (y h : V7) :
+    example1FDeriv α β y h =
+      h 0 • ex1F1 α + h 1 • ex1F2 α + h 2 • ex1F3 (y 2) (y 3) +
+        h 3 • ex1F4 (y 2) (y 3) + h 4 • ex1F5 β + h 6 • ex1F6 β + h 5 • ex1F7 (y 5) := rfl
+
+private theorem hasFDerivAt_example1Map_pi (α β : ℝ) (y : V7) :
+    HasFDerivAt (fun z : V7 ↦ fun i : Fin 12 ↦ example1Map α β z i)
+      (ContinuousLinearMap.pi fun i : Fin 12 ↦
+        (PiLp.proj (p := 2) (𝕜 := ℝ) (fun _ : Fin 12 ↦ ℝ) i).comp (example1FDeriv α β y)) y := by
+  rw [hasFDerivAt_pi]
+  intro i
+  fin_cases i
+  · exact (hasFDerivAt_coord 0 y).congr_fderiv (by
+      ext h; simp [example1FDeriv_apply])
+  · exact (hasFDerivAt_coord 1 y).congr_fderiv (by
+      ext h; simp [example1FDeriv_apply])
+  · exact (HasFDerivAt.cos (hasFDerivAt_coord 2 y)).neg.congr_fderiv (by
+      ext h
+      simp [example1FDeriv_apply]
+      ring)
+  · exact (HasFDerivAt.sin (hasFDerivAt_coord 2 y)).congr_fderiv (by
+      ext h
+      simp [example1FDeriv_apply]
+      ring)
+  · exact ((HasFDerivAt.neg (hasFDerivAt_coord 2 y)).mul
+        (HasFDerivAt.cos (hasFDerivAt_coord 3 y))).congr_fderiv (by
+      ext h
+      simp [example1FDeriv_apply]
+      ring)
+  · exact ((HasFDerivAt.neg (hasFDerivAt_coord 2 y)).mul
+        (HasFDerivAt.sin (hasFDerivAt_coord 3 y))).congr_fderiv (by
+      ext h
+      simp [example1FDeriv_apply]
+      ring)
+  · exact (((hasFDerivAt_coord 4 y).mul_const (Real.cos β)).sub
+        ((hasFDerivAt_coord 6 y).mul_const (Real.sin β))).congr_fderiv (by
+      ext h
+      simp [example1FDeriv_apply]
+      ring)
+  · exact (((hasFDerivAt_coord 4 y).mul_const (Real.sin β)).add
+        ((hasFDerivAt_coord 6 y).mul_const (Real.cos β))).congr_fderiv (by
+      ext h
+      simp [example1FDeriv_apply]
+      ring)
+  · exact (HasFDerivAt.cos (hasFDerivAt_coord 5 y)).congr_fderiv (by
+      ext h
+      simp [example1FDeriv_apply]
+      ring)
+  · exact (HasFDerivAt.sin (hasFDerivAt_coord 5 y)).congr_fderiv (by
+      ext h
+      simp [example1FDeriv_apply]
+      ring)
+  · exact (((hasFDerivAt_coord 0 y).mul_const (Real.cos α)).sub
+        ((hasFDerivAt_coord 1 y).mul_const (Real.sin α))).congr_fderiv (by
+      ext h
+      simp [example1FDeriv_apply]
+      ring)
+  · exact (((hasFDerivAt_coord 0 y).mul_const (Real.sin α)).add
+        ((hasFDerivAt_coord 1 y).mul_const (Real.cos α))).congr_fderiv (by
+      ext h
+      simp [example1FDeriv_apply]
+      ring)
+
+/-- **Differential of `example1Map α β` (`main.tex:499-520`)**: at every `y : V7`, the manifold
+differential of `example1Map α β` equals `example1FDeriv α β y`, whose coordinate partials along
+`(u, v, t, m, n, l, w)` are `F₁, F₂, F₃, F₄, F₅, F₇, F₆`. -/
+theorem mfderiv_example1Map_apply (α β : ℝ) (y h : V7) :
+    mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) (example1Map α β) y h =
+      h 0 • ex1F1 α + h 1 • ex1F2 α + h 2 • ex1F3 (y 2) (y 3) +
+        h 3 • ex1F4 (y 2) (y 3) + h 4 • ex1F5 β + h 6 • ex1F6 β + h 5 • ex1F7 (y 5) := by
+  have hcomp : HasFDerivAt (example1Map α β) (example1FDeriv α β y) y := by
+    have h1 := ((PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 12 ↦ ℝ)).symm.hasFDerivAt).comp y
+      (hasFDerivAt_example1Map_pi α β y)
+    have hfun : ((PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 12 ↦ ℝ)).symm ∘
+        fun z : V7 ↦ fun i : Fin 12 ↦ example1Map α β z i) = example1Map α β := rfl
+    have hder :
+        ((PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 12 ↦ ℝ)).symm :
+            (Fin 12 → ℝ) →L[ℝ] V12).comp
+          (ContinuousLinearMap.pi fun i : Fin 12 ↦
+            (PiLp.proj (p := 2) (𝕜 := ℝ) (fun _ : Fin 12 ↦ ℝ) i).comp (example1FDeriv α β y)) =
+          example1FDeriv α β y := by
+      ext v j
+      rfl
+    rw [hfun, hder] at h1
+    exact h1
+  rw [hcomp.hasMFDerivAt.mfderiv]
+  rfl
+
+/-- At `y₀ = (0, 0, π/2, 0, 0, 0, 0)` with `α = β = 0`, the differential of `example1Map`
+evaluated on `(y₀, y₁, y₂, y₃, y₄, y₆, y₅)` agrees identically with `ex1LinearMap` on
+`(y₀, y₁, y₂, y₃, y₄, y₅, y₆)`. -/
+theorem mfderiv_example1Map_basepoint (h : V7) :
+    let y₀ : V7 := (WithLp.equiv 2 (Fin 7 → ℝ)).symm ![0, 0, Real.pi / 2, 0, 0, 0, 0]
+    let h_swap : V7 := (WithLp.equiv 2 (Fin 7 → ℝ)).symm ![h 0, h 1, h 2, h 3, h 4, h 6, h 5]
+    mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) (example1Map 0 0) y₀ h = ex1LinearMap h_swap := by
+  intro y₀ h_swap
+  have h1 := mfderiv_example1Map_apply 0 0 y₀ h
+  change mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) (example1Map 0 0) y₀ h = ex1LinearMap h_swap
+  rw [h1, ex1LinearMap_apply]
+  have hy2 : y₀ 2 = Real.pi / 2 := rfl
+  have hy3 : y₀ 3 = 0 := rfl
+  have hy5 : y₀ 5 = 0 := rfl
+  have hs0 : h_swap 0 = h 0 := rfl
+  have hs1 : h_swap 1 = h 1 := rfl
+  have hs2 : h_swap 2 = h 2 := rfl
+  have hs3 : h_swap 3 = h 3 := rfl
+  have hs4 : h_swap 4 = h 4 := rfl
+  have hs5 : h_swap 5 = h 6 := rfl
+  have hs6 : h_swap 6 = h 5 := rfl
+  rw [hy2, hy3, hy5, hs0, hs1, hs2, hs3, hs4, hs5, hs6]
+
+/-! ### 5. Full Nonlinear SASI Instantiation for Example 1 (`main.tex:485-564`) -/
+
+/-- Open regular immersion domain `{y : V7 | y 2 ≠ 0}` (`t ≠ 0`) for the nonlinear Example 1 map
+`example1Map α β` (`main.tex:499-564`). -/
+@[expose] def Example1Domain : TopologicalSpace.Opens V7 :=
+  ⟨{y : V7 | y 2 ≠ 0}, isClosed_singleton.isOpen_compl.preimage (proj7 2).continuous⟩
+
+/-- Restriction of the nonlinear Example 1 map `example1Map α β` to `Example1Domain`. -/
+@[expose] def example1Restrict (α β : ℝ) (y : Example1Domain) : V12 := example1Map α β y.1
+
+theorem example1Map_contMDiff (α β : ℝ) :
+    ContMDiff 𝓘(ℝ, V7) 𝓘(ℝ, V12) ∞ (example1Map α β) := by
+  refine contMDiff_v12_of_coords fun i ↦ ?_
+  fin_cases i
+  · exact contDiff_coord7 0
+  · exact contDiff_coord7 1
+  · exact (contDiff_coord7 2).cos.neg
+  · exact (contDiff_coord7 2).sin
+  · exact (contDiff_coord7 2).neg.mul (contDiff_coord7 3).cos
+  · exact (contDiff_coord7 2).neg.mul (contDiff_coord7 3).sin
+  · exact ((contDiff_coord7 4).mul contDiff_const).sub ((contDiff_coord7 6).mul contDiff_const)
+  · exact ((contDiff_coord7 4).mul contDiff_const).add ((contDiff_coord7 6).mul contDiff_const)
+  · exact (contDiff_coord7 5).cos
+  · exact (contDiff_coord7 5).sin
+  · exact ((contDiff_coord7 0).mul contDiff_const).sub ((contDiff_coord7 1).mul contDiff_const)
+  · exact ((contDiff_coord7 0).mul contDiff_const).add ((contDiff_coord7 1).mul contDiff_const)
+
+theorem example1Restrict_contMDiff (α β : ℝ) :
+    ContMDiff 𝓘(ℝ, V7) 𝓘(ℝ, V12) ∞ (example1Restrict α β) :=
+  (example1Map_contMDiff α β).comp contMDiff_subtype_val
+
+theorem example1Restrict_mfderiv (α β : ℝ) (y : Example1Domain) :
+    let F : Fin 7 → V12 :=
+      ![ex1F1 α, ex1F2 α, ex1F3 (y.1 2) (y.1 3), ex1F4 (y.1 2) (y.1 3),
+        ex1F5 β, ex1F7 (y.1 5), ex1F6 β]
+    ∀ k : Fin 7,
+      tangentV12ToV12
+        (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) (example1Restrict α β) y (toT7 y (e7 k))) = F k := by
+  intro F k
+  change tangentV12ToV12
+    (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) (example1Map α β ∘ Subtype.val) y (toT7 y (e7 k))) = F k
+  rw [TauCeti.Manifold.mfderiv_comp_subtype_val_apply]
+  change mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) (example1Map α β) y.1 (e7 k) = F k
+  rw [mfderiv_example1Map_apply]
+  fin_cases k <;> (simp [F, e7_apply]; rfl)
+
+private theorem v12_8_apply (a2 a3 a4 a5 a6 a7 a8 a9 : ℝ) (i : Fin 12) :
+    v12_8 a2 a3 a4 a5 a6 a7 a8 a9 i = ![0, 0, a2, a3, a4, a5, a6, a7, a8, a9, 0, 0] i := rfl
+
+theorem example1_v12_8 (β t m l : ℝ) :
+    ex1F3 t m = v12_8 (Real.sin t) (Real.cos t) (-Real.cos m) (-Real.sin m) 0 0 0 0 ∧
+    ex1F4 t m = v12_8 0 0 (t * Real.sin m) (-t * Real.cos m) 0 0 0 0 ∧
+    ex1F5 β = v12_8 0 0 0 0 (Real.cos β) (Real.sin β) 0 0 ∧
+    ex1F6 β = v12_8 0 0 0 0 (-Real.sin β) (Real.cos β) 0 0 ∧
+    ex1F7 l = v12_8 0 0 0 0 0 0 (-Real.sin l) (Real.cos l) ∧
+    ex1W1 t = v12_8 (-Real.cos t) (Real.sin t) 0 0 0 0 0 0 ∧
+    ex1W2 l = v12_8 0 0 0 0 0 0 (-Real.cos l) (-Real.sin l) ∧
+    ex1W3 t m = v12_8 (Real.sin t) (Real.cos t) (Real.cos m) (Real.sin m) 0 0 0 0 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    (ext i; fin_cases i <;> simp [ex1F3_apply, ex1F4_apply, ex1F5_apply, ex1F6_apply,
+      ex1F7_apply, ex1W1_apply, ex1W2_apply, ex1W3_apply, v12_8_apply])
+
+private theorem example1_ortho (β : ℝ) (x : Example1Domain) :
+    ∀ i j : Fin 8, i ≠ j →
+      let b : Fin 8 → V12 := ![ex1F3 (x.1 2) (x.1 3), ex1F4 (x.1 2) (x.1 3), ex1F5 β, ex1F6 β,
+        ex1F7 (x.1 5), ex1W1 (x.1 2), ex1W2 (x.1 5), ex1W3 (x.1 2) (x.1 3)]
+      indefR12Bilin (b i) (b j) = 0 := by
+  have h8 := example1_v12_8 β (x.1 2) (x.1 3) (x.1 5)
+  refine pairwise_ortho_of_upper fun i j hij ↦ ?_; rw [vec8_eq]
+  fin_cases i <;> fin_cases j <;> (try exact absurd hij (by decide)) <;>
+    (dsimp only; simp only [h8.1, h8.2.1, h8.2.2.1, h8.2.2.2.1, h8.2.2.2.2.1,
+      h8.2.2.2.2.2.1, h8.2.2.2.2.2.2.1, h8.2.2.2.2.2.2.2]
+     rw [indefR12Bilin_v12_8]; first | ring1 | (ring_nf; simp only [Real.cos_sq']; ring1))
+
+/-- Moving-frame data (`OrthogonalSASIData`) for the nonlinear Example 1 immersion
+`example1Map α β` on `Example1Domain = {y : V7 | y 2 ≠ 0}` for arbitrary `α, β : ℝ`. -/
+@[expose] def example1Data (α β : ℝ) : OrthogonalSASIData Example1Domain where
+  α := α
+  ι := example1Restrict α β
+  hι := example1Restrict_contMDiff α β
+  f3 _ := e7 2
+  f4 _ := e7 3
+  f5 _ := e7 4
+  f6 _ := e7 6
+  f7 _ := e7 5
+  F3 x := ex1F3 (x.1 2) (x.1 3)
+  F4 x := ex1F4 (x.1 2) (x.1 3)
+  F5 _ := ex1F5 β
+  F6 _ := ex1F6 β
+  F7 x := ex1F7 (x.1 5)
+  W1 x := ex1W1 (x.1 2)
+  W2 x := ex1W2 (x.1 5)
+  W3 x := ex1W3 (x.1 2) (x.1 3)
+  α3 x := (x.1 2)⁻¹
+  β3 _ := 1
+  α4 x := -(x.1 2 / 2)
+  β4 x := x.1 2 / 2
+  c5 _ := 1
+  hF1 x := example1Restrict_mfderiv α β x 0
+  hF2 x := example1Restrict_mfderiv α β x 1
+  hF3 x := example1Restrict_mfderiv α β x 2
+  hF4 x := example1Restrict_mfderiv α β x 3
+  hF5 x := example1Restrict_mfderiv α β x 4
+  hF6 x := example1Restrict_mfderiv α β x 6
+  hF7 x := example1Restrict_mfderiv α β x 5
+  hf_coords _ := by simp [e7_apply]
+  h8_coords x i := by
+    have h8 := example1_v12_8 β (x.1 2) (x.1 3) (x.1 5); rw [vec8_eq]
+    fin_cases i <;> dsimp only <;> simp [h8.1, h8.2.1, h8.2.2.1, h8.2.2.2.1, h8.2.2.2.2.1,
+      h8.2.2.2.2.2.1, h8.2.2.2.2.2.2.1, h8.2.2.2.2.2.2.2, v12_8_apply]
+  h8_ortho := by exact example1_ortho β
+  h8_pos x i := by
+    rcases ex1_metric_relations α β (x.1 2) (x.1 3) (x.1 5) with
+      ⟨_, _, _, _, _, _, _, _, h3, h4, h5, h6, h7, hw1, hw2, hw3, _, _, _⟩
+    fin_cases i
+    · change 0 < indefR12Bilin (ex1F3 (x.1 2) (x.1 3)) (ex1F3 (x.1 2) (x.1 3)); linarith
+    · change 0 < indefR12Bilin (ex1F4 (x.1 2) (x.1 3)) (ex1F4 (x.1 2) (x.1 3))
+      rw [h4]; exact sq_pos_of_ne_zero x.2
+    · change 0 < indefR12Bilin (ex1F5 β) (ex1F5 β); linarith
+    · change 0 < indefR12Bilin (ex1F6 β) (ex1F6 β); linarith
+    · change 0 < indefR12Bilin (ex1F7 (x.1 5)) (ex1F7 (x.1 5)); linarith
+    · change 0 < indefR12Bilin (ex1W1 (x.1 2)) (ex1W1 (x.1 2)); linarith
+    · change 0 < indefR12Bilin (ex1W2 (x.1 5)) (ex1W2 (x.1 5)); linarith
+    · change 0 < indefR12Bilin (ex1W3 (x.1 2) (x.1 3)) (ex1W3 (x.1 2) (x.1 3)); linarith
+  hα3_ne x := inv_ne_zero x.2
+  hβ3_ne _ := one_ne_zero
+  hα4_ne x := neg_ne_zero.mpr (div_ne_zero x.2 two_ne_zero)
+  hβ4_ne x := div_ne_zero x.2 two_ne_zero
+  hc5_ne _ := one_ne_zero
+  hJ_F5 _ := by rw [(ex1_J_relations α β 1 0 0 one_ne_zero).2.1, one_smul]
+  hJ_F7 x := (ex1_J_relations α β (x.1 2) (x.1 3) (x.1 5) x.2).2.2.1
+  hJ_F3 x := by
+    rw [(ex1_J_relations α β (x.1 2) (x.1 3) (x.1 5) x.2).2.2.2.2.1, one_smul, add_comm]
+  hJ_F4 x := by
+    rw [(ex1_J_relations α β (x.1 2) (x.1 3) (x.1 5) x.2).2.2.2.2.2.1, neg_smul,
+      sub_eq_add_neg, add_comm]
+
+theorem example1Data_ι (α β : ℝ) : (example1Data α β).ι = example1Restrict α β := by rfl
+theorem example1Data_f3 (α β : ℝ) (x : Example1Domain) : (example1Data α β).f3 x = e7 2 := by rfl
+theorem example1Data_f4 (α β : ℝ) (x : Example1Domain) : (example1Data α β).f4 x = e7 3 := by rfl
+theorem example1Data_F3 (α β : ℝ) (x : Example1Domain) :
+    (example1Data α β).F3 x = ex1F3 (x.1 2) (x.1 3) := by rfl
+theorem example1Data_F4 (α β : ℝ) (x : Example1Domain) :
+    (example1Data α β).F4 x = ex1F4 (x.1 2) (x.1 3) := by rfl
+theorem example1Data_W1 (α β : ℝ) (x : Example1Domain) :
+    (example1Data α β).W1 x = ex1W1 (x.1 2) := by rfl
+theorem example1Data_W3 (α β : ℝ) (x : Example1Domain) :
+    (example1Data α β).W3 x = ex1W3 (x.1 2) (x.1 3) := by rfl
+theorem example1Data_α3 (α β : ℝ) (x : Example1Domain) :
+    (example1Data α β).α3 x = (x.1 2)⁻¹ := by rfl
+theorem example1Data_β3 (α β : ℝ) (x : Example1Domain) :
+    (example1Data α β).β3 x = 1 := by rfl
+
+/-- Full nonlinear `LightlikeSubmanifold` structure for Example 1 (`example1Map α β` on
+`Example1Domain = {y : ℝ⁷ | y 2 ≠ 0}`) for arbitrary `α, β : ℝ` (`main.tex:485-564`). -/
+@[expose] def example1Lightlike (α β : ℝ) :
+    PseudoRiemannian.LightlikeSubmanifold (I' := 𝓘(ℝ, V7)) indefR12Metric
+      (example1Restrict α β) :=
+  mkOrthogonalLightlike (example1Data α β)
+
+/-- Full nonlinear `SASISubmanifold` instantiation for Example 1 (`example1Map α β` on
+`Example1Domain = {y : ℝ⁷ | y 2 ≠ 0}`) for arbitrary `α, β : ℝ` (`main.tex:485-564`). -/
+@[expose] def example1SASI (α β : ℝ) :
+    SASISubmanifold (example1Lightlike α β) indefR12IsKaehler :=
+  mkOrthogonalSASI (example1Data α β)
+
+theorem example1SASI_Dplus_eq (α β : ℝ) (x : Example1Domain) :
+    (example1SASI α β).Dplus x =
+      Submodule.span ℝ {toT7 x (e7 2)} ⊔ Submodule.span ℝ {toT7 x (e7 3)} := by
+  have h := mkOrthogonalSASI_Dplus_eq (example1Data α β) x
+  rw [example1Data_f3, example1Data_f4] at h
+  exact h
+
+/-- The nonlinear Example 1 submanifold `example1SASI α β` is a **proper** SASI-lightlike
+submanifold (`D ≠ 0, D^* ≠ 0, D_0 ≠ 0, D_1 ≠ 0, D_2 ≠ 0, D_3 ≠ 0`) for all `α, β : ℝ`, and
+therefore is not screen semi-invariant (`¬ IsSSILightlike`). -/
+theorem example1SASI_isProper (α β : ℝ) :
+    (example1SASI α β).IsProper ∧
+      (∀ x : Example1Domain,
+        (example1SASI α β).D x ≠ ⊥ ∧ (example1SASI α β).Dstar x ≠ ⊥ ∧
+        (example1SASI α β).D0 x ≠ ⊥ ∧ (example1SASI α β).D1 x ≠ ⊥ ∧
+        (example1SASI α β).D2 x ≠ ⊥ ∧ (example1SASI α β).D3 x ≠ ⊥) ∧
+      ¬ IsSSILightlike (example1Lightlike α β) indefR12J := by
+  have he7_ne : ∀ i : Fin 7, e7 i ≠ 0 := fun i h ↦ by
+    have hi := congrFun (congrArg WithLp.ofLp h) i
+    simp at hi
+  refine ⟨mkOrthogonalSASI_isProper (example1Data α β), ?_, fun hssi ↦ ?_⟩
+  · intro x
+    have hD : (example1SASI α β).D x ≠ ⊥ := by
+      intro hbot
+      have hmem : toT7 x (e7 4) ∈ (example1SASI α β).D x := by
+        change toT7 x (e7 4) ∈ (mkOrthogonalSASI (example1Data α β)).D x
+        rw [mkOrthogonalSASI_D_eq]; exact Submodule.subset_span (Set.mem_insert _ _)
+      rw [hbot, Submodule.mem_bot] at hmem
+      exact he7_ne 4 hmem
+    have hDs : (example1SASI α β).Dstar x ≠ ⊥ := by
+      intro hbot
+      have hmem : toT7 x (e7 5) ∈ (example1SASI α β).Dstar x := by
+        change toT7 x (e7 5) ∈ (mkOrthogonalSASI (example1Data α β)).Dstar x
+        rw [mkOrthogonalSASI_Dstar_eq]; exact Submodule.subset_span rfl
+      rw [hbot, Submodule.mem_bot] at hmem
+      exact he7_ne 5 hmem
+    have hD0 : (example1SASI α β).D0 x ≠ ⊥ := by
+      intro hbot
+      have hmem : toT7 x (e7 2) ∈ (example1SASI α β).D0 x := by
+        change toT7 x (e7 2) ∈ (mkOrthogonalSASI (example1Data α β)).D0 x
+        rw [mkOrthogonalSASI_D0_eq]; exact Submodule.subset_span rfl
+      rw [hbot, Submodule.mem_bot] at hmem
+      exact he7_ne 2 hmem
+    have hD1 : (example1SASI α β).D1 x ≠ ⊥ := by
+      intro hbot
+      have hmem : toT7 x (e7 3) ∈ (example1SASI α β).D1 x := by
+        change toT7 x (e7 3) ∈ (mkOrthogonalSASI (example1Data α β)).D1 x
+        rw [mkOrthogonalSASI_D1_eq]; exact Submodule.subset_span rfl
+      rw [hbot, Submodule.mem_bot] at hmem
+      exact he7_ne 3 hmem
+    have hD2 : (example1SASI α β).D2 x ≠ ⊥ := by
+      intro hbot
+      have hmem : v12ToTangentV12 (example1Restrict α β x) (ex1W1 (x.1 2)) ∈
+          (example1SASI α β).D2 x := by
+        change v12ToTangentV12 ((example1Data α β).ι x) ((example1Data α β).W1 x) ∈
+          (mkOrthogonalSASI (example1Data α β)).D2 x
+        rw [mkOrthogonalSASI_D2_eq]; exact Submodule.subset_span rfl
+      rw [hbot, Submodule.mem_bot] at hmem
+      have hpos := (example1Data α β).h8_pos x 5
+      change 0 < indefR12Bilin (ex1W1 (x.1 2)) (ex1W1 (x.1 2)) at hpos
+      have hw0 : ex1W1 (x.1 2) = 0 := hmem
+      rw [hw0, map_zero] at hpos
+      exact lt_irrefl 0 hpos
+    have hD3 : (example1SASI α β).D3 x ≠ ⊥ := by
+      intro hbot
+      have hmem : v12ToTangentV12 (example1Restrict α β x) (ex1W3 (x.1 2) (x.1 3)) ∈
+          (example1SASI α β).D3 x := by
+        change v12ToTangentV12 ((example1Data α β).ι x) ((example1Data α β).W3 x) ∈
+          (mkOrthogonalSASI (example1Data α β)).D3 x
+        rw [mkOrthogonalSASI_D3_eq]; exact Submodule.subset_span rfl
+      rw [hbot, Submodule.mem_bot] at hmem
+      have hpos := (example1Data α β).h8_pos x 7
+      change 0 < indefR12Bilin (ex1W3 (x.1 2) (x.1 3)) (ex1W3 (x.1 2) (x.1 3)) at hpos
+      have hw0 : ex1W3 (x.1 2) (x.1 3) = 0 := hmem
+      rw [hw0, map_zero] at hpos
+      exact lt_irrefl 0 hpos
+    exact ⟨hD, hDs, hD0, hD1, hD2, hD3⟩
+  · let y₀ : Example1Domain :=
+      ⟨(WithLp.equiv 2 (Fin 7 → ℝ)).symm ![0, 0, Real.pi / 2, 0, 0, 0, 0],
+        show (!₂[0, 0, Real.pi / 2, 0, 0, 0, 0] : V7) 2 ≠ 0 from by simp [Real.pi_ne_zero]⟩
+    have hinv := ((example1SASI α β).isSSILightlike_iff_Dplus_invariant).mp hssi
+    have hmem : toT7 y₀ (e7 2) ∈ (example1SASI α β).Dplus y₀ := by
+      change toT7 y₀ (e7 2) ∈ (mkOrthogonalSASI (example1Data α β)).Dplus y₀
+      rw [mkOrthogonalSASI_Dplus_eq]
+      exact Submodule.mem_sup_left (Submodule.subset_span rfl)
+    obtain ⟨w, _, hJw⟩ := hinv y₀ hmem
+    have hproj : ((example1Lightlike α β).screenTransvProj y₀
+        (indefR12J (example1Restrict α β y₀)
+          (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) (example1Restrict α β) y₀ (toT7 y₀ (e7 2)))) :
+        TangentSpace 𝓘(ℝ, V12) (example1Restrict α β y₀)) = 0 := by
+      rw [hJw, (example1Lightlike α β).screenTransvProj_mfderiv]
+    have htr : ((example1Lightlike α β).screenTransvProj y₀
+        (indefR12J (example1Restrict α β y₀)
+          (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) (example1Restrict α β) y₀ (toT7 y₀ (e7 2)))) :
+        TangentSpace 𝓘(ℝ, V12) (example1Restrict α β y₀)) =
+        v12ToTangentV12 (example1Restrict α β y₀) (ex1W1 (y₀.1 2)) := by
+      have htj := mkOrthogonalSASI_transvJ_f3 (example1Data α β) y₀
+      rw [SASISubmanifold.transvJ_apply] at htj
+      change ((example1Lightlike α β).screenTransvProj y₀
+          (indefR12J (example1Restrict α β y₀)
+            (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) (example1Restrict α β) y₀ (toT7 y₀ (e7 2)))) :
+          TangentSpace 𝓘(ℝ, V12) (example1Restrict α β y₀)) =
+          v12ToTangentV12 (example1Restrict α β y₀) ((1 : ℝ) • ex1W1 (y₀.1 2)) at htj
+      simpa [one_smul] using htj
+    rw [htr] at hproj
+    have hpos := (example1Data α β).h8_pos y₀ 5
+    change 0 < indefR12Bilin (ex1W1 (y₀.1 2)) (ex1W1 (y₀.1 2)) at hpos
+    have hw0 : ex1W1 (y₀.1 2) = 0 := hproj
+    rw [hw0, map_zero] at hpos
+    exact lt_irrefl 0 hpos
 
 end Papers.arxiv_2210_04509

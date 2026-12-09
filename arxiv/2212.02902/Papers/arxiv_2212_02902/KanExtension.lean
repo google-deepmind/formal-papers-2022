@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Order.Lattice.LatticeSheaf
+public import Papers.arxiv_2212_02902.Prerequisites.Order.Lattice.LatticeSheaf
 
 import Mathlib.Data.Fin.VecNotation
 import Papers.arxiv_2212_02902.LatticeSheaves

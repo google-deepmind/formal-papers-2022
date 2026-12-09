@@ -69,3 +69,7 @@ All definitions, propositions, theorems, complexity bounds, and worked examples 
 - **`Cslib`**: `Cslib.ωSequence` (`Cslib.Foundations.Data.OmegaSequence.Defs`), `Cslib.LTS`, `Cslib.LTS.Relation.toLTS` (`Cslib.Foundations.Semantics.LTS.Relation`), `Cslib.LTS.IsBisimulation` (`Cslib.Foundations.Semantics.LTS.Bisimulation`), and `Cslib.HasFresh` (`Cslib.Foundations.Data.HasFresh`).
 - **`CslibFrontier`**: `Cslib.PostCorrespondence.Domino`, `Solvable`, `tops`, `bottoms`, `solvable_iff_exists_indices`, and `not_computablePred_solvable_bool` (`CslibFrontier.Computability.PostCorrespondence.{Basic,Undecidable}`).
 - **`Mathlib`**: `Nat.bell`, `Fintype`, `Primcodable`, `Primrec`, `ComputablePred`, `ManyOneReducible`, `Relation.ReflTransGen`, and `Set.ncard`.
+
+## Related formalizations
+
+- **ytakata69/rpds-to-pds-proof (Coq formalization by Yoshiaki Takata, Ryoma Senda, and Hiroyuki Seki)** ([https://github.com/ytakata69/rpds-to-pds-proof](https://github.com/ytakata69/rpds-to-pds-proof)) — Authors' original Coq formalization accompanying arXiv:2203.11826 (IEICE Trans. Inf. & Syst., 2022); this Lean 4 package is an independent AI-generated formalization from the paper.

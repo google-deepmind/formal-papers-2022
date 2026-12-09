@@ -106,3 +106,7 @@ is verified directly in `Dexter2FA12.lean`.
 - **Upstream `Cslib` carriers**: Blockchain traces are realized directly on `Cslib.LTS`
   (`Cslib.Foundations.Semantics.LTS.Basic`), and FA1.2 token/allowance tables use computable
   finite functions `Cslib.FinFun` (`Cslib.Foundations.Data.FinFun.{Basic,Update}`).
+
+## Related formalizations
+
+- **Original Rocq/Coq formalization (Eske Hoy Nielsen, Danil Annenkov, Bas Spitters)** — Original Rocq/Coq formalization described in arXiv:2203.08016; this Lean 4 package is an independent AI-generated formalization from the paper.

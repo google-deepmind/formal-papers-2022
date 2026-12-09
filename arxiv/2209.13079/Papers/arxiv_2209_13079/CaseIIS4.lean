@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.ManyValued.WeakKleene.Completeness
+public import Papers.arxiv_2209_13079.Prerequisites.Logic.ManyValued.WeakKleene.Completeness
 public import Papers.arxiv_2209_13079.CaseII
 
 import Mathlib.Order.Zorn

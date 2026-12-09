@@ -1245,6 +1245,21 @@ def partialFDerivIntegralSystemMapZeroCLE {n : ℕ} {α : ℝ≥0}
   ContinuousLinearEquiv.ofBijective T
     (LinearMap.ker_eq_bot.mpr hbij_T.1) (LinearMap.range_eq_top.mpr hbij_T.2)
 
+/-- Underlying continuous linear map of `partialFDerivIntegralSystemMapZeroCLE` equals
+`∂_{(φ^o, φ^i, ζ, ψ^i)} M[0, q₀]`. -/
+theorem partialFDerivIntegralSystemMapZeroCLE_eq {n : ℕ} {α : ℝ≥0}
+    {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωi)
+    {F G : ℝ → EuclideanSpace ℝ (Fin n) → ℝ → ℝ} {fo : BoundaryC1Holder α Ωo} {ζi : ℝ}
+    (hζ : HasZeroOrderMatch hdom fo F ζi)
+    (hF : HasC2BoundaryData (criticalRadius Ωo Ωi) Ωi F)
+    (hra : HasRealAnalyticNemytskii hdom F G)
+    (q₀ : DensityQuadruple α Ωo Ωi) :
+    (partialFDerivIntegralSystemMapZeroCLE hdom hζ hF hra q₀ :
+      DensityQuadruple α Ωo Ωi →L[ℝ] IntegralSystemTarget α Ωo Ωi) =
+      (fderiv ℝ (integralSystemMap hdom hζ hra) (0, q₀)).comp
+        (ContinuousLinearMap.inr ℝ ℝ (DensityQuadruple α Ωo Ωi)) := by
+  rfl
+
 /-- **Theorem 7.8** (`arXiv:2211.12533v1`):
 Under (11), (16), and (30), there exist `ε' ∈ (0, ε₀)`, an
 open neighborhood `U₀` of `q₀ = limitingDensityQuadruple`, and a real-analytic map

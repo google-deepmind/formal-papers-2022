@@ -15,9 +15,9 @@ public import Papers.arxiv_2210_04509.MetricAndIntegrability
 /-!
 # Geodesic Conditions and Totally Geodesic Foliations on SASI-Lightlike Submanifolds
 
-This module formalizes Definition 2 and Theorems 9, 10, and 11 (labeled `\label{E}`,
-and `\label{G}`) from Kazan and Yıldırım, *Screen Almost Semi-Invariant Lightlike Submanifolds of
-Indefinite Kaehler Manifolds* (`arXiv:2210.04509v1`, Section 3).
+This module formalizes Definition 2 and Theorems 9, 10, and 11 (labeled `E`, `F`, and `G`) from
+Kazan and Yıldırım, *Screen Almost Semi-Invariant Lightlike Submanifolds of Indefinite Kaehler
+Manifolds* (`arXiv:2210.04509v1`, Section 3).
 
 ## Main declarations
 
@@ -37,16 +37,20 @@ Indefinite Kaehler Manifolds* (`arXiv:2210.04509v1`, Section 3).
 From `main.tex` (`arXiv:2210.04509v1`):
 - Definition 2 (`main.tex:909-930`): `IsDGeodesic`, `IsDprimeGeodesic`,
   `IsMixedGeodesicWithDstar`, `IsMixedGeodesicWithDplus`
-- Theorem 9 (`\label{E}`, `main.tex:932-980`): `SASISubmanifold.isTotallyGeodesic_Dprime_iff`
-- Theorem 10 (`\label{F}`, `main.tex:982-1019`): `SASISubmanifold.isMixedGeodesicWithDstar_iff`
-- Theorem 11 (`\label{G}`, `main.tex:1021-1039`): `SASISubmanifold.isMixedGeodesicWithDplus_iff`
+- Theorem 9 (labeled `E`, `main.tex:932-980`): `SASISubmanifold.isTotallyGeodesic_Dprime_iff`
+- Theorem 10 (labeled `F`, `main.tex:982-1019`): `SASISubmanifold.isMixedGeodesicWithDstar_iff`
+- Theorem 11 (labeled `G`, `main.tex:1021-1039`): `SASISubmanifold.isMixedGeodesicWithDplus_iff`
 
 ## Formalization Notes
 
-See `Papers/arxiv_2210_04509/README.md` (`## Formalization Notes`) regarding Theorems 10 and 11
-(operator domain/metric corrections `BE`/`C_s E`, vacuous
-`wE = 0` clause on `\overline{J} D^*` in Theorem 10(ii), and omitted `h^l(X, TZ)`/`h^s(X, TZ)`
-terms in Theorem 11).
+See `Papers/arxiv_2210_04509/README.md` (`## Formalization Notes`) regarding Theorems 10 and 11:
+- operator domain/metric corrections (`BE`/`C_s E` for `TE`/`wE`);
+- vacuous `C_s E = 0` clause on `\overline{J} D^*` in Theorem 10(ii);
+- `h^l(X, T Z)`/`h^s(X, T Z)` terms in Theorem 11 (`isMixedGeodesicWithDplus_iff` retains them for
+  the pointwise/per-pair equivalence and general indefinite-signature/infinite-dimensional validity,
+  whereas under global `IsMixedGeodesicWithDplus` both vanish identically since `T(D'') ⊆ D''`, and
+  in finite dimensions with positive-definite `D''` and `μ`—such as `ℝ¹²₂`—global sufficiency
+  holds without them after fixing `TE → BE`, `wE → C_s E`).
 -/
 
 public section
@@ -151,7 +155,7 @@ to `D''`** (`main.tex:1023`) if `h(X, Z) = 0` for all `X ∈ Γ(D')` and `Z ∈ 
 
 /-! ### 2. Totally Geodesic Foliations and Mixed Geodesicity (`Theorems E, F, G`) -/
 
-/-- **Theorem `\label{E}` (`main.tex:932-942`)**:
+/-- **Theorem 9 (labeled `E`, `main.tex:932-942`)**:
 on a SASI-lightlike submanifold, `D'` defines a totally geodesic foliation in `(M, g)`
 (`∀ X Y ∈ Γ(D'), ∇̄_X (dι Y) ∈ dι(D')`) if and only if:
 1. `N` is `D'`-geodesic (`∀ X Y ∈ Γ(D'), h(X, Y) = 0`);
@@ -213,7 +217,7 @@ theorem isTotallyGeodesic_Dprime_iff (S : SASISubmanifold L hK)
     rw [hgeo X Y hX hY x, add_zero]
     exact ⟨GW.inducedConn X Y x, hpar X Y hX hY x, rfl⟩
 
-/-- **Theorem `\label{F}` (`main.tex:982-994`, repaired)**:
+/-- **Theorem 10 (labeled `F`, `main.tex:982-994`, repaired)**:
 a SASI-lightlike submanifold is mixed geodesic with respect to `D^*`
 (`∀ X ∈ Γ(D'), ∀ V ∈ Γ(D^*), h(X, V) = 0`) if and only if for all `X ∈ Γ(D')` and `V ∈ Γ(D^*)`:
 1. `D^l(X, w V) = 0` (equivalently `∀ ξ ∈ Γ(Rad(TN)), g(D^l(X, w V), dι ξ) = 0`);
@@ -390,14 +394,17 @@ theorem isMixedGeodesicWithDstar_iff (S : SASISubmanifold L hK)
     change GW.hL X V x + GW.hS X V x = 0
     rw [hL0, hS0, add_zero]
 
-/-- **Theorem `\label{G}` (`main.tex:1021-1034`, repaired)**:
-a SASI-lightlike submanifold is mixed geodesic with respect to `D''`
-(`∀ X ∈ Γ(D'), ∀ Z ∈ Γ(D''), h(X, Z) = 0`) if and only if for all differentiable `X ∈ Γ(D')`
+/-- **Theorem 11 (labeled `G`, `main.tex:1021-1034`, pointwise/per-pair & general-signature form)**:
+a SASI-lightlike submanifold is mixed geodesic with respect to `D''` at `x`
+(`∀ X ∈ Γ(D'), ∀ Z ∈ Γ(D''), h(X, Z)(x) = 0`) if and only if for all differentiable `X ∈ Γ(D')`
 and `Z ∈ Γ(D'')`:
 1. `h^l(X, T Z) + D^l(X, w Z) = 0` (equivalently `∀ ξ ∈ Γ(Rad(TN)),`
    `g(h^l(X, T Z) + D^l(X, w Z), dι ξ) = 0`);
 2. For all `W ∈ Γ(D^*)`, `g_N(∇_X(T Z) - A_{w Z} X, W) = 0`, and for all `E ∈ Γ(μ)`,
-   `g_N(A_{w Z} X - ∇_X(T Z), B E) = g(h^s(X, T Z) + ∇^s_X(w Z), C_s E)`. -/
+   `g_N(A_{w Z} X - ∇_X(T Z), B E) = g(h^s(X, T Z) + ∇^s_X(w Z), C_s E)`.
+Note: under global `IsMixedGeodesicWithDplus`, `T(D'') ⊆ D''` makes `h^l(X, T Z) = 0` and
+`h^s(X, T Z) = 0` identically; the terms are retained here for the per-pair / general-signature /
+infinite-dimensional equivalence. -/
 theorem isMixedGeodesicWithDplus_iff (S : SASISubmanifold L hK)
     (GW : PseudoRiemannian.LightlikeGaussWeingarten cov L Damb) (x : N)
     (hdiff : S.DiffSectionExtendable) :

@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2211_12533.ExteriorTransmission
 
+import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
@@ -36,6 +37,8 @@ counterexample for the unamended existence assertion.
   `Papers.arxiv_2211_12533.existsUnique_limitingSystemSol`:
   sharp repaired existence-and-uniqueness part of Theorem 6.2 under spatial Hölder regularity of
   `∂_ε F(0, ·, ζ^i) ∈ C^{1,α}(∂Ω^i)` and `G(0, ·, ζ^i) ∈ C^{0,α}(∂Ω^i)`.
+* `Papers.arxiv_2211_12533.limitingSystemSol_zeta_eq_integral`:
+  boundary-integral identity `ζ₀ = ∫_{∂Ωi} G(0, t, ζ^i) dσ_t` (`main.tex:650–654`).
 * `Papers.arxiv_2211_12533.exists_limitingTransmission_unsolvable_without_spatial_regularity`,
   `Papers.arxiv_2211_12533.exists_limitingSystem_unsolvable_without_spatial_regularity`:
   `3`-dimensional concentric-ball counterexamples showing that the existence assertion of
@@ -442,6 +445,91 @@ theorem existsUnique_limitingSystemSol {n : ℕ} {α : ℝ≥0}
     dsimp only [q₀]
     rwa [← hvM_eq, ← hvP_eq]
   exact ⟨q₀, hq₀, fun q hq ↦ limitingSystemSol_unique hdom hζ hF hq hq₀⟩
+
+/-- Boundary-integral identity `ζ₀ = ∫_{∂Ωi} G(0, t, ζ^i) dσ_t` (`main.tex:650–654`), obtained by
+integrating the third equation of (24) over `∂Ωi`. -/
+theorem limitingSystemSol_zeta_eq_integral {n : ℕ} {α : ℝ≥0}
+    {Ωo Ωi : Set (EuclideanSpace ℝ (Fin n))} (hdom : IsTransmissionDomainPair α Ωo Ωi)
+    {F G : ℝ → EuclideanSpace ℝ (Fin n) → ℝ → ℝ} {fo : BoundaryC1Holder α Ωo} {ζi : ℝ}
+    {q : DensityQuadruple α Ωo Ωi}
+    (hsol : IsLimitingSystemSol hdom F G fo ζi q) :
+    q.2.2.1 =
+      ∫ y, extFrontierFun Ωi (fun t ↦ G 0 t.1 ζi) y
+        ∂(TauCeti.PDE.euclideanSurfaceMeasure Ωi) := by
+  let hbInt := holderBoundaryIntegralCLM (α := α) hdom.hfin_i
+  let L₀ := (outerDirichletSol hdom fo).gradHolder ⟨0, subset_closure hdom.h0_mem_Ωo⟩
+  have hharm_lin : HarmonicOnNhd (dilationPullback α Ωi Set.univ L₀ 1).extZero (interior Ωi) := by
+    intro x hx
+    have hx' : x ∈ Ωi := hdom.hΩi.isOpen.interior_eq ▸ hx
+    have hev : (dilationPullback α Ωi Set.univ L₀ 1).extZero =ᶠ[𝓝 x] fun y ↦ L₀ y := by
+      filter_upwards [hdom.hΩi.isOpen.mem_nhds hx'] with y hy
+      rw [ClosureC1Holder.extZero_of_mem _ (subset_closure hy),
+        dilationPullback_apply hdom.hΩi.isOpen hdom.hΩi.isBounded hdom.hα_le_one isOpen_univ
+          (L₀.analyticOnNhd Set.univ) (fun _ _ ↦ Set.mem_univ _) ⟨y, subset_closure hy⟩, one_smul]
+    refine (harmonicAt_congr_nhds hev.symm).mp
+      ⟨L₀.contDiff.contDiffAt, Eventually.of_forall fun y ↦ ?_⟩
+    have hfderiv : fderiv ℝ (fun z ↦ L₀ z) = fun _ ↦ L₀ := funext fun _ ↦ L₀.fderiv
+    rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_stdOrthonormalBasis]
+    simp [iteratedFDeriv_two_apply, hfderiv]
+  let uLin : HarmonicClosureC1Holder α Ωi :=
+    HarmonicClosureC1Holder.mkOfHarmonic (dilationPullback α Ωi Set.univ L₀ 1) hharm_lin
+  have h1 : hbInt (HarmonicClosureC1Holder.normalDerivCLM hdom.hΩi uLin) = 0 := by
+    rw [holderBoundaryIntegralCLM_eq_integral_of_eqOn hdom.hfin_i _
+      (g := extFrontierFun Ωi fun w ↦ HarmonicClosureC1Holder.normalDerivCLM hdom.hΩi uLin w)
+      fun z ↦ extFrontierFun_of_mem _ z.2]
+    exact integral_normalDeriv_eq_zero_of_harmonic hdom.hn hdom.hα₀ hdom.hα₁ hdom.hΩi uLin
+  have h2 : hbInt (doubleLayerMinusNormalDerivCLM hdom.hn hdom.hα₀ hdom.hα₁ hdom.hΩi
+      q.2.1.toBoundaryC1Holder) = 0 := by
+    rw [doubleLayerMinusNormalDerivCLM_eq_normalDeriv_plus, ContinuousLinearMap.comp_apply,
+      holderBoundaryIntegralCLM_eq_integral_of_eqOn hdom.hfin_i _
+        (g := extFrontierFun Ωi fun w ↦ HarmonicClosureC1Holder.normalDerivCLM hdom.hΩi
+          (doubleLayerPlusCLM hdom.hn hdom.hα₀ hdom.hα₁ hdom.hΩi q.2.1.toBoundaryC1Holder) w)
+        fun z ↦ extFrontierFun_of_mem _ z.2]
+    exact integral_normalDeriv_eq_zero_of_harmonic hdom.hn hdom.hα₀ hdom.hα₁ hdom.hΩi _
+  have h3 : hbInt (HarmonicClosureC1Holder.normalDerivCLM hdom.hΩi
+      (doubleLayerPlusCLM hdom.hn hdom.hα₀ hdom.hα₁ hdom.hΩi q.2.2.2)) = 0 := by
+    rw [holderBoundaryIntegralCLM_eq_integral_of_eqOn hdom.hfin_i _
+      (g := extFrontierFun Ωi fun w ↦ HarmonicClosureC1Holder.normalDerivCLM hdom.hΩi
+        (doubleLayerPlusCLM hdom.hn hdom.hα₀ hdom.hα₁ hdom.hΩi q.2.2.2) w)
+      fun z ↦ extFrontierFun_of_mem _ z.2]
+    exact integral_normalDeriv_eq_zero_of_harmonic hdom.hn hdom.hα₀ hdom.hα₁ hdom.hΩi _
+  let snND := laplaceFundamentalSolutionNormalDerivHolder hdom.hΩi hdom.h0_notMem_frontier_Ωi
+  have h4 : hbInt snND = 1 := by
+    rw [holderBoundaryIntegralCLM_eq_integral_of_eqOn hdom.hfin_i snND
+      (g := fun y ↦ fderiv ℝ (laplaceFundamentalSolution n) y
+        (TauCeti.PDE.c1OutwardNormal hdom.hn_pos Ωi y))
+      fun z ↦ (laplaceFundamentalSolutionNormalDerivHolder_apply hdom.hΩi
+        hdom.h0_notMem_frontier_Ωi z).symm]
+    exact integral_normalDeriv_laplaceFundamentalSolution_eq_one hdom.hn hdom.hα₀ hdom.hα₁
+      hdom.hΩi hdom.h0_mem_Ωi
+  let gH : TauCeti.HolderSpace α (frontier Ωi) ℝ :=
+    HarmonicClosureC1Holder.normalDerivCLM hdom.hΩi uLin +
+    doubleLayerMinusNormalDerivCLM hdom.hn hdom.hα₀ hdom.hα₁ hdom.hΩi q.2.1.toBoundaryC1Holder +
+    q.2.2.1 • snND -
+    HarmonicClosureC1Holder.normalDerivCLM hdom.hΩi
+      (doubleLayerPlusCLM hdom.hn hdom.hα₀ hdom.hα₁ hdom.hΩi q.2.2.2)
+  have hgH : ∀ t : frontier Ωi, gH t = G 0 t.1 ζi := fun t ↦ by
+    have hnd_lin : HarmonicClosureC1Holder.normalDerivCLM hdom.hΩi uLin t =
+        L₀ (TauCeti.PDE.c1OutwardNormal hdom.hn_pos Ωi t.1) := by
+      rw [HarmonicClosureC1Holder.normalDerivCLM_apply, HarmonicClosureC1Holder.gradHolder_eq]
+      dsimp only [uLin]
+      rw [HarmonicClosureC1Holder.toClosureC1Holder_mkOfHarmonic,
+        gradHolder_dilationPullback_apply hdom.hΩi.isOpen hdom.hΩi.isBounded hdom.hα_le_one
+          isOpen_univ (L₀.analyticOnNhd Set.univ) (fun _ _ ↦ Set.mem_univ _),
+        one_smul, ContinuousLinearMap.fderiv]
+    have hs3 := hsol.2.2 t
+    dsimp only [gH, L₀] at hs3 hnd_lin ⊢
+    simp only [TauCeti.HolderSpace.add_apply, TauCeti.HolderSpace.sub_apply,
+      TauCeti.HolderSpace.smul_apply, hnd_lin, smul_eq_mul]
+    dsimp only [snND]
+    rw [laplaceFundamentalSolutionNormalDerivHolder_apply, ← hs3]
+  have hval : q.2.2.1 = hbInt gH := by
+    dsimp only [gH]
+    simp only [map_sub, map_add, map_smul, h1, h2, h3, h4, smul_eq_mul]
+    ring
+  rw [hval, holderBoundaryIntegralCLM_eq_integral_of_eqOn hdom.hfin_i gH
+    (g := extFrontierFun Ωi fun t ↦ G 0 t.1 ζi)
+    fun t ↦ by rw [extFrontierFun_of_mem _ t.2, hgH t]]
 
 end Theorem6_2
 

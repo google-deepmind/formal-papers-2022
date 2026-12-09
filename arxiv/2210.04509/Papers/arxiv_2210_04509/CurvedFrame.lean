@@ -294,28 +294,37 @@ private noncomputable def V5SubT {N : Type*} [TopologicalSpace N] [ChartedSpace 
     exact ⟨by change (ofT7 (c • a)).ofLp 0 = 0; rw [h0]; simp [ha.1],
       by change (ofT7 (c • a)).ofLp 1 = 0; rw [h0]; simp [ha.2]⟩
 
-private noncomputable def ltrSubT (p : V12) : Submodule ℝ (TangentSpace 𝓘(ℝ, V12) p) :=
-  Submodule.span ℝ {v12ToTangentV12 p (ex1N1 0), v12ToTangentV12 p (ex1N2 0)}
+private noncomputable def ltrSubT (α : ℝ) (p : V12) :
+    Submodule ℝ (TangentSpace 𝓘(ℝ, V12) p) :=
+  Submodule.span ℝ {v12ToTangentV12 p (ex1N1 α), v12ToTangentV12 p (ex1N2 α)}
 
 private theorem mem_radSubT_iff {N : Type*} [TopologicalSpace N] [ChartedSpace V7 N]
     (x : N) (v : TangentSpace 𝓘(ℝ, V7) x) :
     v ∈ radSubT x ↔ ∃ a b : ℝ, v = a • toT7 x (e7 0) + b • toT7 x (e7 1) :=
   Submodule.mem_span_pair.trans ⟨fun ⟨a, b, h⟩ ↦ ⟨a, b, h.symm⟩, fun ⟨a, b, h⟩ ↦ ⟨a, b, h.symm⟩⟩
 
-private theorem mem_ltrSubT_iff (p : V12) (w : TangentSpace 𝓘(ℝ, V12) p) :
-    w ∈ ltrSubT p ↔
-      ∃ a b : ℝ, w = a • v12ToTangentV12 p (ex1N1 0) + b • v12ToTangentV12 p (ex1N2 0) :=
+private theorem mem_ltrSubT_iff (α : ℝ) (p : V12) (w : TangentSpace 𝓘(ℝ, V12) p) :
+    w ∈ ltrSubT α p ↔
+      ∃ a b : ℝ, w = a • v12ToTangentV12 p (ex1N1 α) + b • v12ToTangentV12 p (ex1N2 α) :=
   Submodule.mem_span_pair.trans ⟨fun ⟨a, b, h⟩ ↦ ⟨a, b, h.symm⟩, fun ⟨a, b, h⟩ ↦ ⟨a, b, h.symm⟩⟩
 
-private theorem bilin_ex1_pair :
-    indefR12Bilin (ex1F1 0) (ex1F1 0) = 0 ∧ indefR12Bilin (ex1F1 0) (ex1F2 0) = 0 ∧
-    indefR12Bilin (ex1F2 0) (ex1F1 0) = 0 ∧ indefR12Bilin (ex1F2 0) (ex1F2 0) = 0 ∧
-    indefR12Bilin (ex1N1 0) (ex1F1 0) = 1 ∧ indefR12Bilin (ex1N1 0) (ex1F2 0) = 0 ∧
-    indefR12Bilin (ex1N2 0) (ex1F1 0) = 0 ∧ indefR12Bilin (ex1N2 0) (ex1F2 0) = 1 ∧
-    indefR12Bilin (ex1N1 0) (ex1N1 0) = 0 ∧ indefR12Bilin (ex1N1 0) (ex1N2 0) = 0 ∧
-    indefR12Bilin (ex1N2 0) (ex1N1 0) = 0 ∧ indefR12Bilin (ex1N2 0) (ex1N2 0) = 0 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    · simp only [indefR12Bilin_apply, ex1F1_apply, ex1F2_apply, ex1N1_apply, ex1N2_apply]; norm_num
+private theorem bilin_ex1_pair (α : ℝ) :
+    indefR12Bilin (ex1F1 α) (ex1F1 α) = 0 ∧ indefR12Bilin (ex1F1 α) (ex1F2 α) = 0 ∧
+    indefR12Bilin (ex1F2 α) (ex1F1 α) = 0 ∧ indefR12Bilin (ex1F2 α) (ex1F2 α) = 0 ∧
+    indefR12Bilin (ex1N1 α) (ex1F1 α) = 1 ∧ indefR12Bilin (ex1N1 α) (ex1F2 α) = 0 ∧
+    indefR12Bilin (ex1N2 α) (ex1F1 α) = 0 ∧ indefR12Bilin (ex1N2 α) (ex1F2 α) = 1 ∧
+    indefR12Bilin (ex1N1 α) (ex1N1 α) = 0 ∧ indefR12Bilin (ex1N1 α) (ex1N2 α) = 0 ∧
+    indefR12Bilin (ex1N2 α) (ex1N1 α) = 0 ∧ indefR12Bilin (ex1N2 α) (ex1N2 α) = 0 := by
+  rcases ex1_metric_relations α 0 1 0 0 with
+    ⟨h11, h22, h12, hn11, hn22, h1n1, h2n2, h1n2, _⟩
+  have hn1f2 : indefR12Bilin (ex1N1 α) (ex1F2 α) = 0 := by
+    simp [indefR12Bilin_apply]; ring
+  have hn1n2 : indefR12Bilin (ex1N1 α) (ex1N2 α) = 0 := by
+    simp [indefR12Bilin_apply]; ring
+  exact ⟨h11, h12, (indefR12Bilin_symm _ _).trans h12, h22,
+    (indefR12Bilin_symm _ _).trans h1n1, hn1f2,
+    (indefR12Bilin_symm _ _).trans h1n2, (indefR12Bilin_symm _ _).trans h2n2,
+    hn11, hn1n2, (indefR12Bilin_symm _ _).trans hn1n2, hn22⟩
 
 private theorem isCompl_radSubT_V5SubT {N : Type*} [TopologicalSpace N] [ChartedSpace V7 N]
     (x : N) : IsCompl (radSubT x) (V5SubT x) := by
@@ -341,6 +350,8 @@ private theorem isCompl_radSubT_V5SubT {N : Type*} [TopologicalSpace N] [Charted
 /-- Orthogonal moving-frame data for a smooth 7-dimensional SASI-lightlike immersion into `ℝ¹²₂`. -/
 structure OrthogonalSASIData (N : Type*) [TopologicalSpace N] [ChartedSpace V7 N]
     [IsManifold 𝓘(ℝ, V7) ∞ N] where
+  /-- Radical rotation angle `α`. -/
+  α : ℝ := 0
   /-- Immersion map from `N` into `ℝ¹²₂`. -/
   ι : N → V12
   hι : ContMDiff 𝓘(ℝ, V7) 𝓘(ℝ, V12) ∞ ι
@@ -380,8 +391,8 @@ structure OrthogonalSASIData (N : Type*) [TopologicalSpace N] [ChartedSpace V7 N
   β4 : N → ℝ
   /-- Coefficient of `F6` in `J₀(F5)`. -/
   c5 : N → ℝ
-  hF1 : ∀ x : N, tangentV12ToV12 (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) ι x (toT7 x (e7 0))) = ex1F1 0
-  hF2 : ∀ x : N, tangentV12ToV12 (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) ι x (toT7 x (e7 1))) = ex1F2 0
+  hF1 : ∀ x : N, tangentV12ToV12 (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) ι x (toT7 x (e7 0))) = ex1F1 α
+  hF2 : ∀ x : N, tangentV12ToV12 (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) ι x (toT7 x (e7 1))) = ex1F2 α
   hF3 : ∀ x : N, tangentV12ToV12 (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) ι x (toT7 x (f3 x))) = F3 x
   hF4 : ∀ x : N, tangentV12ToV12 (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) ι x (toT7 x (f4 x))) = F4 x
   hF5 : ∀ x : N, tangentV12ToV12 (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) ι x (toT7 x (f5 x))) = F5 x
@@ -441,9 +452,9 @@ noncomputable def pushL (d : OrthogonalSASIData N) (x : N) :
 theorem pushL_apply (d : OrthogonalSASIData N) (x : N) (v : TangentSpace 𝓘(ℝ, V7) x) :
     d.pushL x v = tangentV12ToV12 (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) d.ι x v) := by rfl
 theorem pushL_e7_0 (d : OrthogonalSASIData N) (x : N) :
-    d.pushL x (toT7 x (e7 0)) = ex1F1 0 := d.hF1 x
+    d.pushL x (toT7 x (e7 0)) = ex1F1 d.α := d.hF1 x
 theorem pushL_e7_1 (d : OrthogonalSASIData N) (x : N) :
-    d.pushL x (toT7 x (e7 1)) = ex1F2 0 := d.hF2 x
+    d.pushL x (toT7 x (e7 1)) = ex1F2 d.α := d.hF2 x
 theorem pushL_f3 (d : OrthogonalSASIData N) (x : N) :
     d.pushL x (toT7 x (d.f3 x)) = d.F3 x := d.hF3 x
 theorem pushL_f4 (d : OrthogonalSASIData N) (x : N) :
@@ -456,7 +467,7 @@ theorem pushL_f7 (d : OrthogonalSASIData N) (x : N) :
     d.pushL x (toT7 x (d.f7 x)) = d.F7 x := d.hF7 x
 
 theorem pushL_rad (d : OrthogonalSASIData N) (x : N) (a b : ℝ) :
-    d.pushL x (toT7 x (a • e7 0 + b • e7 1)) = a • ex1F1 0 + b • ex1F2 0 := by
+    d.pushL x (toT7 x (a • e7 0 + b • e7 1)) = a • ex1F1 d.α + b • ex1F2 d.α := by
   rw [toT7_add, toT7_smul, toT7_smul, map_add, map_smul, map_smul, d.pushL_e7_0, d.pushL_e7_1]
 
 theorem pushL_frame5 (d : OrthogonalSASIData N) (x : N) (i : Fin 5) :
@@ -464,12 +475,13 @@ theorem pushL_frame5 (d : OrthogonalSASIData N) (x : N) (i : Fin 5) :
   fin_cases i <;> [exact d.hF3 x; exact d.hF4 x; exact d.hF5 x; exact d.hF6 x; exact d.hF7 x]
 
 private theorem bilin_frame8_fn (d : OrthogonalSASIData N) (x : N) (i : Fin 8) :
-    indefR12Bilin (d.frame8 x i) (ex1F1 0) = 0 ∧ indefR12Bilin (d.frame8 x i) (ex1F2 0) = 0 ∧
-      indefR12Bilin (d.frame8 x i) (ex1N1 0) = 0 ∧
-      indefR12Bilin (d.frame8 x i) (ex1N2 0) = 0 := by
+    indefR12Bilin (d.frame8 x i) (ex1F1 d.α) = 0 ∧ indefR12Bilin (d.frame8 x i) (ex1F2 d.α) = 0 ∧
+      indefR12Bilin (d.frame8 x i) (ex1N1 d.α) = 0 ∧
+      indefR12Bilin (d.frame8 x i) (ex1N2 d.α) = 0 := by
   have hc := d.frame8_coords x i
   rw [indefR12Bilin_apply, indefR12Bilin_apply, indefR12Bilin_apply, indefR12Bilin_apply]
-  exact ⟨by simp [hc.1, hc.2.2.1], by simp [hc.2.1, hc.2.2.2],
+  exact ⟨by simp [ex1F1_apply, hc.1, hc.2.1, hc.2.2.1, hc.2.2.2],
+    by simp [ex1F2_apply, hc.1, hc.2.1, hc.2.2.1, hc.2.2.2],
     by simp [ex1N1_apply, hc.1, hc.2.1, hc.2.2.1, hc.2.2.2],
     by simp [ex1N2_apply, hc.1, hc.2.1, hc.2.2.1, hc.2.2.2]⟩
 
@@ -490,37 +502,38 @@ private theorem sum_castAdd5 (d : OrthogonalSASIData N) (x : N) (c : Fin 5 → �
 
 private theorem bilin_decomp_eval (d : OrthogonalSASIData N) (x : N) (a0 a1 b0 b1 : ℝ)
     (c : Fin 8 → ℝ) :
-    let z := a0 • ex1F1 0 + a1 • ex1F2 0 + (b0 • ex1N1 0 + b1 • ex1N2 0) +
+    let z := a0 • ex1F1 d.α + a1 • ex1F2 d.α + (b0 • ex1N1 d.α + b1 • ex1N2 d.α) +
       ∑ i : Fin 8, c i • d.frame8 x i
-    indefR12Bilin z (ex1F1 0) = b0 ∧ indefR12Bilin z (ex1F2 0) = b1 ∧
-      indefR12Bilin z (ex1N1 0) = a0 ∧ indefR12Bilin z (ex1N2 0) = a1 ∧
+    indefR12Bilin z (ex1F1 d.α) = b0 ∧ indefR12Bilin z (ex1F2 d.α) = b1 ∧
+      indefR12Bilin z (ex1N1 d.α) = a0 ∧ indefR12Bilin z (ex1N2 d.α) = a1 ∧
       ∀ j : Fin 8, indefR12Bilin z (d.frame8 x j) =
         c j * indefR12Bilin (d.frame8 x j) (d.frame8 x j) := by
   intro z
   have hf := fun i ↦ d.bilin_frame8_fn x i
-  have hs : ∀ u, indefR12Bilin (ex1F1 0) u = indefR12Bilin u (ex1F1 0) ∧
-      indefR12Bilin (ex1F2 0) u = indefR12Bilin u (ex1F2 0) ∧
-      indefR12Bilin (ex1N1 0) u = indefR12Bilin u (ex1N1 0) ∧
-      indefR12Bilin (ex1N2 0) u = indefR12Bilin u (ex1N2 0) := fun u ↦
+  have hs : ∀ u, indefR12Bilin (ex1F1 d.α) u = indefR12Bilin u (ex1F1 d.α) ∧
+      indefR12Bilin (ex1F2 d.α) u = indefR12Bilin u (ex1F2 d.α) ∧
+      indefR12Bilin (ex1N1 d.α) u = indefR12Bilin u (ex1N1 d.α) ∧
+      indefR12Bilin (ex1N2 d.α) u = indefR12Bilin u (ex1N2 d.α) := fun u ↦
     ⟨indefR12Bilin_symm _ _, indefR12Bilin_symm _ _,
       indefR12Bilin_symm _ _, indefR12Bilin_symm _ _⟩
   refine ⟨?_, ?_, ?_, ?_, fun j ↦ ?_⟩
   · simp only [z, map_add, map_smul, add_apply, smul_apply, smul_eq_mul, map_sum, sum_apply,
-      bilin_ex1_pair.1, bilin_ex1_pair.2.2.1, bilin_ex1_pair.2.2.2.2.1,
-      bilin_ex1_pair.2.2.2.2.2.2.1, fun i ↦ (hf i).1, mul_zero, Finset.sum_const_zero, add_zero,
-      zero_add, mul_one]
+      (bilin_ex1_pair d.α).1, (bilin_ex1_pair d.α).2.2.1, (bilin_ex1_pair d.α).2.2.2.2.1,
+      (bilin_ex1_pair d.α).2.2.2.2.2.2.1, fun i ↦ (hf i).1, mul_zero,
+      Finset.sum_const_zero, add_zero, zero_add, mul_one]
   · simp only [z, map_add, map_smul, add_apply, smul_apply, smul_eq_mul, map_sum, sum_apply,
-      bilin_ex1_pair.2.1, bilin_ex1_pair.2.2.2.1, bilin_ex1_pair.2.2.2.2.2.1,
-      bilin_ex1_pair.2.2.2.2.2.2.2.1, fun i ↦ (hf i).2.1, mul_zero, Finset.sum_const_zero,
-      add_zero, zero_add, mul_one]
+      (bilin_ex1_pair d.α).2.1, (bilin_ex1_pair d.α).2.2.2.1, (bilin_ex1_pair d.α).2.2.2.2.2.1,
+      (bilin_ex1_pair d.α).2.2.2.2.2.2.2.1, fun i ↦ (hf i).2.1, mul_zero,
+      Finset.sum_const_zero, add_zero, zero_add, mul_one]
   · simp only [z, map_add, map_smul, add_apply, smul_apply, smul_eq_mul, map_sum, sum_apply,
-      (hs _).1, (hs _).2.1, bilin_ex1_pair.2.2.2.2.1, bilin_ex1_pair.2.2.2.2.2.1,
-      bilin_ex1_pair.2.2.2.2.2.2.2.2.1, bilin_ex1_pair.2.2.2.2.2.2.2.2.2.2.1,
+      (hs _).1, (hs _).2.1, (bilin_ex1_pair d.α).2.2.2.2.1, (bilin_ex1_pair d.α).2.2.2.2.2.1,
+      (bilin_ex1_pair d.α).2.2.2.2.2.2.2.2.1, (bilin_ex1_pair d.α).2.2.2.2.2.2.2.2.2.2.1,
       fun i ↦ (hf i).2.2.1, mul_zero, Finset.sum_const_zero, add_zero, mul_one]
   · simp only [z, map_add, map_smul, add_apply, smul_apply, smul_eq_mul, map_sum, sum_apply,
-      (hs _).1, (hs _).2.1, bilin_ex1_pair.2.2.2.2.2.2.1, bilin_ex1_pair.2.2.2.2.2.2.2.1,
-      bilin_ex1_pair.2.2.2.2.2.2.2.2.2.1, bilin_ex1_pair.2.2.2.2.2.2.2.2.2.2.2,
-      fun i ↦ (hf i).2.2.2, mul_zero, Finset.sum_const_zero, add_zero, zero_add, mul_one]
+      (hs _).1, (hs _).2.1, (bilin_ex1_pair d.α).2.2.2.2.2.2.1,
+      (bilin_ex1_pair d.α).2.2.2.2.2.2.2.1, (bilin_ex1_pair d.α).2.2.2.2.2.2.2.2.2.1,
+      (bilin_ex1_pair d.α).2.2.2.2.2.2.2.2.2.2.2, fun i ↦ (hf i).2.2.2, mul_zero,
+      Finset.sum_const_zero, add_zero, zero_add, mul_one]
   · simp only [z, map_add, map_smul, add_apply, smul_apply, smul_eq_mul,
       (hs _).1, (hs _).2.1, (hs _).2.2.1, (hs _).2.2.2,
       (hf j).1, (hf j).2.1, (hf j).2.2.1, (hf j).2.2.2,
@@ -528,7 +541,7 @@ private theorem bilin_decomp_eval (d : OrthogonalSASIData N) (x : N) (a0 a1 b0 b
 
 private theorem basis12_unique (d : OrthogonalSASIData N) (x : N) (a0 a1 b0 b1 : ℝ)
     (c : Fin 8 → ℝ)
-    (h : a0 • ex1F1 0 + a1 • ex1F2 0 + (b0 • ex1N1 0 + b1 • ex1N2 0) +
+    (h : a0 • ex1F1 d.α + a1 • ex1F2 d.α + (b0 • ex1N1 d.α + b1 • ex1N2 d.α) +
       ∑ i : Fin 8, c i • d.frame8 x i = 0) :
     a0 = 0 ∧ a1 = 0 ∧ b0 = 0 ∧ b1 = 0 ∧ ∀ i : Fin 8, c i = 0 := by
   have he := d.bilin_decomp_eval x a0 a1 b0 b1 c
@@ -539,7 +552,8 @@ private theorem basis12_unique (d : OrthogonalSASIData N) (x : N) (a0 a1 b0 b1 :
 private theorem linearIndependent_frame8 (d : OrthogonalSASIData N) (x : N) :
     LinearIndependent ℝ (d.frame8 x) := by
   rw [Fintype.linearIndependent_iff]; intro c hc
-  have h0 : (0 : ℝ) • ex1F1 0 + (0 : ℝ) • ex1F2 0 + ((0 : ℝ) • ex1N1 0 + (0 : ℝ) • ex1N2 0) +
+  have h0 : (0 : ℝ) • ex1F1 d.α + (0 : ℝ) • ex1F2 d.α +
+      ((0 : ℝ) • ex1N1 d.α + (0 : ℝ) • ex1N2 d.α) +
       ∑ i : Fin 8, c i • d.frame8 x i = 0 := by simp only [zero_smul, add_zero, hc]
   exact (d.basis12_unique x 0 0 0 0 c h0).2.2.2.2
 
@@ -580,7 +594,7 @@ private theorem pushL_decomp (d : OrthogonalSASIData N) (x : N) (y : V7) :
     ∃ c : Fin 5 → ℝ,
       y = y 0 • e7 0 + y 1 • e7 1 + ∑ i : Fin 5, c i • d.frame5 x i ∧
       d.pushL x (toT7 x y) =
-        y 0 • ex1F1 0 + y 1 • ex1F2 0 + ∑ i : Fin 5, c i • d.frame8 x (Fin.castAdd 3 i) := by
+        y 0 • ex1F1 d.α + y 1 • ex1F2 d.α + ∑ i : Fin 5, c i • d.frame8 x (Fin.castAdd 3 i) := by
   rcases d.frame5_span_V5Sub x (⟨by simp [e7_apply], by simp [e7_apply]⟩ :
       y - (y 0 • e7 0 + y 1 • e7 1) ∈ V5Sub) with ⟨c, hc⟩
   have hy : y = y 0 • e7 0 + y 1 • e7 1 + ∑ i : Fin 5, c i • d.frame5 x i := by
@@ -595,7 +609,7 @@ private theorem pushL_decomp (d : OrthogonalSASIData N) (x : N) (y : V7) :
 
 private theorem decomp_unique_zero (d : OrthogonalSASIData N) (x : N)
     (v : TangentSpace 𝓘(ℝ, V7) x) (b0 b1 w1 w2 w3 : ℝ)
-    (h : d.pushL x v + (b0 • ex1N1 0 + b1 • ex1N2 0) +
+    (h : d.pushL x v + (b0 • ex1N1 d.α + b1 • ex1N2 d.α) +
       (w1 • d.W1 x + w2 • d.W2 x + w3 • d.W3 x) = 0) :
     v = 0 ∧ b0 = 0 ∧ b1 = 0 ∧ w1 = 0 ∧ w2 = 0 ∧ w3 = 0 := by
   rcases d.pushL_decomp x (ofT7 v) with ⟨c, hv, hpush⟩
@@ -608,13 +622,13 @@ private theorem decomp_unique_zero (d : OrthogonalSASIData N) (x : N)
         ∑ i : Fin 5, c i • d.frame8 x (Fin.castAdd 3 i) :=
       Finset.sum_congr rfl fun i _ ↦ by fin_cases i <;> rfl
     rw [h5]; rfl
-  have h0 : ofT7 v 0 • ex1F1 0 + ofT7 v 1 • ex1F2 0 + (b0 • ex1N1 0 + b1 • ex1N2 0) +
+  have h0 : ofT7 v 0 • ex1F1 d.α + ofT7 v 1 • ex1F2 d.α + (b0 • ex1N1 d.α + b1 • ex1N2 d.α) +
       ∑ i : Fin 8, c8 i • d.frame8 x i = 0 := by
     rw [hsplit]
-    calc _ = (ofT7 v 0 • ex1F1 0 + ofT7 v 1 • ex1F2 0 +
+    calc _ = (ofT7 v 0 • ex1F1 d.α + ofT7 v 1 • ex1F2 d.α +
           ∑ i : Fin 5, c i • d.frame8 x (Fin.castAdd 3 i)) +
-          (b0 • ex1N1 0 + b1 • ex1N2 0) + (w1 • d.W1 x + w2 • d.W2 x + w3 • d.W3 x) := by abel
-      _ = d.pushL x v + (b0 • ex1N1 0 + b1 • ex1N2 0) +
+          (b0 • ex1N1 d.α + b1 • ex1N2 d.α) + (w1 • d.W1 x + w2 • d.W2 x + w3 • d.W3 x) := by abel
+      _ = d.pushL x v + (b0 • ex1N1 d.α + b1 • ex1N2 d.α) +
           (w1 • d.W1 x + w2 • d.W2 x + w3 • d.W3 x) := by rw [← hpush]; rfl
       _ = 0 := h
   obtain ⟨hv0, hv1, hb0, hb1, hc⟩ := d.basis12_unique x (ofT7 v 0) (ofT7 v 1) b0 b1 c8 h0
@@ -628,9 +642,10 @@ private theorem decomp_unique_zero (d : OrthogonalSASIData N) (x : N)
 
 private theorem ambient_decomp (d : OrthogonalSASIData N) (x : N) (z : V12) :
     ∃ (a0 a1 b0 b1 : ℝ) (c : Fin 8 → ℝ),
-      z = a0 • ex1F1 0 + a1 • ex1F2 0 + (b0 • ex1N1 0 + b1 • ex1N2 0) +
+      z = a0 • ex1F1 d.α + a1 • ex1F2 d.α + (b0 • ex1N1 d.α + b1 • ex1N2 d.α) +
         ∑ i : Fin 8, c i • d.frame8 x i := by
-  let b12 : Fin 4 ⊕ Fin 8 → V12 := Sum.elim ![ex1F1 0, ex1F2 0, ex1N1 0, ex1N2 0] (d.frame8 x)
+  let b12 : Fin 4 ⊕ Fin 8 → V12 :=
+    Sum.elim ![ex1F1 d.α, ex1F2 d.α, ex1N1 d.α, ex1N2 d.α] (d.frame8 x)
   have hli : LinearIndependent ℝ b12 := by
     rw [Fintype.linearIndependent_iff]; intro c hc
     rw [Fintype.sum_sum_type, Fin.sum_univ_four] at hc
@@ -654,7 +669,7 @@ private theorem ambient_decomp (d : OrthogonalSASIData N) (x : N) (z : V12) :
 private theorem isImmersion (d : OrthogonalSASIData N) :
     Manifold.IsImmersion 𝓘(ℝ, V7) 𝓘(ℝ, V12) ∞ d.ι := by
   refine d.hι.isImmersion_of_injective_mfderiv (by simp) fun x u v huv ↦ ?_
-  have h0 : d.pushL x (u - v) + ((0 : ℝ) • ex1N1 0 + (0 : ℝ) • ex1N2 0) +
+  have h0 : d.pushL x (u - v) + ((0 : ℝ) • ex1N1 d.α + (0 : ℝ) • ex1N2 d.α) +
       ((0 : ℝ) • d.W1 x + (0 : ℝ) • d.W2 x + (0 : ℝ) • d.W3 x) = 0 := by
     simp only [zero_smul, add_zero]
     change tangentV12ToV12 (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) d.ι x (u - v)) = 0
@@ -668,10 +683,11 @@ private theorem radicalDistribution_eq (d : OrthogonalSASIData N) (x : N) :
     rcases d.pushL_decomp x (ofT7 y) with ⟨c, hy, hpush⟩
     let c8 : Fin 8 → ℝ := fun i ↦ if h : i.1 < 5 then c ⟨i.1, h⟩ else 0
     have hev := d.bilin_decomp_eval x (ofT7 y 0) (ofT7 y 1) 0 0 c8
-    have hsplit : ofT7 y 0 • ex1F1 0 + ofT7 y 1 • ex1F2 0 +
-          ((0 : ℝ) • ex1N1 0 + (0 : ℝ) • ex1N2 0) +
+    have hsplit : ofT7 y 0 • ex1F1 d.α + ofT7 y 1 • ex1F2 d.α +
+          ((0 : ℝ) • ex1N1 d.α + (0 : ℝ) • ex1N2 d.α) +
         ∑ i : Fin 8, c8 i • d.frame8 x i = d.pushL x y := by
-      change ofT7 y 0 • ex1F1 0 + ofT7 y 1 • ex1F2 0 + ((0 : ℝ) • ex1N1 0 + (0 : ℝ) • ex1N2 0) +
+      change ofT7 y 0 • ex1F1 d.α + ofT7 y 1 • ex1F2 d.α +
+          ((0 : ℝ) • ex1N1 d.α + (0 : ℝ) • ex1N2 d.α) +
         ∑ i : Fin 8, (if h : i.1 < 5 then c ⟨i.1, h⟩ else 0) • d.frame8 x i =
           d.pushL x (toT7 x (ofT7 y))
       rw [d.sum_castAdd5 x c, hpush]; simp only [zero_smul, add_zero]
@@ -694,10 +710,11 @@ private theorem radicalDistribution_eq (d : OrthogonalSASIData N) (x : N) :
     rcases d.pushL_decomp x (ofT7 v) with ⟨c, _, hpushv⟩
     let c8 : Fin 8 → ℝ := fun i ↦ if h : i.1 < 5 then c ⟨i.1, h⟩ else 0
     have hev := d.bilin_decomp_eval x (ofT7 v 0) (ofT7 v 1) 0 0 c8
-    have hsplit : ofT7 v 0 • ex1F1 0 + ofT7 v 1 • ex1F2 0 +
-          ((0 : ℝ) • ex1N1 0 + (0 : ℝ) • ex1N2 0) +
+    have hsplit : ofT7 v 0 • ex1F1 d.α + ofT7 v 1 • ex1F2 d.α +
+          ((0 : ℝ) • ex1N1 d.α + (0 : ℝ) • ex1N2 d.α) +
         ∑ i : Fin 8, c8 i • d.frame8 x i = d.pushL x v := by
-      change ofT7 v 0 • ex1F1 0 + ofT7 v 1 • ex1F2 0 + ((0 : ℝ) • ex1N1 0 + (0 : ℝ) • ex1N2 0) +
+      change ofT7 v 0 • ex1F1 d.α + ofT7 v 1 • ex1F2 d.α +
+          ((0 : ℝ) • ex1N1 d.α + (0 : ℝ) • ex1N2 d.α) +
         ∑ i : Fin 8, (if h : i.1 < 5 then c ⟨i.1, h⟩ else 0) • d.frame8 x i =
           d.pushL x (toT7 x (ofT7 v))
       rw [d.sum_castAdd5 x c, hpushv]; simp only [zero_smul, add_zero]
@@ -773,9 +790,11 @@ private theorem ortho_screenTransv_tangent (d : OrthogonalSASIData N) (x : N) {w
   rcases d.pushL_decomp x (ofT7 v) with ⟨c, _, hpush⟩
   let c8 : Fin 8 → ℝ := fun i ↦ if h : i.1 < 5 then c ⟨i.1, h⟩ else 0
   have hev := d.bilin_decomp_eval x (ofT7 v 0) (ofT7 v 1) 0 0 c8
-  have hsplit : ofT7 v 0 • ex1F1 0 + ofT7 v 1 • ex1F2 0 + ((0 : ℝ) • ex1N1 0 + (0 : ℝ) • ex1N2 0) +
+  have hsplit : ofT7 v 0 • ex1F1 d.α + ofT7 v 1 • ex1F2 d.α +
+      ((0 : ℝ) • ex1N1 d.α + (0 : ℝ) • ex1N2 d.α) +
       ∑ i : Fin 8, c8 i • d.frame8 x i = d.pushL x v := by
-    change ofT7 v 0 • ex1F1 0 + ofT7 v 1 • ex1F2 0 + ((0 : ℝ) • ex1N1 0 + (0 : ℝ) • ex1N2 0) +
+    change ofT7 v 0 • ex1F1 d.α + ofT7 v 1 • ex1F2 d.α +
+        ((0 : ℝ) • ex1N1 d.α + (0 : ℝ) • ex1N2 d.α) +
       ∑ i : Fin 8, (if h : i.1 < 5 then c ⟨i.1, h⟩ else 0) • d.frame8 x i =
         d.pushL x (toT7 x (ofT7 v))
     rw [d.sum_castAdd5 x c, hpush]; simp only [zero_smul, add_zero]
@@ -802,7 +821,8 @@ private theorem mkLightlike_nondegenerate_screen {N : Type*} [TopologicalSpace N
     rcases d.frame5_span_V5Sub x hu with ⟨c, hc⟩
     let c8 : Fin 8 → ℝ := fun i ↦ if h : i.1 < 5 then c ⟨i.1, h⟩ else 0
     have hev := d.bilin_decomp_eval x 0 0 0 0 c8
-    have hupush : (0 : ℝ) • ex1F1 0 + (0 : ℝ) • ex1F2 0 + ((0 : ℝ) • ex1N1 0 + (0 : ℝ) • ex1N2 0) +
+    have hupush : (0 : ℝ) • ex1F1 d.α + (0 : ℝ) • ex1F2 d.α +
+        ((0 : ℝ) • ex1N1 d.α + (0 : ℝ) • ex1N2 d.α) +
         ∑ i : Fin 8, c8 i • d.frame8 x i = d.pushL x u := by
       have hu' : u = ∑ i : Fin 5, c i • toT7 x (d.frame5 x i) := by rw [← toT7_ofT7 u, hc]; rfl
       simp only [zero_smul, add_zero, zero_add]
@@ -902,45 +922,47 @@ private theorem mkLightlike_nondegenerate_screenTransv {N : Type*} [TopologicalS
 private theorem mkLightlike_isCompl_tangent_transv {N : Type*} [TopologicalSpace N]
     [ChartedSpace V7 N] [IsManifold 𝓘(ℝ, V7) ∞ N] (d : OrthogonalSASIData N) (x : N) :
     IsCompl (LinearMap.range (mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) d.ι x).toLinearMap)
-      (ltrSubT (d.ι x) ⊔ d.screenTransvSub x) := by
+      (ltrSubT d.α (d.ι x) ⊔ d.screenTransvSub x) := by
   rw [isCompl_iff]
   refine ⟨disjoint_iff.mpr (Submodule.eq_bot_iff _ |>.mpr fun z hz ↦ ?_),
     codisjoint_iff.mpr (eq_top_iff.mpr fun z _ ↦ ?_)⟩
   · rcases Submodule.mem_inf.mp hz with ⟨⟨y, hyz⟩, htr⟩
     rcases Submodule.mem_sup.mp htr with ⟨nl, hnl, ns, hns, heq⟩
-    rcases (mem_ltrSubT_iff (d.ι x) nl).mp hnl with ⟨a, b, rfl⟩
+    rcases (mem_ltrSubT_iff d.α (d.ι x) nl).mp hnl with ⟨a, b, rfl⟩
     rcases (d.mem_screenTransvSub_iff x (tangentV12ToV12 ns)).mp hns with ⟨w1, w2, w3, hns_eq⟩
     have hyz' : d.pushL x y = tangentV12ToV12 z := congrArg tangentV12ToV12 hyz
-    have h0 : d.pushL x y + ((-a) • ex1N1 0 + (-b) • ex1N2 0) +
+    have h0 : d.pushL x y + ((-a) • ex1N1 d.α + (-b) • ex1N2 d.α) +
         ((-w1) • d.W1 x + (-w2) • d.W2 x + (-w3) • d.W3 x) = 0 := by
-      have hz' : d.pushL x y = (a • ex1N1 0 + b • ex1N2 0) +
+      have hz' : d.pushL x y = (a • ex1N1 d.α + b • ex1N2 d.α) +
           (w1 • d.W1 x + w2 • d.W2 x + w3 • d.W3 x) := by
-        rw [hyz', ← heq]; change (a • ex1N1 0 + b • ex1N2 0) + tangentV12ToV12 ns = _; rw [hns_eq]
+        rw [hyz', ← heq]
+        change (a • ex1N1 d.α + b • ex1N2 d.α) + tangentV12ToV12 ns = _
+        rw [hns_eq]
       rw [hz']; simp only [neg_smul]; abel
     obtain ⟨_, ha, hb, hw1, hw2, hw3⟩ := d.decomp_unique_zero x y (-a) (-b) (-w1) (-w2) (-w3) h0
     change tangentV12ToV12 z = 0
-    rw [← heq]; change (a • ex1N1 0 + b • ex1N2 0) + tangentV12ToV12 ns = 0
+    rw [← heq]; change (a • ex1N1 d.α + b • ex1N2 d.α) + tangentV12ToV12 ns = 0
     rw [hns_eq, neg_eq_zero.mp ha, neg_eq_zero.mp hb, neg_eq_zero.mp hw1,
       neg_eq_zero.mp hw2, neg_eq_zero.mp hw3]; simp
   · rcases d.ambient_decomp x (tangentV12ToV12 z) with ⟨a0, a1, b0, b1, c, hzeq⟩
     let y : V7 := a0 • e7 0 + a1 • e7 1 + ∑ i : Fin 5, c (Fin.castAdd 3 i) • d.frame5 x i
     have hsplit : z = mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) d.ι x (toT7 x y) +
-        ((b0 • v12ToTangentV12 (d.ι x) (ex1N1 0) + b1 • v12ToTangentV12 (d.ι x) (ex1N2 0)) +
+        ((b0 • v12ToTangentV12 (d.ι x) (ex1N1 d.α) + b1 • v12ToTangentV12 (d.ι x) (ex1N2 d.α)) +
           v12ToTangentV12 (d.ι x) (c 5 • d.W1 x + c 6 • d.W2 x + c 7 • d.W3 x)) := by
       change tangentV12ToV12 z = d.pushL x (toT7 x y) +
-        ((b0 • ex1N1 0 + b1 • ex1N2 0) + (c 5 • d.W1 x + c 6 • d.W2 x + c 7 • d.W3 x))
-      have hyp : d.pushL x (toT7 x y) = a0 • ex1F1 0 + a1 • ex1F2 0 +
+        ((b0 • ex1N1 d.α + b1 • ex1N2 d.α) + (c 5 • d.W1 x + c 6 • d.W2 x + c 7 • d.W3 x))
+      have hyp : d.pushL x (toT7 x y) = a0 • ex1F1 d.α + a1 • ex1F2 d.α +
           ∑ i : Fin 5, c (Fin.castAdd 3 i) • d.frame8 x (Fin.castAdd 3 i) := by
         dsimp only [y]; rw [toT7_add, map_add, d.pushL_rad]; congr 1
         have hs : toT7 x (∑ i : Fin 5, c (Fin.castAdd 3 i) • d.frame5 x i) =
             ∑ i : Fin 5, c (Fin.castAdd 3 i) • toT7 x (d.frame5 x i) := rfl
         rw [hs, map_sum]; exact Finset.sum_congr rfl fun i _ ↦ by rw [map_smul, d.pushL_frame5]
       rw [hyp, hzeq, Fin.sum_univ_add (a := 5) (b := 3), Fin.sum_univ_three]
-      change _ = _ + ((b0 • ex1N1 0 + b1 • ex1N2 0) +
+      change _ = _ + ((b0 • ex1N1 d.α + b1 • ex1N2 d.α) +
         (c 5 • d.frame8 x 5 + c 6 • d.frame8 x 6 + c 7 • d.frame8 x 7)); abel
     rw [hsplit]
     exact Submodule.add_mem_sup ⟨toT7 x y, rfl⟩
-      (Submodule.add_mem_sup ((mem_ltrSubT_iff (d.ι x) _).mpr ⟨b0, b1, rfl⟩)
+      (Submodule.add_mem_sup ((mem_ltrSubT_iff d.α (d.ι x) _).mpr ⟨b0, b1, rfl⟩)
         ((d.mem_screenTransvSub_iff x _).mpr ⟨c 5, c 6, c 7, rfl⟩))
 
 /-- Construct a `LightlikeSubmanifold` structure from orthogonal-frame data `d`. -/
@@ -950,7 +972,7 @@ noncomputable def mkOrthogonalLightlike {N : Type*} [TopologicalSpace N] [Charte
   isImmersion := d.isImmersion
   screen := d.screenSub
   screenTransversal := d.screenTransvSub
-  lightlikeTransversal x := ltrSubT (d.ι x)
+  lightlikeTransversal x := ltrSubT d.α (d.ι x)
   nontrivial_rad x := by
     have hmem : toT7 x (e7 0) ∈
         PseudoRiemannian.radicalDistribution (I' := 𝓘(ℝ, V7)) indefR12Metric d.ι x := by
@@ -969,7 +991,8 @@ noncomputable def mkOrthogonalLightlike {N : Type*} [TopologicalSpace N] [Charte
     rw [d.radicalDistribution_eq x] at hξ
     rcases (mem_radSubT_iff x ξ).mp hξ with ⟨a, b, rfl⟩
     rcases (d.mem_screenTransvSub_iff x (tangentV12ToV12 _)).mp hst with ⟨w1, w2, w3, hw⟩
-    have h0 : d.pushL x (toT7 x (a • e7 0 + b • e7 1)) + ((0 : ℝ) • ex1N1 0 + (0 : ℝ) • ex1N2 0) +
+    have h0 : d.pushL x (toT7 x (a • e7 0 + b • e7 1)) +
+        ((0 : ℝ) • ex1N1 d.α + (0 : ℝ) • ex1N2 d.α) +
         ((-w1) • d.W1 x + (-w2) • d.W2 x + (-w3) • d.W3 x) = 0 := by
       have hw' : d.pushL x (toT7 x (a • e7 0 + b • e7 1)) =
           w1 • d.W1 x + w2 • d.W2 x + w3 • d.W3 x := hw
@@ -980,73 +1003,73 @@ noncomputable def mkOrthogonalLightlike {N : Type*} [TopologicalSpace N] [Charte
   sup_rad_screenTransversal_eq_normal := mkLightlike_sup_rad_screenTransv d
   nondegenerate_screenTransversal := mkLightlike_nondegenerate_screenTransv d
   isotropic_ltr x {N₁ N₂} h1 h2 := by
-    rcases (mem_ltrSubT_iff (d.ι x) N₁).mp h1 with ⟨a, b, rfl⟩
-    rcases (mem_ltrSubT_iff (d.ι x) N₂).mp h2 with ⟨c, d0, rfl⟩
+    rcases (mem_ltrSubT_iff d.α (d.ι x) N₁).mp h1 with ⟨a, b, rfl⟩
+    rcases (mem_ltrSubT_iff d.α (d.ι x) N₂).mp h2 with ⟨c, d0, rfl⟩
     rw [indefR12Metric_apply]
-    change indefR12Bilin (a • ex1N1 0 + b • ex1N2 0) (c • ex1N1 0 + d0 • ex1N2 0) = 0
+    change indefR12Bilin (a • ex1N1 d.α + b • ex1N2 d.α) (c • ex1N1 d.α + d0 • ex1N2 d.α) = 0
     simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul,
-      bilin_ex1_pair.2.2.2.2.2.2.2.2.1, bilin_ex1_pair.2.2.2.2.2.2.2.2.2.1,
-      bilin_ex1_pair.2.2.2.2.2.2.2.2.2.2.1, bilin_ex1_pair.2.2.2.2.2.2.2.2.2.2.2,
+      (bilin_ex1_pair d.α).2.2.2.2.2.2.2.2.1, (bilin_ex1_pair d.α).2.2.2.2.2.2.2.2.2.1,
+      (bilin_ex1_pair d.α).2.2.2.2.2.2.2.2.2.2.1, (bilin_ex1_pair d.α).2.2.2.2.2.2.2.2.2.2.2,
       mul_zero, add_zero]
   ortho_ltr_screen x {N₁} h1 {v} hv := by
-    rcases (mem_ltrSubT_iff (d.ι x) N₁).mp h1 with ⟨a, b, rfl⟩
+    rcases (mem_ltrSubT_iff d.α (d.ι x) N₁).mp h1 with ⟨a, b, rfl⟩
     rw [d.screenSub_eq_V5SubT x] at hv; rcases d.frame5_span_V5Sub x hv with ⟨c, hc⟩
     have hv_push : d.pushL x v = ∑ i : Fin 5, c i • d.frame8 x (Fin.castAdd 3 i) := by
       have hv' : v = ∑ i : Fin 5, c i • toT7 x (d.frame5 x i) := by rw [← toT7_ofT7 v, hc]; rfl
       rw [hv', map_sum]; exact Finset.sum_congr rfl fun i _ ↦ by rw [map_smul, d.pushL_frame5]
     rw [indefR12Metric_apply]
-    change indefR12Bilin (a • ex1N1 0 + b • ex1N2 0) (d.pushL x v) = 0
+    change indefR12Bilin (a • ex1N1 d.α + b • ex1N2 d.α) (d.pushL x v) = 0
     rw [hv_push, map_sum]; exact Finset.sum_eq_zero fun i _ ↦ by
       rw [map_smul, indefR12Bilin_symm, map_add, map_smul, map_smul,
         (d.bilin_frame8_fn x _).2.2.1, (d.bilin_frame8_fn x _).2.2.2]
       simp only [smul_zero, add_zero]
   ortho_ltr_screenTransversal x {N₁ Z} h1 h2 := by
-    rcases (mem_ltrSubT_iff (d.ι x) N₁).mp h1 with ⟨a, b, rfl⟩
+    rcases (mem_ltrSubT_iff d.α (d.ι x) N₁).mp h1 with ⟨a, b, rfl⟩
     rcases (d.mem_screenTransvSub_iff x (tangentV12ToV12 Z)).mp h2 with ⟨w1, w2, w3, hZ⟩
     rw [indefR12Metric_apply, indefR12Bilin_symm]
-    change indefR12Bilin (tangentV12ToV12 Z) (a • ex1N1 0 + b • ex1N2 0) = 0; rw [hZ]
+    change indefR12Bilin (tangentV12ToV12 Z) (a • ex1N1 d.α + b • ex1N2 d.α) = 0; rw [hZ]
     change indefR12Bilin (w1 • d.frame8 x 5 + w2 • d.frame8 x 6 + w3 • d.frame8 x 7)
-      (a • ex1N1 0 + b • ex1N2 0) = 0
+      (a • ex1N1 d.α + b • ex1N2 d.α) = 0
     simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul,
       (d.bilin_frame8_fn x _).2.2.1, (d.bilin_frame8_fn x _).2.2.2, mul_zero, add_zero]
   nondegenerate_rad_ltr_left x {ξ} hξ hortho := by
     rw [d.radicalDistribution_eq x] at hξ; rcases (mem_radSubT_iff x ξ).mp hξ with ⟨a, b, rfl⟩
-    have h0 := hortho (v12ToTangentV12 (d.ι x) (ex1N1 0)) (Submodule.subset_span (by simp))
-    have h1 := hortho (v12ToTangentV12 (d.ι x) (ex1N2 0)) (Submodule.subset_span (by simp))
+    have h0 := hortho (v12ToTangentV12 (d.ι x) (ex1N1 d.α)) (Submodule.subset_span (by simp))
+    have h1 := hortho (v12ToTangentV12 (d.ι x) (ex1N2 d.α)) (Submodule.subset_span (by simp))
     simp only [indefR12Metric_apply] at h0 h1
-    change indefR12Bilin (d.pushL x (toT7 x (a • e7 0 + b • e7 1))) (ex1N1 0) = 0 at h0
-    change indefR12Bilin (d.pushL x (toT7 x (a • e7 0 + b • e7 1))) (ex1N2 0) = 0 at h1
+    change indefR12Bilin (d.pushL x (toT7 x (a • e7 0 + b • e7 1))) (ex1N1 d.α) = 0 at h0
+    change indefR12Bilin (d.pushL x (toT7 x (a • e7 0 + b • e7 1))) (ex1N2 d.α) = 0 at h1
     rw [d.pushL_rad, map_add, add_apply, map_smul, smul_apply, map_smul, smul_apply,
-      indefR12Bilin_symm (ex1F1 0), indefR12Bilin_symm (ex1F2 0),
-      bilin_ex1_pair.2.2.2.2.1, bilin_ex1_pair.2.2.2.2.2.1] at h0
+      indefR12Bilin_symm (ex1F1 d.α), indefR12Bilin_symm (ex1F2 d.α),
+      (bilin_ex1_pair d.α).2.2.2.2.1, (bilin_ex1_pair d.α).2.2.2.2.2.1] at h0
     rw [d.pushL_rad, map_add, add_apply, map_smul, smul_apply, map_smul, smul_apply,
-      indefR12Bilin_symm (ex1F1 0), indefR12Bilin_symm (ex1F2 0),
-      bilin_ex1_pair.2.2.2.2.2.2.1, bilin_ex1_pair.2.2.2.2.2.2.2.1] at h1
+      indefR12Bilin_symm (ex1F1 d.α), indefR12Bilin_symm (ex1F2 d.α),
+      (bilin_ex1_pair d.α).2.2.2.2.2.2.1, (bilin_ex1_pair d.α).2.2.2.2.2.2.2.1] at h1
     simp only [smul_eq_mul, mul_one, mul_zero, add_zero, zero_add] at h0 h1; simp [h0, h1]
   nondegenerate_rad_ltr_right x {N₁} hN hortho := by
-    rcases (mem_ltrSubT_iff (d.ι x) N₁).mp hN with ⟨a, b, rfl⟩
+    rcases (mem_ltrSubT_iff d.α (d.ι x) N₁).mp hN with ⟨a, b, rfl⟩
     have h0 := hortho (toT7 x (e7 0))
       (by rw [d.radicalDistribution_eq x]; exact Submodule.subset_span (by simp))
     have h1 := hortho (toT7 x (e7 1))
       (by rw [d.radicalDistribution_eq x]; exact Submodule.subset_span (by simp))
     simp only [indefR12Metric_apply] at h0 h1
-    change indefR12Bilin (d.pushL x (toT7 x (e7 0))) (a • ex1N1 0 + b • ex1N2 0) = 0 at h0
-    change indefR12Bilin (d.pushL x (toT7 x (e7 1))) (a • ex1N1 0 + b • ex1N2 0) = 0 at h1
-    rw [d.pushL_e7_0 x, map_add, map_smul, map_smul, indefR12Bilin_symm (ex1F1 0),
-      indefR12Bilin_symm (ex1F1 0), bilin_ex1_pair.2.2.2.2.1,
-      bilin_ex1_pair.2.2.2.2.2.2.1] at h0
-    rw [d.pushL_e7_1 x, map_add, map_smul, map_smul, indefR12Bilin_symm (ex1F2 0),
-      indefR12Bilin_symm (ex1F2 0), bilin_ex1_pair.2.2.2.2.2.1,
-      bilin_ex1_pair.2.2.2.2.2.2.2.1] at h1
+    change indefR12Bilin (d.pushL x (toT7 x (e7 0))) (a • ex1N1 d.α + b • ex1N2 d.α) = 0 at h0
+    change indefR12Bilin (d.pushL x (toT7 x (e7 1))) (a • ex1N1 d.α + b • ex1N2 d.α) = 0 at h1
+    rw [d.pushL_e7_0 x, map_add, map_smul, map_smul, indefR12Bilin_symm (ex1F1 d.α),
+      indefR12Bilin_symm (ex1F1 d.α), (bilin_ex1_pair d.α).2.2.2.2.1,
+      (bilin_ex1_pair d.α).2.2.2.2.2.2.1] at h0
+    rw [d.pushL_e7_1 x, map_add, map_smul, map_smul, indefR12Bilin_symm (ex1F2 d.α),
+      indefR12Bilin_symm (ex1F2 d.α), (bilin_ex1_pair d.α).2.2.2.2.2.1,
+      (bilin_ex1_pair d.α).2.2.2.2.2.2.2.1] at h1
     simp only [smul_eq_mul, mul_one, mul_zero, add_zero, zero_add] at h0 h1; simp [h0, h1]
   disjoint_ltr_screenTransversal x := by
     rw [disjoint_iff, Submodule.eq_bot_iff]; intro z hz
     rcases Submodule.mem_inf.mp hz with ⟨hl, hs⟩
-    rcases (mem_ltrSubT_iff (d.ι x) z).mp hl with ⟨a, b, rfl⟩
+    rcases (mem_ltrSubT_iff d.α (d.ι x) z).mp hl with ⟨a, b, rfl⟩
     rcases (d.mem_screenTransvSub_iff x (tangentV12ToV12 _)).mp hs with ⟨w1, w2, w3, hw⟩
-    have h0 : d.pushL x 0 + (a • ex1N1 0 + b • ex1N2 0) +
+    have h0 : d.pushL x 0 + (a • ex1N1 d.α + b • ex1N2 d.α) +
         ((-w1) • d.W1 x + (-w2) • d.W2 x + (-w3) • d.W3 x) = 0 := by
-      have hw' : a • ex1N1 0 + b • ex1N2 0 = w1 • d.W1 x + w2 • d.W2 x + w3 • d.W3 x := hw
+      have hw' : a • ex1N1 d.α + b • ex1N2 d.α = w1 • d.W1 x + w2 • d.W2 x + w3 • d.W3 x := hw
       rw [map_zero, zero_add, hw']; simp only [neg_smul]; abel
     obtain ⟨_, ha, hb, _, _, _⟩ := d.decomp_unique_zero x 0 a b (-w1) (-w2) (-w3) h0
     simp [ha, hb]
@@ -1057,22 +1080,22 @@ private theorem mkLightlike_proj_decomp {N : Type*} [TopologicalSpace N]
     (v : V7) (a b : ℝ) {w : V12}
     (hw : v12ToTangentV12 (d.ι x) w ∈ (mkOrthogonalLightlike d).screenTransversal x) :
     (mkOrthogonalLightlike d).tanProj x (v12ToTangentV12 (d.ι x)
-      (d.pushL x (toT7 x v) + (a • ex1N1 0 + b • ex1N2 0) + w)) = toT7 x v ∧
+      (d.pushL x (toT7 x v) + (a • ex1N1 d.α + b • ex1N2 d.α) + w)) = toT7 x v ∧
     ((mkOrthogonalLightlike d).ltrProj x (v12ToTangentV12 (d.ι x)
-      (d.pushL x (toT7 x v) + (a • ex1N1 0 + b • ex1N2 0) + w)) :
+      (d.pushL x (toT7 x v) + (a • ex1N1 d.α + b • ex1N2 d.α) + w)) :
       TangentSpace 𝓘(ℝ, V12) (d.ι x)) =
-      a • v12ToTangentV12 (d.ι x) (ex1N1 0) + b • v12ToTangentV12 (d.ι x) (ex1N2 0) ∧
+      a • v12ToTangentV12 (d.ι x) (ex1N1 d.α) + b • v12ToTangentV12 (d.ι x) (ex1N2 d.α) ∧
     ((mkOrthogonalLightlike d).screenTransvProj x (v12ToTangentV12 (d.ι x)
-      (d.pushL x (toT7 x v) + (a • ex1N1 0 + b • ex1N2 0) + w)) :
+      (d.pushL x (toT7 x v) + (a • ex1N1 d.α + b • ex1N2 d.α) + w)) :
       TangentSpace 𝓘(ℝ, V12) (d.ι x)) = v12ToTangentV12 (d.ι x) w := by
   let L := mkOrthogonalLightlike d
-  have h1 : v12ToTangentV12 (d.ι x) (d.pushL x (toT7 x v) + (a • ex1N1 0 + b • ex1N2 0) + w) =
+  have h1 : v12ToTangentV12 (d.ι x) (d.pushL x (toT7 x v) + (a • ex1N1 d.α + b • ex1N2 d.α) + w) =
       mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) d.ι x (toT7 x v) +
-        (a • v12ToTangentV12 (d.ι x) (ex1N1 0) + b • v12ToTangentV12 (d.ι x) (ex1N2 0)) +
+        (a • v12ToTangentV12 (d.ι x) (ex1N1 d.α) + b • v12ToTangentV12 (d.ι x) (ex1N2 d.α)) +
         v12ToTangentV12 (d.ι x) w := rfl
-  have hltr : a • v12ToTangentV12 (d.ι x) (ex1N1 0) +
-      b • v12ToTangentV12 (d.ι x) (ex1N2 0) ∈ L.lightlikeTransversal x :=
-    (mem_ltrSubT_iff (d.ι x) _).mpr ⟨a, b, rfl⟩
+  have hltr : a • v12ToTangentV12 (d.ι x) (ex1N1 d.α) +
+      b • v12ToTangentV12 (d.ι x) (ex1N2 d.α) ∈ L.lightlikeTransversal x :=
+    (mem_ltrSubT_iff d.α (d.ι x) _).mpr ⟨a, b, rfl⟩
   refine ⟨?_, ?_, ?_⟩
   · rw [h1, map_add, map_add, L.tanProj_mfderiv, L.tanProj_of_mem_ltr x hltr,
       L.tanProj_of_mem_screenTransversal x hw, add_zero, add_zero]
@@ -1094,7 +1117,7 @@ private theorem mkLightlike_J_Dplus {N : Type*} [TopologicalSpace N] [ChartedSpa
   rw [indefR12J_toEndomorphism]
   have hJ : indefR12J₀ (d.pushL x (a • toT7 x (d.f3 x) + b • toT7 x (d.f4 x))) =
       d.pushL x (toT7 x ((b * d.α4 x) • d.f3 x + (a * d.α3 x) • d.f4 x)) +
-      ((0 : ℝ) • ex1N1 0 + (0 : ℝ) • ex1N2 0) +
+      ((0 : ℝ) • ex1N1 d.α + (0 : ℝ) • ex1N2 d.α) +
       ((a * d.β3 x) • d.W1 x + (b * d.β4 x) • d.W3 x) := by
     rw [map_add, map_smul, map_smul, d.pushL_f3, d.pushL_f4, map_add, map_smul, map_smul,
       d.hJ_F3 x, d.hJ_F4 x, toT7_add, toT7_smul, toT7_smul, map_add, map_smul, map_smul,
@@ -1229,8 +1252,8 @@ noncomputable def mkOrthogonalSASI {N : Type*} [TopologicalSpace N] [ChartedSpac
   rad_invariant x {ξ} hξ := by
     rw [d.radicalDistribution_eq x] at hξ
     rcases (mem_radSubT_iff x ξ).mp hξ with ⟨a, b, rfl⟩
-    have hJ := (ex1_J_relations 0 0 1 0 0 one_ne_zero).1
-    have hJ2 : indefR12J₀ (ex1F2 0) = -ex1F1 0 := by rw [← hJ, indefR12J₀_sq]
+    have hJ := (ex1_J_relations d.α 0 1 0 0 one_ne_zero).1
+    have hJ2 : indefR12J₀ (ex1F2 d.α) = -ex1F1 d.α := by rw [← hJ, indefR12J₀_sq]
     refine ⟨(-b) • toT7 x (e7 0) + a • toT7 x (e7 1),
       by rw [d.radicalDistribution_eq x]; exact (mem_radSubT_iff x _).mpr ⟨-b, a, rfl⟩, ?_⟩
     simp only [indefR12J_toEndomorphism]
@@ -1238,18 +1261,19 @@ noncomputable def mkOrthogonalSASI {N : Type*} [TopologicalSpace N] [ChartedSpac
       v12ToTangentV12 (d.ι x) (d.pushL x (toT7 x ((-b) • e7 0 + a • e7 1)))
     rw [d.pushL_rad, d.pushL_rad, map_add, map_smul, map_smul, hJ, hJ2]; congr 1; module
   ltr_invariant x {N₁} hN := by
-    rcases (mem_ltrSubT_iff (d.ι x) N₁).mp hN with ⟨a, b, rfl⟩
-    have hJ := (ex1_J_relations 0 0 1 0 0 one_ne_zero).2.2.2.1
-    have hJ2 : indefR12J₀ (ex1N2 0) = -ex1N1 0 := by rw [← hJ, indefR12J₀_sq]
+    rcases (mem_ltrSubT_iff d.α (d.ι x) N₁).mp hN with ⟨a, b, rfl⟩
+    have hJ := (ex1_J_relations d.α 0 1 0 0 one_ne_zero).2.2.2.1
+    have hJ2 : indefR12J₀ (ex1N2 d.α) = -ex1N1 d.α := by rw [← hJ, indefR12J₀_sq]
     simp only [indefR12J_toEndomorphism]
-    have hEq : v12ToTangentV12 (d.ι x) (indefR12J₀ (a • ex1N1 0 + b • ex1N2 0)) =
-        (-b) • v12ToTangentV12 (d.ι x) (ex1N1 0) + a • v12ToTangentV12 (d.ι x) (ex1N2 0) := by
+    have hEq : v12ToTangentV12 (d.ι x) (indefR12J₀ (a • ex1N1 d.α + b • ex1N2 d.α)) =
+        (-b) • v12ToTangentV12 (d.ι x) (ex1N1 d.α) + a • v12ToTangentV12 (d.ι x) (ex1N2 d.α) := by
       rw [map_add, map_smul, map_smul, hJ, hJ2]
-      change v12ToTangentV12 (d.ι x) (a • ex1N2 0 + b • -ex1N1 0) =
-        v12ToTangentV12 (d.ι x) ((-b) • ex1N1 0 + a • ex1N2 0)
+      change v12ToTangentV12 (d.ι x) (a • ex1N2 d.α + b • -ex1N1 d.α) =
+        v12ToTangentV12 (d.ι x) ((-b) • ex1N1 d.α + a • ex1N2 d.α)
       congr 1; module
-    change v12ToTangentV12 (d.ι x) (indefR12J₀ (a • ex1N1 0 + b • ex1N2 0)) ∈ ltrSubT (d.ι x)
-    rw [hEq]; exact (mem_ltrSubT_iff (d.ι x) _).mpr ⟨-b, a, rfl⟩
+    change v12ToTangentV12 (d.ι x) (indefR12J₀ (a • ex1N1 d.α + b • ex1N2 d.α)) ∈
+      ltrSubT d.α (d.ι x)
+    rw [hEq]; exact (mem_ltrSubT_iff d.α (d.ι x) _).mpr ⟨-b, a, rfl⟩
   J_D0_subset x {u} hu := by
     rw [Submodule.mem_span_singleton] at hu; rcases hu with ⟨a, rfl⟩
     simp only [indefR12J_toEndomorphism]
@@ -1339,9 +1363,9 @@ theorem mem_mkOrthogonalLightlike_lightlikeTransversal_iff {N : Type*} [Topologi
     [ChartedSpace V7 N] [IsManifold 𝓘(ℝ, V7) ∞ N] (d : OrthogonalSASIData N) (x : N)
     (w : TangentSpace 𝓘(ℝ, V12) (d.ι x)) :
     w ∈ (mkOrthogonalLightlike d).lightlikeTransversal x ↔
-      ∃ a b : ℝ, w = a • v12ToTangentV12 (d.ι x) (ex1N1 0) +
-        b • v12ToTangentV12 (d.ι x) (ex1N2 0) := by
-  exact mem_ltrSubT_iff (d.ι x) w
+      ∃ a b : ℝ, w = a • v12ToTangentV12 (d.ι x) (ex1N1 d.α) +
+        b • v12ToTangentV12 (d.ι x) (ex1N2 d.α) := by
+  exact mem_ltrSubT_iff d.α (d.ι x) w
 
 theorem mkOrthogonalSASI_D_eq {N : Type*} [TopologicalSpace N] [ChartedSpace V7 N]
     [IsManifold 𝓘(ℝ, V7) ∞ N] (d : OrthogonalSASIData N) (x : N) :
@@ -1431,14 +1455,14 @@ theorem mkGW_decomp {N : Type*} [TopologicalSpace N] [ChartedSpace V7 N]
     (v : V7) (a b : ℝ) {w : V12}
     (hw : v12ToTangentV12 (d.ι x) w ∈ (mkOrthogonalLightlike d).screenTransversal x)
     (hD : tangentV12ToV12 ((flatAmbientDeriv d.ι d.hι).deriv Z X x) =
-      d.pushL x (toT7 x v) + (a • ex1N1 0 + b • ex1N2 0) + w) :
+      d.pushL x (toT7 x v) + (a • ex1N1 d.α + b • ex1N2 d.α) + w) :
     let GW : PseudoRiemannian.LightlikeGaussWeingarten
         indefR12Cov (mkOrthogonalLightlike d) (flatAmbientDeriv d.ι d.hι) := {}
     GW.shapeScreen Z X x = -toT7 x v ∧
     (GW.connScreen Z X x : TangentSpace 𝓘(ℝ, V12) (d.ι x)) = v12ToTangentV12 (d.ι x) w := by
   have hp := mkLightlike_proj_decomp d x v a b hw
   have hD' : (flatAmbientDeriv d.ι d.hι).deriv Z X x =
-      v12ToTangentV12 (d.ι x) (d.pushL x (toT7 x v) + (a • ex1N1 0 + b • ex1N2 0) + w) := hD
+      v12ToTangentV12 (d.ι x) (d.pushL x (toT7 x v) + (a • ex1N1 d.α + b • ex1N2 d.α) + w) := hD
   refine ⟨?_, ?_⟩
   · change -(mkOrthogonalLightlike d).tanProj x ((flatAmbientDeriv d.ι d.hι).deriv Z X x) = _
     rw [hD', hp.1]
@@ -1452,17 +1476,17 @@ theorem mkGW_gauss_decomp {N : Type*} [TopologicalSpace N] [ChartedSpace V7 N]
     (hw : v12ToTangentV12 (d.ι x) w ∈ (mkOrthogonalLightlike d).screenTransversal x)
     (hD : tangentV12ToV12
         ((flatAmbientDeriv d.ι d.hι).deriv (fun y ↦ mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) d.ι y (Y y)) X x) =
-      d.pushL x (toT7 x v) + (a • ex1N1 0 + b • ex1N2 0) + w) :
+      d.pushL x (toT7 x v) + (a • ex1N1 d.α + b • ex1N2 d.α) + w) :
     let GW : PseudoRiemannian.LightlikeGaussWeingarten
         indefR12Cov (mkOrthogonalLightlike d) (flatAmbientDeriv d.ι d.hι) := {}
     GW.inducedConn X Y x = toT7 x v ∧
     (GW.hL X Y x : TangentSpace 𝓘(ℝ, V12) (d.ι x)) =
-      a • v12ToTangentV12 (d.ι x) (ex1N1 0) + b • v12ToTangentV12 (d.ι x) (ex1N2 0) ∧
+      a • v12ToTangentV12 (d.ι x) (ex1N1 d.α) + b • v12ToTangentV12 (d.ι x) (ex1N2 d.α) ∧
     (GW.hS X Y x : TangentSpace 𝓘(ℝ, V12) (d.ι x)) = v12ToTangentV12 (d.ι x) w := by
   have hp := mkLightlike_proj_decomp d x v a b hw
   have hD' : (flatAmbientDeriv d.ι d.hι).deriv
       (fun y ↦ mfderiv 𝓘(ℝ, V7) 𝓘(ℝ, V12) d.ι y (Y y)) X x =
-      v12ToTangentV12 (d.ι x) (d.pushL x (toT7 x v) + (a • ex1N1 0 + b • ex1N2 0) + w) := hD
+      v12ToTangentV12 (d.ι x) (d.pushL x (toT7 x v) + (a • ex1N1 d.α + b • ex1N2 d.α) + w) := hD
   refine ⟨?_, ?_, ?_⟩
   · change (mkOrthogonalLightlike d).tanProj x _ = _; rw [hD', hp.1]
   · change ((mkOrthogonalLightlike d).ltrProj x _ : TangentSpace 𝓘(ℝ, V12) (d.ι x)) = _

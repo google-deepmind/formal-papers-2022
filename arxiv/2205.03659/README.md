@@ -56,3 +56,7 @@ This formalization covers all mathematical definitions, results, proof-theoretic
 | Section 5 (Decidability via proof theory; Section 5.1) | `GLForm.gl_box_iff_th`, `GLForm.G3pcDeriv`, `GLForm.G3KDeriv`, `GLForm.G3K4Deriv`, `GLForm.instDecidablePredGLProves` |
 | Sections 6.1–6.2 (Labelled sequent calculus $\mathsf{G3KGL}$ and proof search) | `GLForm.holds_box_lob_iff`, `GLForm.G3KGLDeriv`, `GLForm.G3KGLDeriv.sound`, `GLForm.glProves_of_g3kglDeriv`, `GLForm.G3KGLDeriv.weaken`, `GLForm.G3KGLDeriv.elimBoxAnc`, `GLForm.liftChildDeriv`, `GLForm.FiniteTree`, `GLForm.boxPrecedes`, `GLForm.sortBoxes`, `GLForm.g3kglDecide`, `GLForm.g3kgl_iff_glProves`, `GLForm.completeness_num` |
 | Section 6.3 (Examples and countermodel construction) | `GLForm.gl_second_incompleteness_theorem`, `GLForm.gl_pa_undecidability_of_consistency`, `GLForm.gl_undecidability_of_godels_formula`, `GLForm.gl_reflection_and_iterated_consistency`, `GLForm.the_gl_countermodel_spec`, `GLForm.reflectionPrinciple_countermodel`, `GLForm.reflectionPrinciple_not_glProves`, `GLForm.not_forall_reflectionPrinciple_glProves` |
+
+## Related formalizations
+
+- **HOL Light GL mechanization (Maggesi and Perini Brogi)** ([https://github.com/jrh13/hol-light](https://github.com/jrh13/hol-light)) — Authors' original HOL Light mechanization of Gödel–Löb provability logic described in arXiv:2205.03659.

@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -37,6 +38,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "https://github.com/martinescardo/TypeTopology/tree/master/source/Games"
+    name: "TypeTopology Games (Agda formalization by Martin Escardo and Paulo Oliva)"
+    relationship: "independent"
+    url: "https://github.com/martinescardo/TypeTopology/tree/master/source/Games"
+    note: "Authors' original Agda formalization (TypeTopology Games.TypeTrees, Games.FiniteHistoryDependent, Games.Discussion, Games.Examples) accompanying arXiv:2212.07735 (Theoretical Computer Science 974, 114111, 2023); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

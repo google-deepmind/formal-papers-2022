@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -37,6 +38,11 @@ classification:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "https://github.com/jonsterling/agda-directed-plump-ordering"
+    name: "agda-directed-plump-ordering (Agda formalization by Jonathan Sterling and Daniel Gratzer)"
+    relationship: "independent"
+    url: "https://github.com/jonsterling/agda-directed-plump-ordering"
+    note: "Authors' original Agda formalization accompanying arXiv:2202.07329 (2022), formalizing all results on the directed plump ordering on W-types except Section 2's list-ordering well-foundedness; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

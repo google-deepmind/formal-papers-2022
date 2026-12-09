@@ -11,7 +11,7 @@ module
 -/
 
 public import PaperLib.GroupTheory.Perm.ThreeTransposition.Basic
-public import PaperLib.GroupTheory.Perm.ThreeTransposition.Norton
+public import Papers.arxiv_2203_10801.Prerequisites.GroupTheory.Perm.ThreeTransposition.Norton
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
 public import Mathlib.LinearAlgebra.SesquilinearForm.Basic
 

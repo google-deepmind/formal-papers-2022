@@ -76,5 +76,5 @@ Because Proposition 3.12 (`main.tex:507-514`, Appendix F `main.tex:717-752`) and
 - `PaperLib.Analysis.Approximation.TchebychevSystem.Basic` — Continuous and positively oriented $T$-systems, Haar-subspace equivalence, ECT bridges, zero-counting bounds, and monomial/exponential/shifted-Gaussian witnesses.
 - `PaperLib.Analysis.Approximation.TchebychevSystem.NodalZeros` — Nodal and non-nodal zero counting for $T$-systems.
 - `PaperLib.Analysis.Approximation.TchebychevSystem.KarlinStudden` — Karlin–Studden nonnegative $T$-system polynomials with prescribed interior zeros.
-- `PaperLib.Analysis.Approximation.TchebychevSystem.TStarSystem` — $\varepsilon$-separated subsets, $(K, \varepsilon)$-admissible node sequences, $T^*_{K,\varepsilon}$-systems, and majorization/interpolation (`exists_ge_eq_on`).
+- `Papers.arxiv_2210_09979.Prerequisites.Analysis.Approximation.TchebychevSystem.TStarSystem` — $\varepsilon$-separated subsets, $(K, \varepsilon)$-admissible node sequences, $T^*_{K,\varepsilon}$-systems, and majorization/interpolation (`exists_ge_eq_on`).
 - `PaperLib.MeasureTheory.OptimalTransport.GeneralizedWasserstein` & `PaperLib.MeasureTheory.OptimalTransport.UnbalancedTransport` — Generalized Wasserstein distance and unbalanced optimal transport foundations.

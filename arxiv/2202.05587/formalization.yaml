@@ -40,6 +40,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/coq-quantum/CoqQ"
+    name: "Companion Rocq/Coq formalization (Mohit Tekriwal, Joshua Miller, Jean-Baptiste Jeannin)"
+    relationship: "independent"
+    url: "https://github.com/coq-quantum/CoqQ"
+    note: "Original Rocq/Coq formalization referenced in arXiv:2202.05587; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:
@@ -49,9 +54,9 @@ automation:
 
 status:
   axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
   sorry_count: 0
   sorry_in_definitions: 0
 

@@ -14,30 +14,34 @@ public import Papers.arxiv_2212_02408.BlockLDLT
 public import Papers.arxiv_2212_02408.ScalingRecurrence
 public import PaperLib.LinearAlgebra.Matrix.Kronecker
 
+import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.LinearAlgebra.Matrix.Symmetric
 
 /-!
-# Low-Rank $LDL^T$ Factorization and Algorithm 3 (`phi_lyap_ldl`)
+# Low-Rank $LDL^T$ Factorization and Algorithm 4 (`phi_lyap_ldl`)
 
-This module builds on `Papers.«arxiv-2212.02408».BlockLDLT` to formalize the remainder of
-Section 3 (`\label{sec:3}`) of `arXiv:2212.02408`: the Hankel $LDL^T$ factorization of $B_l$
-(`\label{3.3}`–`\label{3.6}`), the downward recurrence for $B_k$ (`\label{3.7}`), the
-forcing-term splitting (`\label{3.8}`–`\label{3.9}`), the exponential congruence update
-(`\label{3.12}`), and Algorithm 3 (`\label{alg3}`, `phi_lyap_ldl`).
+This module builds on `Papers.arxiv_2212_02408.BlockLDLT` to formalize the remainder of
+Section 3 (`\label{sec:3}`) of `arXiv:2212.02408v2`: the Hankel $LDL^T$ factorizations of $B_l$
+(`\label{3.4}`–`\label{3.6}` and Eq. (18) `\label{3.5}`), the downward recurrence for $B_k$
+(`\label{3.7}`), the forcing-term splitting (`\label{3.8}`–`\label{3.9}`), the exponential
+congruence update (`\label{3.12}`), exact spectral column compression (`spectralColumnCompressor`),
+and Algorithm 4 (`\label{alg3}`, `phi_lyap_ldl`).
 
 ## Main declarations
 
 - `scaledKrylovBlockRow`, `hankelTaylorT`, `hankelTaylorT_zero_apply`, `hankelTaylorT_isSymm`,
-  `alg1B_top_eq_ldlt`: Hankel $LDL^T$ representation of $B_l$ (`\label{3.3}`–`\label{3.6}`).
-- `LDLFactorization`, `ColumnCompressor`, `idCompressor`, `alg3B`, `alg3C`,
-  `phiLyapLDLStep`, `phiLyapLDLSeq`, `phiLyapLDL`, `phiLyapLDLExact`, `lowRankPhi`,
-  `alg3B_prod_eq`, `alg3C_prod_eq`, `phiLyapLDL_prod_eq`, `phiLyapLDL_mid_isSymm`:
-  Algorithm 3 (`\label{alg3}`, `phi_lyap_ldl`) and its exact product/symmetry invariants.
+  `alg1B_top_eq_unscaled_ldlt`, `alg1B_top_eq_ldlt`: Hankel $LDL^T$ representations of $B_l$
+  (`\label{3.4}`–`\label{3.6}`, Eq. (18)).
+- `LDLFactorization`, `ColumnCompressor`, `idCompressor`, `spectralColumnCompressor`,
+  `spectralColumnCompressor_rank_le`, `alg3B`, `alg3C`, `phiLyapLDLStep`, `phiLyapLDLSeq`,
+  `phiLyapLDL`, `phiLyapLDLExact`, `lowRankPhi`, `alg3B_prod_eq`, `alg3C_prod_eq`,
+  `phiLyapLDL_prod_eq`, `phiLyapLDL_mid_isSymm`: Algorithm 4 (`\label{alg3}`, `phi_lyap_ldl`)
+  and its exact product/symmetry invariants.
 
 ## Source correspondence
 
-- `arXiv:2212.02408v2`, Section 3 (`\label{sec:3}`): Equations `\label{3.4}`–`\label{3.12}` and
-  `phi_lyap_ldl` (`\label{alg3}`).
+- `arXiv:2212.02408v2`, Section 3 (`\label{sec:3}`): Equations `\label{3.4}`–`\label{3.12}`,
+  Eq. (18) (`\label{3.5}`), and `phi_lyap_ldl` (Algorithm 4, `\label{alg3}`).
 -/
 
 public section
@@ -170,7 +174,7 @@ private lemma sum_prod_quad {α β R : Type*} [Fintype α] [Fintype β] [CommSem
 $B_l = T_{l,m}^{(l)}(\mathcal{L}_{A_s})[L D L^T]$. -/
 theorem alg1B_top_eq_ldlt {n : Type*} [Fintype n] [DecidableEq n] {r : ℕ}
     (l m s : ℕ) (A : Matrix n n ℝ) (L : Matrix n (Fin r) ℝ) (D : Matrix (Fin r) (Fin r) ℝ) :
-    alg1B l m s A (L * D * Lᵀ) l =
+    (alg1B l m s A (L * D * Lᵀ) l) =
       scaledKrylovBlockRow m ((s : ℝ)⁻¹ • A) L * (hankelTaylorT l m ⊗ₖ D) *
         (scaledKrylovBlockRow m ((s : ℝ)⁻¹ • A) L)ᵀ := by
   have halg : alg1B l m s A (L * D * Lᵀ) l =
@@ -247,6 +251,45 @@ theorem alg1B_top_eq_ldlt {n : Type*} [Fintype n] [DecidableEq n] {r : ℕ}
     ring
   · ring
 
+/-- Unscaled-Krylov $LDL^T$ factorization of $B_l = T_{l,m}(\mathcal{L}_{A_s})[L D L^T]$
+matching Section 3 (`Manuscript.tex:565-576`, Eq. (18) `\label{3.5}`):
+$\widetilde{L}_l = [L, A_s L, \ldots, A_s^m L]$ and $\widetilde{D}_l = \Gamma \otimes D$ with
+$\gamma_{i+1,j+1} = \frac{(i+j)!}{i! j! (l+i+j)!}$. -/
+theorem alg1B_top_eq_unscaled_ldlt {n : Type*} [Fintype n] [DecidableEq n] {r : ℕ}
+    (l m s : ℕ) (A : Matrix n n ℝ) (L : Matrix n (Fin r) ℝ) (D : Matrix (Fin r) (Fin r) ℝ) :
+    alg1B l m s A (L * D * Lᵀ) l =
+      krylovBlockRow m ((s : ℝ)⁻¹ • A) L *
+        (hankelBinomGamma m (fun k ↦ (((k + l).factorial : ℝ)⁻¹)) ⊗ₖ D) *
+        (krylovBlockRow m ((s : ℝ)⁻¹ • A) L)ᵀ := by
+  have halg : alg1B l m s A (L * D * Lᵀ) l =
+      ∑ k ∈ Finset.range (m + 1),
+        (((k + l).factorial : ℝ)⁻¹) •
+          ((lyapunovLinearMap ((s : ℝ)⁻¹ • A) ^ k) (L * D * Lᵀ)) := by
+    have halg1B : alg1B l m s A (L * D * Lᵀ) l =
+        (matrixEuclideanEquiv n).symm
+          (taylorPhiRec l m l (lyapunovCLM ((s : ℝ)⁻¹ • A))
+            (matrixEuclideanEquiv n (L * D * Lᵀ))) := rfl
+    have htaylorPhi : taylorPhi l m (lyapunovCLM ((s : ℝ)⁻¹ • A)) =
+        ∑ k ∈ Finset.range (m + 1),
+          (((k + l).factorial : ℝ)⁻¹) • (lyapunovCLM ((s : ℝ)⁻¹ • A) ^ k) := rfl
+    rw [halg1B]
+    apply (matrixEuclideanEquiv n).injective
+    rw [LinearEquiv.apply_symm_apply, taylorPhiRec_self, htaylorPhi]
+    simp only [sum_apply, smul_apply, map_sum, map_smul]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    congr 1
+    have hpow : ∀ p : ℕ,
+        (lyapunovCLM ((s : ℝ)⁻¹ • A) ^ p) (matrixEuclideanEquiv n (L * D * Lᵀ)) =
+          matrixEuclideanEquiv n ((lyapunovLinearMap ((s : ℝ)⁻¹ • A) ^ p) (L * D * Lᵀ)) := by
+      intro p
+      induction p with
+      | zero => simp
+      | succ p ih =>
+        rw [pow_succ', mul_apply_eq_comp, ih, lyapunovCLM_apply,
+          LinearEquiv.symm_apply_apply, pow_succ', mul_apply_eq_comp]
+    exact hpow k
+  rw [halg, poly_lyapunovLinearMap_eq_ldlt]
+
 end HankelFactorization
 
 section Algorithm3
@@ -297,8 +340,8 @@ theorem LDLFactorization.mid_isSymm_ofIndexed {n ι : Type*} [Fintype ι]
   simp only [LDLFactorization.ofIndexed]
   exact congr_fun (congr_fun hD.eq _) _
 
-/-- Exact column-compression strategy (`\label{alg3}`, lines 4, 9, 17) preserving the $LDL^T$
-product `F.prod` and symmetry of the middle factor `F.mid`. -/
+/-- Exact column-compression strategy (Algorithm 4, `\label{alg3}`, lines 4, 9, 17) preserving
+the $LDL^T$ product `F.prod` and symmetry of the middle factor `F.mid`. -/
 @[expose]
 def ColumnCompressor (n : Type*) : Type _ :=
   ∀ (F : LDLFactorization n ℝ),
@@ -312,11 +355,64 @@ def idCompressor (n : Type*) : ColumnCompressor n :=
 theorem idCompressor_coe (n : Type*) (F : LDLFactorization n ℝ) :
     (idCompressor n F).1 = F := by rfl
 
+/-- Exact spectral column-compression strategy: when `F.mid` is symmetric, diagonalizes
+`F.mid = U * diagonal λ * Uᵀ` via the real spectral theorem and discards columns with zero
+eigenvalue (`λ j = 0`), reducing rank while preserving `F.prod` and symmetry of `F.mid`. -/
+noncomputable def spectralColumnCompressor (n : Type*) [Fintype n] : ColumnCompressor n :=
+  fun F ↦
+    if hD : F.mid.IsSymm then
+      let hH : F.mid.IsHermitian := by
+        rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial, hD.eq]
+      let U : Matrix (Fin F.rank) (Fin F.rank) ℝ :=
+        (hH.eigenvectorUnitary : Matrix (Fin F.rank) (Fin F.rank) ℝ)
+      let ev : Fin F.rank → ℝ := hH.eigenvalues
+      let S := {j : Fin F.rank // ev j ≠ 0}
+      let L' : Matrix n S ℝ := Matrix.of fun i j ↦ (F.left * U) i j.1
+      let D' : Matrix S S ℝ := Matrix.diagonal (fun j ↦ ev j.1)
+      ⟨LDLFactorization.ofIndexed L' D', by
+        rw [LDLFactorization.prod_ofIndexed, LDLFactorization.prod_def]
+        have hspec : F.mid = U * Matrix.diagonal ev * Uᵀ := by
+          simpa [U, ev, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial]
+            using hH.spectral_theorem
+        have hLU :
+            (F.left * U) * Matrix.diagonal ev * (F.left * U)ᵀ = F.left * F.mid * F.leftᵀ := by
+          rw [hspec, Matrix.transpose_mul]
+          simp only [Matrix.mul_assoc]
+        rw [← hLU]
+        ext a b
+        rw [Matrix.mul_apply, Matrix.mul_apply]
+        simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.diagonal_apply,
+          mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, L', D',
+          Matrix.of_apply]
+        let p : Fin F.rank → Prop := fun j ↦ ev j ≠ 0
+        let _ : DecidablePred p := Classical.decPred p
+        refine (Finset.sum_subtype (Finset.univ.filter p) (fun j ↦ by simp [p])
+          (fun j ↦ (∑ k, F.left a k * U k j) * ev j *
+            (∑ k, F.left b k * U k j))).symm.trans ?_
+        rw [Finset.sum_filter]
+        refine Finset.sum_congr rfl fun j _ ↦ ?_
+        split_ifs with hj
+        · rfl
+        · have hj0 : ev j = 0 := not_not.mp hj
+          simp [hj0],
+        fun _ ↦ LDLFactorization.mid_isSymm_ofIndexed (Matrix.isSymm_diagonal _)⟩
+    else ⟨F, rfl, id⟩
+
+theorem spectralColumnCompressor_rank_le (n : Type*) [Fintype n] (F : LDLFactorization n ℝ) :
+    (spectralColumnCompressor n F).1.rank ≤ F.rank := by
+  dsimp only [spectralColumnCompressor]
+  split_ifs with hD
+  · let hH : F.mid.IsHermitian := by
+      rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial, hD.eq]
+    exact (Fintype.card_subtype_le (fun j : Fin F.rank ↦ hH.eigenvalues j ≠ 0)).trans_eq
+      (Fintype.card_fin F.rank)
+  · exact le_rfl
+
 section Recurrence
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
-/-- Downward-indexed $LDL^T$ factorization of $B_{l - d}$ in Algorithm 3 (`\label{alg3}`,
+/-- Downward-indexed $LDL^T$ factorization of $B_{l - d}$ in Algorithm 4 (`\label{alg3}`,
 lines 3–10). -/
 noncomputable def alg3BDown (compress : ColumnCompressor n) (l m s : ℕ)
     (A : Matrix n n ℝ) {r : ℕ} (L : Matrix n (Fin r) ℝ) (D : Matrix (Fin r) (Fin r) ℝ) :

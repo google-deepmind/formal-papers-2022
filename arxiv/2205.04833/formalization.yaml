@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -43,6 +44,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/ykouskoulas/ottb-foundation-proofs"
+    name: "ottb-foundation-proofs (Coq formalization by Yanni Kouskoulas et al.)"
+    relationship: "independent"
+    url: "https://github.com/ykouskoulas/ottb-foundation-proofs"
+    note: "Authors' original Coq formalization (using Coquelicot; mirrored at https://bitbucket.org/ykouskoulas/ottb-foundation-proofs) accompanying arXiv:2205.04833 (Int. J. Softw. Tools Technol. Transf., 2022); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

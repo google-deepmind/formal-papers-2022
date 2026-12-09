@@ -25,11 +25,11 @@ import TauCeti.Analysis.Normed.Algebra.Logarithm.Inverse
 # Counterexamples for Source Discrepancies in `arXiv:2212.02408`
 
 This module provides compiling counterexamples under standard Lean axioms for the mathematical
-discrepancies identified in `arXiv:2212.02408`:
+discrepancies identified in `arXiv:2212.02408v2`:
 
 1. `erratum_1_6_singular_lyapunov`: singular $\mathcal{L}_A$ (`A = 0`) where $\mathcal{L}_A^{-l}$
    fails to exist in Equations `\label{1.6}`, `\label{2.11}`, `\label{2.13}`, `\label{2.14}`, and
-   `\label{2.15}`, while $\varphi_1(\mathcal{L}_A) = I$ and Algorithm 1 (`alg1Solve`) succeed.
+   `\label{2.15}`, while $\varphi_1(\mathcal{L}_A) = I$ and Algorithm 2 (`alg1Solve`) succeed.
 2. `erratum_2_1_zero_denominator`: vanishing denominator $a + b = 0$ in Equation `\label{2.1}`,
    where dividing by $(a + b)^l$ fails while `phiSeries_add_smul_cleared` holds.
 3. `erratum_2_10_branch_cut`: periodic rotation $A = \begin{psmallmatrix} 0 & -\pi \\ \pi & 0
@@ -39,15 +39,21 @@ discrepancies identified in `arXiv:2212.02408`:
 4. `erratum_2_29_l1_counterexample`: weighted $\ell^1$ consistent matrix norm on
    $\mathbb{R}^{2 \times 2}$ violating the transpose-free norm bound `\label{2.29}`.
 5. `erratum_3_11_missing_transpose`: non-symmetric nilpotent matrix $A$ showing
-   $\varphi_0(\mathcal{L}_A)[X] = e^A X (e^A)^T \ne e^A X e^A$ in Equation `\label{3.11}`.
+   $\varphi_0(\mathcal{L}_A)[X] = e^A X (e^A)^T \ne e^A X e^A$ (a v1 typo fixed in v2, kept as an
+   algebraic witness for the transpose in `lyapunovPhiApply_zero`).
 6. `erratum_3_3_hankel_middle_factor`: non-identity Hankel factor $T \otimes D \ne D$ for
-   $l = 1, m = 1$ in Equations `\label{3.3}`–`\label{3.4}`.
+   $l = 1, m = 1$ (a v1 typo fixed in v2, kept as a witness that `hankelTaylorT` is nontrivial).
+7. `erratum_alg4_double_factorial`: Algorithm 4 (`\label{alg3}`, line 3 of `arXiv:2212.02408v2`)
+   combines the scaled Krylov block row $\widetilde{L}_l = [L, X L, \frac{1}{2!} X^2 L, \dots]$
+   with $\Gamma$ from Eq. (18) (`\label{3.5}`), double-counting factorials and yielding
+   $9/2 \ne 5$ for $l = 0, m = 2, A = L = D = I_1$.
 
 ## Source correspondence
 
-- `arXiv:2212.02408`: Equations `\label{1.6}`, `\label{2.1}`, `\label{2.10}`, `\label{2.11}`,
-  `\label{2.13}`, `\label{2.14}`, `\label{2.15}`, `\label{2.19}`, `\label{2.29}`, `\label{3.3}`,
-  `\label{3.4}`, and `\label{3.11}`.
+- `arXiv:2212.02408v2`: Equations `\label{1.6}`, `\label{2.1}`, `\label{2.10}`, `\label{2.11}`,
+  `\label{2.13}`, `\label{2.14}`, `\label{2.15}`, `\label{2.19}`, `\label{2.29}`, Eq. (18)
+  (`\label{3.5}`), Algorithm 4 (`\label{alg3}`, line 3), and historical v1 checks
+  (`erratum_3_11_missing_transpose`, `erratum_3_3_hankel_middle_factor`).
 -/
 
 public section
@@ -462,7 +468,8 @@ theorem erratum_2_29_l1_counterexample :
   rw [hA, hX, hLX]
   norm_num
 
-/-- Counterexample for Equation `\label{3.11}`: for
+/-- Historical v1 counterexample (fixed in `arXiv:2212.02408v2`, kept as a witness that
+$\varphi_0(\mathcal{L}_A)[X] = e^A X (e^A)^T$ requires the transpose): for
 $A = \begin{psmallmatrix} 0 & 1 \\ 0 & 0 \end{psmallmatrix}$ and
 $X = \begin{psmallmatrix} 0 & 0 \\ 0 & 1 \end{psmallmatrix}$,
 $\varphi_0(\mathcal{L}_A)[X] = e^A X (e^A)^T = \begin{psmallmatrix} 1 & 1 \\ 1 & 1
@@ -505,8 +512,9 @@ theorem erratum_3_11_missing_transpose :
   have h00 := congr_fun (congr_fun h 0) 0
   simp at h00
 
-/-- Counterexample for Equations `\label{3.3}`–`\label{3.4}`: when $l = 1$ and $m = 1$, the Hankel
-middle factor $\widetilde{D}_1 = T \otimes D$ differs from $D$ even for $D = I_1$. -/
+/-- Historical v1 counterexample (fixed in `arXiv:2212.02408v2`, kept as a witness that the
+Hankel middle factor is nontrivial): when $l = 1$ and $m = 1$, the Hankel middle factor
+$\widetilde{D}_1 = T \otimes D$ differs from $D$ even for $D = I_1$. -/
 theorem erratum_3_3_hankel_middle_factor :
     hankelTaylorT 1 1 = !![(1 : ℝ), 1 / 2; 1 / 2, 0] ∧
       hankelTaylorT 1 1 ⊗ₖ (1 : Matrix (Fin 1) (Fin 1) ℝ) ≠
@@ -520,6 +528,50 @@ theorem erratum_3_3_hankel_middle_factor :
   have h01 := congr_fun (congr_fun h (0, 0)) (1, 0)
   rw [hT] at h01
   simp [Matrix.kroneckerMap_apply] at h01
+
+/-- Counterexample for Algorithm 4 (`\label{alg3}`, line 3 of `arXiv:2212.02408v2`):
+combining the scaled Krylov block row $\widetilde{L}_l = [L, X L, \frac{1}{2!} X^2 L, \dots]$
+with $\Gamma$ from Eq. (18) (`\label{3.5}`) double-counts factorials. For $l = 0, m = 2, s = 1$
+and $A = L = D = I_1$, the true value is $B_0 = 5 I_1$ (matched by both
+`alg1B_top_eq_unscaled_ldlt` and `alg1B_top_eq_ldlt`), whereas the mixed formula yields
+$\frac{9}{2} I_1 \ne 5 I_1$. -/
+theorem erratum_alg4_double_factorial :
+    let A : Matrix (Fin 1) (Fin 1) ℝ := 1
+    let L : Matrix (Fin 1) (Fin 1) ℝ := 1
+    let D : Matrix (Fin 1) (Fin 1) ℝ := 1
+    let gamma0 : Matrix (Fin 3) (Fin 3) ℝ :=
+      hankelBinomGamma 2 (fun k ↦ ((k.factorial : ℝ)⁻¹))
+    alg1B 0 2 1 A (L * D * Lᵀ) 0 = !![(5 : ℝ)] ∧
+      scaledKrylovBlockRow 2 A L * (gamma0 ⊗ₖ D) * (scaledKrylovBlockRow 2 A L)ᵀ =
+        !![(9 / 2 : ℝ)] ∧
+      scaledKrylovBlockRow 2 A L * (gamma0 ⊗ₖ D) * (scaledKrylovBlockRow 2 A L)ᵀ ≠
+        alg1B 0 2 1 A (L * D * Lᵀ) 0 := by
+  let A : Matrix (Fin 1) (Fin 1) ℝ := 1
+  let L : Matrix (Fin 1) (Fin 1) ℝ := 1
+  let D : Matrix (Fin 1) (Fin 1) ℝ := 1
+  let gamma0 : Matrix (Fin 3) (Fin 3) ℝ :=
+    hankelBinomGamma 2 (fun k ↦ ((k.factorial : ℝ)⁻¹))
+  have hB : alg1B 0 2 1 A (L * D * Lᵀ) 0 = !![(5 : ℝ)] := by
+    rw [alg1B_top_eq_ldlt]
+    ext i j
+    fin_cases i; fin_cases j
+    simp [A, L, D, Matrix.mul_apply, Fintype.sum_prod_type, Fin.sum_univ_three,
+      scaledKrylovBlockRow_apply, hankelTaylorT_apply, Matrix.kroneckerMap_apply]
+    norm_num [Nat.factorial]
+  have hmixed :
+      scaledKrylovBlockRow 2 A L * (gamma0 ⊗ₖ D) * (scaledKrylovBlockRow 2 A L)ᵀ =
+        !![(9 / 2 : ℝ)] := by
+    ext i j
+    fin_cases i; fin_cases j
+    simp [A, L, D, gamma0, Matrix.mul_apply, Fintype.sum_prod_type, Fin.sum_univ_three,
+      scaledKrylovBlockRow_apply, hankelBinomGamma_apply, Matrix.kroneckerMap_apply]
+    norm_num [Nat.factorial, Nat.choose]
+  refine ⟨hB, hmixed, ?_⟩
+  rw [hB, hmixed]
+  intro h
+  have h00 := congr_fun (congr_fun h 0) 0
+  simp at h00
+  norm_num at h00
 
 end WeightedNormAndCongruence
 

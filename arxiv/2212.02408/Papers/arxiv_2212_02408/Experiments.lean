@@ -27,16 +27,17 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Matrix Differential Equations, Exponential Integrators, and Numerical Experiments
 
 This module formalizes the variation-of-constants formula and exponential Euler scheme for
-matrix differential equations (`\label{1.1}`, `\label{1.1a}`, `\label{1.1b}`), together with the
-relative Frobenius error (`\label{5.1}`) and the two numerical experiment formulations of Section 4
-of `arXiv:2212.02408`:
+matrix differential equations (`\label{1.1}`, `\label{1.1a}`, `\label{1.1c}`), together with the
+relative Frobenius error (`\label{5.1}`) and the differential Lyapunov and differential Riccati
+equation models of Section 4 of `arXiv:2212.02408v2`:
 
-1. **Differential Lyapunov Equation (`\label{exa1}`, `\label{5.1a}`)**:
+1. **Differential Lyapunov Equation** (Examples 1–2, `\label{exa1a}`, `\label{exa1}`,
+   `\label{5.2c}`):
    the 2D finite-difference Dirichlet heat-equation operator `heatDirichlet2DMatrix`, its
    Kronecker-sum identity, symmetry and negative definiteness, the exact $\varphi_1$ solution
    trajectory `dleExactSol`, and the low-rank $LDL^T$ exponential Euler factorization
-   `dleExpEulerLDLT` built via Algorithm 3 (`phiLyapLDL`).
-2. **Differential Riccati Equation (`\label{exa2}`, `\label{5.2}`)**:
+   `dleExpEulerLDLT` (Algorithm 5, `\label{mExpeul}`) built via Algorithm 4 (`phiLyapLDL`).
+2. **Differential Riccati Equation (Example 3, `\label{exa2}`, `\label{5.2}`)**:
    the quadratic Riccati right-hand side `dreRHS`, its Fréchet linearization
    `lyapunovCLM (A - X * B * Bᵀ)` at symmetric states `X`, the stiff order-3 tableau
    `exprb32Tableau` (`exprb3`), and explicit $\varphi_1$/$\varphi_3$ step reductions of
@@ -45,9 +46,10 @@ of `arXiv:2212.02408`:
 ## Source correspondence
 
 - `arXiv:2212.02408v2`, Section 1 (`\label{sec:1}`): Equations `\label{1.1}`, `\label{1.1a}`,
-  `\label{1.1b}`.
-- `arXiv:2212.02408v2`, Section 4: Equation `\label{5.1}`, Example 2 (`\label{exa1}`,
-  `\label{5.2c}`), and Example 3 (`\label{exa2}`, `\label{5.2}`).
+  `\label{1.1c}`.
+- `arXiv:2212.02408v2`, Section 4: Equation `\label{5.1}`, Examples 1–2 (`\label{exa1a}`,
+  `\label{exa1}`, `\label{5.2c}`, Algorithm 5 `\label{mExpeul}`), and Example 3 (`\label{exa2}`,
+  `\label{5.2}`).
 -/
 
 public section
@@ -461,26 +463,30 @@ theorem dleRHSLDLT_mid_isSymm {n : Type*} [Fintype n] {rB rL : ℕ}
   LDLFactorization.mid_isSymm_ofIndexed
     (blockDiag3Step_isSymm Matrix.isSymm_one Matrix.isSymm_one)
 
-/-- Low-rank $LDL^T$ exponential Euler approximation of $X(t_0 + h)$ for `\label{5.1a}`,
-collecting $L_0 I L_0^T$ and $h \cdot \texttt{phi\_lyap\_ldl}(\text{compress}, 1, m, s, h A,
-\text{dleRHSLDLT}(A, B, L_0))$ (Section 4, lines 692–694). -/
+/-- Low-rank $LDL^T$ exponential Euler approximation of $X(t_0 + h)$ for `\label{5.2c}`
+(Algorithm 5, `\label{mExpeul}`): compresses `dleRHSLDLT`, runs `phiLyapLDL` (Algorithm 4),
+combines $L_0 I L_0^T$ and $h \cdot \widetilde{D}_f$, and compresses the final factors. -/
 noncomputable def dleExpEulerLDLT {n : Type*} [Fintype n] [DecidableEq n] {rB rL : ℕ}
     (compress : ColumnCompressor n) (m s : ℕ)
     (A : Matrix n n ℝ) (B : Matrix n (Fin rB) ℝ) (L₀ : Matrix n (Fin rL) ℝ) (h : ℝ) :
     LDLFactorization n ℝ :=
-  let rhs := dleRHSLDLT A B L₀
+  let rhs := (compress (dleRHSLDLT A B L₀)).1
   let phiF := phiLyapLDL compress 1 m s (h • A) rhs.left rhs.mid
-  LDLFactorization.ofIndexed
+  (compress (LDLFactorization.ofIndexed
     (blockRow2 L₀ phiF.left)
-    (blockDiag2 (1 : Matrix (Fin rL) (Fin rL) ℝ) (h • phiF.mid))
+    (blockDiag2 (1 : Matrix (Fin rL) (Fin rL) ℝ) (h • phiF.mid)))).1
 
 theorem dleExpEulerLDLT_mid_isSymm {n : Type*} [Fintype n] [DecidableEq n] {rB rL : ℕ}
     (compress : ColumnCompressor n) (m s : ℕ)
     (A : Matrix n n ℝ) (B : Matrix n (Fin rB) ℝ) (L₀ : Matrix n (Fin rL) ℝ) (h : ℝ) :
     (dleExpEulerLDLT compress m s A B L₀ h).mid.IsSymm := by
-  refine LDLFactorization.mid_isSymm_ofIndexed (blockDiag2_isSymm Matrix.isSymm_one ?_)
-  rw [Matrix.IsSymm, Matrix.transpose_smul,
-    (phiLyapLDL_mid_isSymm compress 1 m s (h • A) _ (dleRHSLDLT_mid_isSymm A B L₀)).eq]
+  dsimp only [dleExpEulerLDLT]
+  refine (compress _).2.2 (LDLFactorization.mid_isSymm_ofIndexed
+    (blockDiag2_isSymm Matrix.isSymm_one ?_))
+  rw [Matrix.IsSymm, Matrix.transpose_smul]
+  have hrhs : (compress (dleRHSLDLT A B L₀)).1.mid.IsSymm :=
+    (compress _).2.2 (dleRHSLDLT_mid_isSymm A B L₀)
+  rw [(phiLyapLDL_mid_isSymm compress 1 m s (h • A) _ hrhs).eq]
 
 theorem dleExpEulerLDLT_prod_eq {n : Type*} [Fintype n] [DecidableEq n] {rB rL : ℕ}
     (compress : ColumnCompressor n) (m s : ℕ)
@@ -488,15 +494,15 @@ theorem dleExpEulerLDLT_prod_eq {n : Type*} [Fintype n] [DecidableEq n] {rB rL :
     (dleExpEulerLDLT compress m s A B L₀ h).prod =
       L₀ * L₀ᵀ + h • lowRankPhi 1 m s (h • A) (dleRHS A B (L₀ * L₀ᵀ)) s := by
   dsimp only [dleExpEulerLDLT]
-  rw [LDLFactorization.prod_ofIndexed, blockRow2_mul_blockDiag2_mul_transpose, Matrix.mul_one,
-    Matrix.mul_smul, Matrix.smul_mul]
+  rw [(compress _).2.1, LDLFactorization.prod_ofIndexed, blockRow2_mul_blockDiag2_mul_transpose,
+    Matrix.mul_one, Matrix.mul_smul, Matrix.smul_mul]
   congr 1
+  congr 1
+  refine (LDLFactorization.prod_def _).symm.trans ?_
+  rw [phiLyapLDL_prod_eq]
   congr 1
   exact (LDLFactorization.prod_def _).symm.trans
-    ((phiLyapLDL_prod_eq compress 1 m s (h • A) (dleRHSLDLT A B L₀).left
-      (dleRHSLDLT A B L₀).mid).trans
-      (congrArg (fun M ↦ lowRankPhi 1 m s (h • A) M s)
-        ((LDLFactorization.prod_def _).symm.trans (dleRHSLDLT_prod_eq A B L₀))))
+    ((compress (dleRHSLDLT A B L₀)).2.1.trans (dleRHSLDLT_prod_eq A B L₀))
 
 end Experiment1
 

@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Probability.Combinatorics.BallsAndBins.SingletonOccupancy
+public import Papers.arxiv_2206_00874.Prerequisites.Probability.Combinatorics.BallsAndBins.SingletonOccupancy
 
 /-!
 # Balls-into-Bins Singleton Occupancy and Rank Symmetry

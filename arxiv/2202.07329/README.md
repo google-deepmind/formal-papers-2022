@@ -47,3 +47,7 @@ See [Formalization Notes](#formalization-notes) (`None.`).
 None. Every compiled mathematical definition, lemma, theorem, and construction in
 `main.tex` (`arXiv:2202.07329v2`) is formalized faithfully under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Related formalizations
+
+- **agda-directed-plump-ordering (Agda formalization by Jonathan Sterling and Daniel Gratzer)** ([https://github.com/jonsterling/agda-directed-plump-ordering](https://github.com/jonsterling/agda-directed-plump-ordering)) — Authors' original Agda formalization accompanying arXiv:2202.07329 (2022), formalizing all results on the directed plump ordering on W-types except Section 2's list-ordering well-foundedness; this Lean 4 package is an independent AI-generated formalization from the paper.

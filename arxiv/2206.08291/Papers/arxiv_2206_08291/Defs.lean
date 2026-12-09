@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Geometry.Euclidean.ReifenbergFlat.DisjointNormals
+public import Papers.arxiv_2206_08291.Prerequisites.Geometry.Euclidean.ReifenbergFlat.DisjointNormals
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.InnerProductSpace.Dual
 

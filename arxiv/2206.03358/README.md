@@ -29,3 +29,7 @@ In addition to all definitions, lemmas, and proofs developed in Sections 2–5 o
 | Section 4 (Theorem 4.5) | Explicit finite domain and world bounds (`domBound`, `worldBound`), canonical bounded strict-prefix tree countermodel, and completeness for finite, constant-domain, irreflexive adequate Kripke models (`QRC1Proof.completeness_constant_domain`) | `Papers/arxiv_2206_03358/Completeness.lean` |
 | Section 4 (Decidability) | Four-way Kripke adequacy equivalence (`QRC1Proof.tfae_kripke_completeness`) and executable Boolean decision procedure (`decideQRC1`, `decideQRC1_eq_true_iff`, `instDecidableQRC1Proof`) | `Papers/arxiv_2206_03358/Decidability.lean` |
 | Umbrella | Public re-export of all paper modules | `Papers/arxiv_2206_03358.lean` |
+
+## Related formalizations
+
+- **Companion Rocq/Coq/Isabelle/AFP formalization (Ana de Almeida Borges)** ([https://github.com/uds-psl/coq-library-undecidability](https://github.com/uds-psl/coq-library-undecidability)) — Original Rocq/Coq/Isabelle/AFP formalization referenced in arXiv:2206.03358; this Lean 4 package is an independent AI-generated formalization from the paper.

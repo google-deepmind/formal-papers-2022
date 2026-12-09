@@ -34,6 +34,10 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/leanprover/cslib"
     relationship: "builds-on"
+  - id: "prior-mechanization-arxiv-2203.08016"
+    name: "Original Rocq/Coq formalization (Eske Hoy Nielsen, Danil Annenkov, Bas Spitters)"
+    relationship: "independent"
+    note: "Original Rocq/Coq formalization described in arXiv:2203.08016; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

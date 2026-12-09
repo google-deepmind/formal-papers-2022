@@ -172,7 +172,7 @@ divergence-form elliptic regularity corollaries of `arXiv:2206.08291v1` inside
      (`IsC1GammaDomain`), composite $(C^{1,\gamma}, R, \theta)$-domains
      (`IsCompositeC1GammaDomain`), component partitions $U = \bigsqcup_{j=0}^K W_j$, Reifenberg flat
      domains and normal opposition (`PaperLib.Geometry.Euclidean.ReifenbergFlat.Defs`,
-     `PaperLib.Geometry.Euclidean.ReifenbergFlat.DisjointNormals`, following Jang and Kim,
+     `Papers.arxiv_2206_08291.Prerequisites.Geometry.Euclidean.ReifenbergFlat.DisjointNormals`, following Jang and Kim,
      *Calc. Var. Partial Differential Equations* **57** (2018), Art. 63, Lemmas 2.4–2.5),
      two-sided descending subdomain chain decompositions (`CompositeChainDecomp`), the main interior
      and boundary $C^{1,\gamma}$ slab-coordinate theorems (`composite_interior_slab_coords`,
@@ -213,7 +213,7 @@ Corollary 1.5) are documented with compiling Lean counterexamples and adjusted f
 - `PaperLib/Geometry/Euclidean/ReifenbergFlat/Defs.lean`: Euclidean coordinate splitting,
   orthogonal frame coordinates, $(\delta, r_0)$-Reifenberg flat frames and domains, regular openness
   $\partial(\mathbb{R}^n \setminus \overline{U}) = \partial U$, and exterior-closure complementation.
-- `PaperLib/Geometry/Euclidean/ReifenbergFlat/DisjointNormals.lean`: universal Reifenberg
+- `Papers/arxiv_2206_08291/Prerequisites/Geometry/Euclidean/ReifenbergFlat/DisjointNormals.lean`: universal Reifenberg
   threshold $\delta_1(n) \in (0, 1/16)$, Jang–Kim normal opposition for disjoint Reifenberg flat
   domains, and three-domain ball exclusion.
 - `PaperLib/Analysis/PDE/PiecewiseHolder.lean`: guarded subset Hölder and $C^{1,\gamma'}$

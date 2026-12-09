@@ -41,6 +41,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/cslib-community/cslib-frontier"
     relationship: "builds-on"
+  - id: "https://github.com/ytakata69/rpds-to-pds-proof"
+    name: "ytakata69/rpds-to-pds-proof (Coq formalization by Yoshiaki Takata, Ryoma Senda, and Hiroyuki Seki)"
+    relationship: "independent"
+    url: "https://github.com/ytakata69/rpds-to-pds-proof"
+    note: "Authors' original Coq formalization accompanying arXiv:2203.11826 (IEICE Trans. Inf. & Syst., 2022); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:
@@ -50,9 +55,9 @@ automation:
 
 status:
   axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
   sorry_count: 0
   sorry_in_definitions: 0
 

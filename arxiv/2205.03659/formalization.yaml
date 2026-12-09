@@ -43,6 +43,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/jrh13/hol-light"
+    name: "HOL Light GL mechanization (Maggesi and Perini Brogi)"
+    relationship: "independent"
+    url: "https://github.com/jrh13/hol-light"
+    note: "Authors' original HOL Light mechanization of Gödel–Löb provability logic described in arXiv:2205.03659."
 
 automation:
   methods:
@@ -52,9 +57,9 @@ automation:
 
 status:
   axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
   sorry_count: 0
   sorry_in_definitions: 0
 

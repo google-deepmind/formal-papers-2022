@@ -81,3 +81,7 @@ lake build
 lake exe runLinter --no-build
 lake env .lake/build/bin/module-system 'Papers.arxiv_2212_07735'
 ```
+
+## Related formalizations
+
+- **TypeTopology Games (Agda formalization by Martin Escardo and Paulo Oliva)** ([https://github.com/martinescardo/TypeTopology/tree/master/source/Games](https://github.com/martinescardo/TypeTopology/tree/master/source/Games)) — Authors' original Agda formalization (TypeTopology Games.TypeTrees, Games.FiniteHistoryDependent, Games.Discussion, Games.Examples) accompanying arXiv:2212.07735 (Theoretical Computer Science 974, 114111, 2023); this Lean 4 package is an independent AI-generated formalization from the paper.

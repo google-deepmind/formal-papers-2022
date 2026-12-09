@@ -34,6 +34,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://www.isa-afp.org/entries/Roth_Arithmetic_Progressions.html"
+    name: "Isabelle/HOL AFP formalization of Szemerédi's Regularity Lemma and Roth's Theorem (Edmonds, Koutsoukou-Argyraki, and Paulson)"
+    relationship: "independent"
+    url: "https://www.isa-afp.org/entries/Roth_Arithmetic_Progressions.html"
+    note: "Authors' original Isabelle/HOL formalization in the Archive of Formal Proofs accompanying arXiv:2207.07499."
 
 automation:
   methods:

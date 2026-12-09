@@ -19,8 +19,9 @@ import Mathlib.Analysis.Normed.Ring.InfiniteSum
 # Scaling and Recursive Procedure for Lyapunov Operator $\varphi$-Functions
 
 This module formalizes the addition/scaling identities for $\varphi$-functions, the exact
-scaling-and-recursive sequence, the truncated Taylor polynomials $T_m^{(l)}$, $T_{j,m}^{(l)}$,
-and $T_{0,m}^{(l)}$, and Algorithm 1 (`\label{alg2.1}`) of `arXiv:2212.02408`.
+scaling-and-recursive sequence, the truncated Taylor polynomials $T_{l,m}$, $T_{j,m}$,
+and $T_{0,m}$, Algorithm 1 (`\label{alg2.0}`), and Algorithm 2 (`\label{alg2.1}`) of
+`arXiv:2212.02408v2`.
 
 ## Main declarations
 
@@ -31,18 +32,20 @@ and $T_{0,m}^{(l)}$, and Algorithm 1 (`\label{alg2.1}`) of `arXiv:2212.02408`.
 - `exactC`, `exactPhi`, and `exactPhi_self`: exact recursive evaluation of
   $\varphi_l(\mathcal{L}_A)[Q]$ via scaled operators $\mathcal{L}_{A_s}$ (`\label{2.3b}`,
   `\label{2.4}`).
-- `taylorPhi`, `taylorPhiRec`, and `taylorExp`: truncated Taylor polynomials `\label{2.5}`,
-  `\label{2.6}`, `\label{2.7}`, together with the degree characterization
+- `taylorPhi`, `taylorPhiAlgState`, `taylorPhiAlg`, `taylorPhiRec`, and `taylorExp`: truncated
+  Taylor polynomials `\label{2.5}`, `\label{2.6}`, `\label{2.7}`, Algorithm 1 (`\label{alg2.0}`,
+  `taylorPhiAlg_eq_taylorPhi`), together with the degree characterization
   `taylorPhiRec_eq_taylorPhi` and polynomial remainder identity
   `taylorExp_eq_pow_mul_taylorPhiRec`.
 - `alg1B`, `alg1C`, `alg1Phi`, and `alg1Solve`: the scaling-and-recursive approximation
-  algorithm (`\label{alg2.1}`).
+  algorithm (Algorithm 2, `\label{alg2.1}`).
 
 ## Source correspondence
 
-- `arXiv:2212.02408v2`, Section 2.1 (`\label{sec:2.1}`): Equations `\label{2.1}`, `\label{2.2}`,
+- `arXiv:2212.02408v2`, Section 2.1 (`\label{subsec:a}`): Equations `\label{2.1}`, `\label{2.2}`,
   `\label{2.3}`, `\label{2.3b}`, `\label{2.4}`, `\label{2.5}`, `\label{2.6}`, `\label{2.7}`,
-  and the scaling-and-recursive procedure (`\label{alg2.1}`).
+  Algorithm 1 (`\label{alg2.0}`), and the scaling-and-recursive procedure (Algorithm 2,
+  `\label{alg2.1}`).
 -/
 
 public section
@@ -473,25 +476,109 @@ theorem taylorExp_eq_pow_mul_taylorPhiRec (l m : ℕ) {i : ℕ} (hi : i ≤ l) (
       Finset.sum_range_succ]
     abel
 
+/-- Loop state `(P_k, S_k)` of Algorithm 1 (`\label{alg2.0}`) after `k` iterations starting from
+$P_0 := \frac{1}{l!} Q$ and $S_0 := P_0$. -/
+@[expose]
+noncomputable def taylorPhiAlgState {M : Type*} [AddCommGroup M] [Module ℝ M]
+    (L : M →ₗ[ℝ] M) (Q : M) (l : ℕ) : ℕ → M × M
+  | 0 =>
+      let P₀ := ((l.factorial : ℝ)⁻¹) • Q
+      (P₀, P₀)
+  | k + 1 =>
+      let prev := taylorPhiAlgState L Q l k
+      let Pnext := (((l + (k + 1) : ℕ) : ℝ)⁻¹) • L prev.1
+      (Pnext, prev.2 + Pnext)
+
+/-- Algorithm 1 (`\label{alg2.0}`): recursive procedure computing the truncated Taylor polynomial
+action $T_{l,m}(L)[Q]$ by $P := \frac{1}{l+k} L[P]$, $S := S + P$ for $k = 1, \dots, m$. -/
+@[expose]
+noncomputable def taylorPhiAlg {M : Type*} [AddCommGroup M] [Module ℝ M]
+    (L : M →ₗ[ℝ] M) (Q : M) (m l : ℕ) : M :=
+  (taylorPhiAlgState L Q l m).2
+
+@[simp]
+theorem taylorPhiAlgState_zero {M : Type*} [AddCommGroup M] [Module ℝ M]
+    (L : M →ₗ[ℝ] M) (Q : M) (l : ℕ) :
+    taylorPhiAlgState L Q l 0 = (((l.factorial : ℝ)⁻¹) • Q, ((l.factorial : ℝ)⁻¹) • Q) := rfl
+
+theorem taylorPhiAlgState_succ {M : Type*} [AddCommGroup M] [Module ℝ M]
+    (L : M →ₗ[ℝ] M) (Q : M) (l k : ℕ) :
+    taylorPhiAlgState L Q l (k + 1) =
+      ((((l + (k + 1) : ℕ) : ℝ)⁻¹) • L (taylorPhiAlgState L Q l k).1,
+        (taylorPhiAlgState L Q l k).2 +
+          (((l + (k + 1) : ℕ) : ℝ)⁻¹) • L (taylorPhiAlgState L Q l k).1) := rfl
+
+theorem taylorPhiAlgState_fst {M : Type*} [AddCommGroup M] [Module ℝ M]
+    (L : M →ₗ[ℝ] M) (Q : M) (l k : ℕ) :
+    (taylorPhiAlgState L Q l k).1 = (((k + l).factorial : ℝ)⁻¹) • ((L ^ k) Q) := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [taylorPhiAlgState_succ, ih, map_smul, smul_smul]
+    have hmul : (((l + (k + 1) : ℕ) : ℝ)⁻¹) * (((k + l).factorial : ℝ)⁻¹) =
+        (((k + 1 + l).factorial : ℝ)⁻¹) := by
+      have hidx : k + 1 + l = (k + l) + 1 := by omega
+      rw [hidx, Nat.factorial_succ, Nat.cast_mul, mul_inv]
+      congr 1; push_cast; ring
+    rw [hmul, pow_succ', mul_apply_eq_comp]
+
+theorem taylorPhiAlgState_snd {M : Type*} [AddCommGroup M] [Module ℝ M]
+    (L : M →ₗ[ℝ] M) (Q : M) (l k : ℕ) :
+    (taylorPhiAlgState L Q l k).2 =
+      ∑ j ∈ Finset.range (k + 1), (((j + l).factorial : ℝ)⁻¹) • ((L ^ j) Q) := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [taylorPhiAlgState_succ, Finset.sum_range_succ, ← ih]
+    have hnext := taylorPhiAlgState_fst L Q l (k + 1)
+    rw [taylorPhiAlgState_succ] at hnext
+    exact congrArg ((taylorPhiAlgState L Q l k).2 + ·) hnext
+
+/-- Equivalence between Algorithm 1 (`\label{alg2.0}`, `taylorPhiAlg`) and the closed-form
+truncated Taylor polynomial `taylorPhi` (`\label{2.5}`). -/
+theorem taylorPhiAlg_eq_taylorPhi {M : Type*} [AddCommGroup M] [Module ℝ M]
+    (L : M →ₗ[ℝ] M) (Q : M) (m l : ℕ) :
+    taylorPhiAlg L Q m l = taylorPhi l m L Q := by
+  rw [taylorPhiAlg, taylorPhiAlgState_snd, taylorPhi, LinearMap.sum_apply]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rfl
+
+private lemma clm_toLinearMap_pow {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (L : E →L[ℝ] E) (j : ℕ) (x : E) :
+    ((L : E →ₗ[ℝ] E) ^ j) x = (L ^ j) x := by
+  induction j with
+  | zero => rfl
+  | succ j ih =>
+    rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, ih]
+    rfl
+
+/-- Algorithm 1 (`\label{alg2.0}`) on a continuous linear operator coincides with `taylorPhi`. -/
+theorem taylorPhiAlg_clm_eq_taylorPhi {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (L : E →L[ℝ] E) (q : E) (m l : ℕ) :
+    taylorPhiAlg (L : E →ₗ[ℝ] E) q m l = taylorPhi l m L q := by
+  rw [taylorPhiAlg, taylorPhiAlgState_snd, taylorPhi, sum_apply]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  simp [clm_toLinearMap_pow]
+
 end TruncatedTaylor
 
 section Algorithm1
 
 variable {n : Type*} [Fintype n]
 
-/-- Matrices $B_j = T_{j,m}^{(l)}(\mathcal{L}_{A_s})[Q]$ in Algorithm 1 (`\label{alg2.1}`). -/
+/-- Matrices $B_j = T_{j,m}(\mathcal{L}_{A_s})[Q]$ in Algorithm 2 (`\label{alg2.1}`). -/
 @[expose]
 noncomputable def alg1B (l m s : ℕ) (A Q : Matrix n n ℝ) (j : ℕ) : Matrix n n ℝ :=
   (matrixEuclideanEquiv n).symm
     (taylorPhiRec l m j (lyapunovCLM ((s : ℝ)⁻¹ • A)) (matrixEuclideanEquiv n Q))
 
-/-- Forcing matrices $C_k^{(l)} = \sum_{j=1}^l \mu_{k,j}^{(l)} B_j$ in Algorithm 1
-(`\label{alg2.1}`, line 12). -/
+/-- Forcing matrices $C_k = \sum_{j=1}^l \mu_{k,j} B_j$ in Algorithm 2
+(`\label{alg2.1}`, line 10). -/
 @[expose]
 noncomputable def alg1C (l m s : ℕ) (A Q : Matrix n n ℝ) (k : ℕ) : Matrix n n ℝ :=
   ∑ j ∈ Finset.Icc 1 l, muCoeff l k j • alg1B l m s A Q j
 
-/-- Recursive iterates $\Phi_k^{(l)}$ in Algorithm 1 (`\label{alg2.1}`, lines 8–14). -/
+/-- Recursive iterates $\widehat{\Phi}_k$ in Algorithm 2 (`\label{alg2.1}`, lines 8–12). -/
 @[expose]
 noncomputable def alg1Phi (l m s : ℕ) (A Q : Matrix n n ℝ) : ℕ → Matrix n n ℝ
   | 0 => 0
@@ -503,7 +590,7 @@ noncomputable def alg1Phi (l m s : ℕ) (A Q : Matrix n n ℝ) : ℕ → Matrix 
               (matrixEuclideanEquiv n (alg1Phi l m s A Q (k + 1))))) +
         alg1C l m s A Q (k + 2)
 
-/-- Output $\Phi_s^{(l)}$ of Algorithm 1 (`\label{alg2.1}`). -/
+/-- Output $\widehat{\Phi}_s$ of Algorithm 2 (`\label{alg2.1}`). -/
 @[expose]
 noncomputable def alg1Solve (l m s : ℕ) (A Q : Matrix n n ℝ) : Matrix n n ℝ :=
   alg1Phi l m s A Q s
@@ -520,11 +607,32 @@ theorem alg1Phi_succ_succ (l m s : ℕ) (A Q : Matrix n n ℝ) (k : ℕ) :
               (matrixEuclideanEquiv n (alg1Phi l m s A Q (k + 1))))) +
         alg1C l m s A Q (k + 2) := rfl
 
-/-- When $s = 1$, Algorithm 1 returns $B_l = T_m^{(l)}(\mathcal{L}_A)[Q]$. -/
+/-- When $s = 1$, Algorithm 2 (`\label{alg2.1}`, line 4) returns
+$B_l = T_{l,m}(\mathcal{L}_A)[Q]$. -/
 theorem alg1Solve_one (l m : ℕ) (A Q : Matrix n n ℝ) :
     alg1Solve l m 1 A Q = alg1B l m 1 A Q l := rfl
 
-/-- Recurrence relation satisfied by $B_j$ in lines 5–7 of Algorithm 1 (`\label{alg2.1}`). -/
+/-- Line 3 of Algorithm 2 (`\label{alg2.1}`): $B_l = T_{l,m}(\mathcal{L}_{A_s})[Q]$ is computed
+by Algorithm 1 (`\label{alg2.0}`). -/
+theorem alg1B_top_eq_taylorPhiAlg (l m s : ℕ) (A Q : Matrix n n ℝ) :
+    alg1B l m s A Q l = taylorPhiAlg (lyapunovLinearMap ((s : ℝ)⁻¹ • A)) Q m l := by
+  rw [alg1B, taylorPhiRec_self, taylorPhiAlg_eq_taylorPhi, taylorPhi, taylorPhi]
+  apply (matrixEuclideanEquiv n).injective
+  rw [LinearEquiv.apply_symm_apply]
+  simp only [sum_apply, LinearMap.sum_apply, smul_apply, LinearMap.smul_apply, map_sum, map_smul]
+  have hpow : ∀ p : ℕ,
+      (lyapunovCLM ((s : ℝ)⁻¹ • A) ^ p) (matrixEuclideanEquiv n Q) =
+        matrixEuclideanEquiv n ((lyapunovLinearMap ((s : ℝ)⁻¹ • A) ^ p) Q) := by
+    intro p
+    induction p with
+    | zero => simp
+    | succ p ih =>
+      rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, ih,
+        lyapunovCLM_apply, LinearEquiv.symm_apply_apply]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [hpow j]
+
+/-- Recurrence relation satisfied by $B_j$ in lines 5–7 of Algorithm 2 (`\label{alg2.1}`). -/
 theorem alg1B_step (l m s : ℕ) (A Q : Matrix n n ℝ) {j : ℕ} (hj : j < l) :
     alg1B l m s A Q j =
       lyapunovLinearMap ((s : ℝ)⁻¹ • A) (alg1B l m s A Q (j + 1)) +

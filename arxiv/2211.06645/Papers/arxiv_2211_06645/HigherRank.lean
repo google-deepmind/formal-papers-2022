@@ -866,7 +866,7 @@ private lemma half_and_map_lie_eq_of_weight_zero {H : LieSubalgebra K g} [H.IsCa
     have hxr : x = rx • eα := by simpa [Subtype.ext_iff] using hrx.symm
     have hyr : y = ry • eα := by simpa [Subtype.ext_iff] using hry.symm
     simp [hxr, hyr, smul_lie, lie_smul, hself]
-  -- `⁅x, E y⁆ + ⁅y, E x⁆ = 0` for `β = -α` (`\eqref{eq-am2}`)
+  -- `⁅x, E y⁆ + ⁅y, E x⁆ = 0` for `β = -α` (Eq. (15))
   have ham2 : ∀ (α : H.root) {x y : g},
       x ∈ rootSpace H α.1 → y ∈ rootSpace H (-α.1) → ⁅x, E y⁆ + ⁅y, E x⁆ = 0 := by
     intro α x y hx hy

@@ -12,7 +12,7 @@ module
 -/
 
 public import PaperLib.Combinatorics.Additive.AnalyticPartitionRank
-public import PaperLib.Combinatorics.Additive.HighRankSubtensors
+public import Papers.arxiv_2209_04932.Prerequisites.Combinatorics.Additive.HighRankSubtensors
 public import PaperLib.Combinatorics.Additive.TensorAnalyticRank
 public import PaperLib.Combinatorics.Additive.TensorPartitionRank
 public import Papers.arxiv_2209_04932.LinearBilinear
