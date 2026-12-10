@@ -31,7 +31,7 @@ import TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz
 
 This module formalizes, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
 the Section 4.1 preparation lemmas of *Generalized Hanson-Wright Inequality for Random Tensors*
-(`arXiv:2203.00659v2`, `Gen_HW_E_Prod_v2.tex`), together with Bonami's `(4, 2)` hypercontractivity
+(`arXiv:2203.00659v1`, `Gen_HW_E_Prod_v2.tex`), together with Bonami's `(4, 2)` hypercontractivity
 inequality for finite Rademacher polynomial chaoses.
 
 ## Main declarations
@@ -47,7 +47,7 @@ inequality for finite Rademacher polynomial chaoses.
 
 ## Source correspondence
 
-`Gen_HW_E_Prod_v2.tex` (`arXiv:2203.00659v2`):
+`Gen_HW_E_Prod_v2.tex` (`arXiv:2203.00659v1`):
 * Lemma `\ref{lma:lemma1}` (lines 625–654): `prob_kyFanNorm_ge_le_three_mul_add`,
   `prob_kyFanNorm_gt_le_three_mul_add`, `prob_kyFanNorm_ge_le_three_mul_add_of_zeroMean`.
 * Lemma `\ref{lma:prop1}` (lines 658–680): `prob_nonneg_ge_quarter_sq_abs_div_sq`,

@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.MeasurableSpace.Embedding
 
 This module formalizes, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
 Theorem `\ref{thm:decoupling}` (Eq. `\eqref{eq1:thm:decoupling}`, lines 705–822) of
-*Generalized Hanson-Wright Inequality for Random Tensors* (`arXiv:2203.00659v2`,
+*Generalized Hanson-Wright Inequality for Random Tensors* (`arXiv:2203.00659v1`,
 `Gen_HW_E_Prod_v2.tex`), via the de la Peña–Montgomery-Smith Rademacher swap and strong induction
 argument built on `DecouplingLemmas`.
 
@@ -43,7 +43,7 @@ argument built on `DecouplingLemmas`.
 
 ## Source correspondence
 
-`Gen_HW_E_Prod_v2.tex` (`arXiv:2203.00659v2`):
+`Gen_HW_E_Prod_v2.tex` (`arXiv:2203.00659v1`):
 * Theorem `\ref{thm:decoupling}`, Eq. `\eqref{eq1:thm:decoupling}` (lines 705–822):
   `decouplingConst`, `decouplingConst_pos`, `prob_uStat_kyFanNorm_gt_le_decoupled`,
   `prob_uStat_kyFanNorm_gt_le_decoupled_pi`.

@@ -38,6 +38,9 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/jtraverso/kostochka-thomason-minors"
+    relationship: "independent"
+    note: "Independent Lean 4 formalization referencing arXiv:2202.08530."
 
 automation:
   methods:

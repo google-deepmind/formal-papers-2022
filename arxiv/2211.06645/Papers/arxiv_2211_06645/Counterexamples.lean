@@ -28,7 +28,7 @@ import TauCeti.Algebra.Lie.GeneralLinear.Radical
 This module formalizes compiling Lean 4 counterexamples on canonical `Mathlib`, `TauCeti`, and
 `PaperLib` carriers for three statement discrepancies and three infinite-dimensional finiteness
 obstructions in Arezoo Zohrabi and Pasha Zusmanovich, *"A $\delta$-first Whitehead Lemma"*
-(`arXiv:2211.06645v2`, *J. Algebra* **573** (2021), 476–491), under standard Lean axioms:
+(`arXiv:2211.06645v1`, *J. Algebra* **573** (2021), 476–491), under standard Lean axioms:
 
 1. **Counterexample 1 (`lemma_u_dim_le_three_counterexample`, Lemma 8,
    line 450)**:

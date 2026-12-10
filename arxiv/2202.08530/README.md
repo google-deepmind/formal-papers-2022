@@ -30,3 +30,7 @@ All compiled statements in `main.tex` (Theorem 1 and Lemma 1, together with the 
 3. **Main Theorem (`Main.lean`)**:
    - `Papers.arxiv_2202_08530.exists_cliqueMinor_of_avgDegree_ge`: There exists `D : ℕ` such that for every integer `d ≥ D`, every finite simple graph `G` satisfying `|E(G)| / |V(G)| ≥ d` contains a complete minor `K_k` with `k ≥ d / (10 * sqrt (log d))`.
    - `Papers.arxiv_2202_08530.exists_completeGraph_avgDegree_ge`: Intended-domain non-vacuity check verifying that for every `d ≥ 1`, `completeGraph (Fin (2 * d + 1))` is nonempty and satisfies `|E(G)| / |V(G)| ≥ d`.
+
+## Related formalizations
+
+- [https://github.com/jtraverso/kostochka-thomason-minors](https://github.com/jtraverso/kostochka-thomason-minors) — Independent Lean 4 formalization referencing arXiv:2202.08530.

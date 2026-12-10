@@ -20,7 +20,7 @@ import Mathlib.LinearAlgebra.TensorProduct.Prod
 # Section 2 (Lemma 3): Tensor-Product Factorizations of $\delta$-Derivations
 
 Intermediate structural results used in the proof of Lemma 3 (lines 286–333 of `main.tex`) of
-Arezoo Zohrabi and Pasha Zusmanovich, *"A $\delta$-first Whitehead Lemma"* (`arXiv:2211.06645v2`,
+Arezoo Zohrabi and Pasha Zusmanovich, *"A $\delta$-first Whitehead Lemma"* (`arXiv:2211.06645v1`,
 *J. Algebra* **573** (2021), 476–491):
 
 1. Factoring $\delta$-derivations into external tensor products:

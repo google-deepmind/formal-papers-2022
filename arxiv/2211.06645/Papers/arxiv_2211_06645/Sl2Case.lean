@@ -1147,7 +1147,7 @@ end Simplicity
 
 section LemmaNine
 
-/-- **Lemma 9 (parameter vanishing, `arXiv:2211.06645v2`, Section 3)**:
+/-- **Lemma 9 (parameter vanishing, `arXiv:2211.06645v1`, Section 3)**:
 Over a field `K` of characteristic zero, if `sl (Fin 2) K` admits a nonzero `δ`-derivation into
 the irreducible representation `TauCeti.Sl2Std K n` (`V(n)`), then `1 ≤ n` and either `δ = 1`,
 `δ = -2 / n`, or (`δ = 2 / (n + 2)` and `2 ≤ n`). -/

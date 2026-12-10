@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Measure.Dirac.Basic
 
 This module formalizes, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
 non-vacuity witnesses and complete counterexample disproofs for the four irreparably false tail
-inequalities in *Generalized Hanson-Wright Inequality for Random Tensors* (`arXiv:2203.00659v2`,
+inequalities in *Generalized Hanson-Wright Inequality for Random Tensors* (`arXiv:2203.00659v1`,
 `Gen_HW_E_Prod_v2.tex`), using a nontrivial two-point probability space (`Fin 2` with
 `counterexampleMeasure`) and deterministic `1 × 1` positive-definite tensors
 `constScalarTensor c`.
@@ -47,7 +47,7 @@ inequalities in *Generalized Hanson-Wright Inequality for Random Tensors* (`arXi
 
 ## Source correspondence
 
-`Gen_HW_E_Prod_v2.tex` (`arXiv:2203.00659v2`):
+`Gen_HW_E_Prod_v2.tex` (`arXiv:2203.00659v1`):
 * Theorem `\ref{thm:Generalized Tensor Chernoff Bound intro}` (lines 443–474):
   `nonvacuity_generalizedTensorChernoffBound`, `not_generalizedTensorChernoffBound`.
 * Lemma `\ref{lma:diag part tail bound}` (lines 587–612):

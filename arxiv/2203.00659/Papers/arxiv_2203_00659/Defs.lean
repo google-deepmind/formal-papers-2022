@@ -20,7 +20,7 @@ public import TauCeti.Analysis.Matrix.EuclideanLin
 # Core Tensor Definitions for Generalized Hanson-Wright Inequality
 
 Core mathematical definitions from Section 2 and Section 3.1 of *Generalized Hanson-Wright
-Inequality for Random Tensors* (`arXiv:2203.00659v2`), built over canonical `Mathlib` matrices
+Inequality for Random Tensors* (`arXiv:2203.00659v1`), built over canonical `Mathlib` matrices
 via mode-index unfolding, `PaperLib` extremal eigenvalues, and `TauCeti` Ky Fan singular-value
 sums.
 
@@ -40,7 +40,7 @@ sums.
 
 ## Source correspondence
 
-`Gen_HW_E_Prod_v2.tex` (`arXiv:2203.00659v2`):
+`Gen_HW_E_Prod_v2.tex` (`arXiv:2203.00659v1`):
 * Eq. `\eqref{eq: tensor addition definition}` and `\eqref{eq: Einstein product definition}`:
   addition `+` and multiplication `*` on `EinsteinTensor`.
 * Definition `\ref{def: zero tensor}`: `zeroTensor`.

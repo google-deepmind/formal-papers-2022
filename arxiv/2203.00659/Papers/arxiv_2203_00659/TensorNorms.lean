@@ -31,7 +31,7 @@ import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.EckartYoung
 
 This module formalizes, under standard Lean axioms, the tensor Ky Fan `k`-norm inequalities and
 the quadratic-form decomposition from Section 2.1 and Section 3.1 of *Generalized Hanson-Wright
-Inequality for Random Tensors* (`arXiv:2203.00659v2`, `Gen_HW_E_Prod_v2.tex`), together with the
+Inequality for Random Tensors* (`arXiv:2203.00659v1`, `Gen_HW_E_Prod_v2.tex`), together with the
 first probability inequality of Theorem `\ref{thm:GHW Inequality}`.
 
 ## Main declarations
@@ -57,7 +57,7 @@ first probability inequality of Theorem `\ref{thm:GHW Inequality}`.
 
 ## Source correspondence
 
-`Gen_HW_E_Prod_v2.tex` (`arXiv:2203.00659v2`):
+`Gen_HW_E_Prod_v2.tex` (`arXiv:2203.00659v1`):
 * Eq. `\eqref{eq:Hermitian Eigen Decom}`: `tensorSpectralDecomp`.
 * Eq. `\eqref{eq:Hermitian tensor func}` and Loewner monotonicity (lines 411–416):
   `tensorHermitianFunc`, `tensorHermitianFunc_loewner_mono`.
