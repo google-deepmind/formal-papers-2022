@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2202.13763"
+  description: "Lean 4 formalization of \"A System Level Approach to Regret Optimal Control\" (arXiv:2202.13763): the semidefinite programs for the optimal dynamic regret of finite-horizon linear time-varying systems under energy-bounded and pointwise ellipsoidal disturbances."
+  authors:
+    - "Formal Papers Contributor"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A System Level Approach to Regret Optimal Control"
+    authors:
+      - "Alexandre Didier"
+      - "Jerome Sieber"
+      - "Melanie N. Zeilinger"
+    id: "https://arxiv.org/abs/2202.13763"
+    type: "article"
+    relationship: "formalizes"
+    license: "LicenseRef-arXiv-nonexclusive-distrib-1.0"
+    license_url: "https://arxiv.org/licenses/nonexclusive-distrib/1.0/"
+    author_endorsement: "other"
+    note: "Contributed under the name of Alexandre Didier, one of the authors of the paper. The contributor states that they hold the rights to the paper. The other authors were not contacted separately."
+    year: 2022
+    url: "https://arxiv.org/abs/2202.13763v2"
+    source_category: "arxiv"
+    arxiv: "2202.13763"
+    arxiv_version: "v2"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "claude-opus-5-5"
+      framework: "Claude Code"
+  notes: "AI-authored Lean 4 formalization, checked by the Lean 4 kernel and by the automated lint and axiom audits."
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Statements were compared with the LaTeX source by the authoring agent. No human review has been recorded."
