@@ -462,4 +462,109 @@ theorem thm_1_repaired {F : Finset (Finset (Fin n))} {c : ℕ} (hc : 1 ≤ c) :
     AlmostSetCover F c ↔ IsWordleYes (dictF' F) (c + 1) :=
   ⟨thm_1_repaired_forward hc, thm_1_repaired_backward⟩
 
+/-! ### Composed Set Cover -> Wordle reduction and size bounds -/
+
+/-- Explicit equivalence `Fin n × Bool ≃ Fin (2 * n)` for embedding `doubleFamily F`
+into `Fin (2 * n)`. -/
+def doubleFinEquiv (n : ℕ) : Fin n × Bool ≃ Fin (2 * n) where
+  toFun p := ⟨2 * p.fst.val + if p.snd then 0 else 1, by
+    cases p.snd <;> simp; omega⟩
+  invFun i := (⟨i.val / 2, by omega⟩, decide (i.val % 2 = 0))
+  left_inv p := by
+    rcases p with ⟨i, b⟩
+    cases b <;> ext <;> simp; omega
+  right_inv i := by
+    ext
+    dsimp only
+    split_ifs with h <;> simp_all <;> omega
+
+/-- The doubled family `doubleFamily F` re-indexed onto `Fin (2 * n)`. -/
+def doubleFamilyFin {n : ℕ} (F : Finset (Finset (Fin n))) : Finset (Finset (Fin (2 * n))) :=
+  (doubleFamily F).image (Finset.image (doubleFinEquiv n))
+
+theorem doubleFamilyFin_eq {n : ℕ} (F : Finset (Finset (Fin n))) :
+    doubleFamilyFin F = (doubleFamily F).image (Finset.image (doubleFinEquiv n)) := by
+  rw [doubleFamilyFin]
+
+private lemma cover_image_equiv {α β : Type*} [DecidableEq α] [DecidableEq β]
+    (e : α ≃ β) (F : Finset (Finset α)) :
+    cover (F.image (Finset.image e)) = (cover F).image e := by
+  ext y
+  simp only [cover, Finset.mem_biUnion, id_eq, Finset.mem_image]
+  constructor
+  · rintro ⟨T, ⟨S, hSF, rfl⟩, hy⟩
+    rw [Finset.mem_image] at hy
+    obtain ⟨x, hxS, rfl⟩ := hy
+    exact ⟨x, ⟨S, hSF, hxS⟩, rfl⟩
+  · rintro ⟨x, ⟨S, hSF, hxS⟩, rfl⟩
+    exact ⟨S.image e, ⟨S, hSF, rfl⟩, Finset.mem_image.mpr ⟨x, hxS, rfl⟩⟩
+
+lemma almostSetCover_map_equiv {α β : Type*} [DecidableEq α] [DecidableEq β]
+    (e : α ≃ β) (F : Finset (Finset α)) (c : ℕ) :
+    AlmostSetCover (F.image (Finset.image e)) c ↔ AlmostSetCover F c := by
+  have himg_inj : Function.Injective (Finset.image e) := fun S₁ S₂ h ↦ by
+    ext x
+    have := Finset.ext_iff.mp h (e x)
+    simpa [Finset.mem_image] using this
+  have hcov := cover_image_equiv e F
+  constructor
+  · rintro ⟨G₀, hG₀F, hG₀card, hdiff⟩
+    obtain ⟨F₀, hF₀F, hF₀card, rfl⟩ :
+        ∃ F₀ ⊆ F, #F₀ ≤ c ∧ G₀ = F₀.image (Finset.image e) := by
+      refine ⟨F.filter (fun S ↦ S.image e ∈ G₀), Finset.filter_subset _ _, ?_, ?_⟩
+      · calc
+          #(F.filter fun S ↦ S.image e ∈ G₀)
+              = #((F.filter fun S ↦ S.image e ∈ G₀).image (Finset.image e)) :=
+            (Finset.card_image_of_injective _ himg_inj).symm
+          _ ≤ #G₀ := Finset.card_le_card fun T hT ↦ by
+            obtain ⟨S, hS, rfl⟩ := Finset.mem_image.mp hT
+            exact (Finset.mem_filter.mp hS).right
+          _ ≤ c := hG₀card
+      · ext T
+        simp only [Finset.mem_image, Finset.mem_filter]
+        constructor
+        · intro hT
+          obtain ⟨S, hSF, rfl⟩ := Finset.mem_image.mp (hG₀F hT)
+          exact ⟨S, ⟨hSF, hT⟩, rfl⟩
+        · rintro ⟨S, ⟨_, hST⟩, rfl⟩
+          exact hST
+    refine ⟨F₀, hF₀F, hF₀card, ?_⟩
+    have hcov_sdiff := Finset.image_sdiff (cover F) (cover F₀) e.injective
+    rw [hcov, cover_image_equiv e F₀, ← hcov_sdiff] at hdiff
+    rwa [Finset.card_image_of_injective _ e.injective] at hdiff
+  · rintro ⟨F₀, hF₀F, hF₀card, hdiff⟩
+    refine ⟨F₀.image (Finset.image e), Finset.image_subset_image hF₀F,
+      Finset.card_image_le.trans hF₀card, ?_⟩
+    have hcov_sdiff := Finset.image_sdiff (cover F) (cover F₀) e.injective
+    rw [hcov, cover_image_equiv e F₀, ← hcov_sdiff,
+      Finset.card_image_of_injective _ e.injective]
+    exact hdiff
+
+/-- **Composed Theorem 1 (`thm:1`) & Lemma 1 (`lem:1`) decision equivalence:**
+For `c ≥ 1`, `(F, c) ∈ Set Cover` iff `(D'_{F'}, c + 1) ∈ Wordle`,
+where `F' = doubleFamilyFin F`. -/
+theorem setCover_iff_wordle_repaired {n : ℕ} (F : Finset (Finset (Fin n)))
+    {c : ℕ} (hc : 1 ≤ c) :
+    SetCover F c ↔ IsWordleYes (dictF' (doubleFamilyFin F)) (c + 1) := by
+  rw [lemma_1 F c, ← almostSetCover_map_equiv (doubleFinEquiv n) (doubleFamily F) c]
+  exact thm_1_repaired hc
+
+/-- Size bound on the doubled family: `#(doubleFamilyFin F) ≤ #F`. -/
+theorem doubleFamilyFin_card_le {n : ℕ} (F : Finset (Finset (Fin n))) :
+    #(doubleFamilyFin F) ≤ #F :=
+  Finset.card_image_le.trans Finset.card_image_le
+
+/-- Size bound on `dictF' F`: `#(dictF' F) ≤ #(cover F) + #F`. -/
+theorem dictF'_card_le {n : ℕ} (F : Finset (Finset (Fin n))) :
+    #(dictF' F) ≤ #(cover F) + #F :=
+  (Finset.card_union_le _ _).trans (Nat.add_le_add Finset.card_image_le Finset.card_image_le)
+
+/-- Size bound on the composed dictionary `dictF' (doubleFamilyFin F)`:
+at most `2 * n + #F` words of length `2 * n + 1`. -/
+theorem dictF'_doubleFamilyFin_card_le {n : ℕ} (F : Finset (Finset (Fin n))) :
+    #(dictF' (doubleFamilyFin F)) ≤ 2 * n + #F := by
+  have hcov : #(cover (doubleFamilyFin F)) ≤ 2 * n :=
+    (Finset.card_le_univ _).trans_eq (Fintype.card_fin (2 * n))
+  exact (dictF'_card_le _).trans (Nat.add_le_add hcov (doubleFamilyFin_card_le F))
+
 end Papers.arxiv_2203_16713

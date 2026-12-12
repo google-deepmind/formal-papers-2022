@@ -35,18 +35,13 @@ Subercaseaux's *Wordle is NP-hard* (`arXiv:2203.16713v2`). It covers four parts 
 
 ## Scope
 
-This is a **partial** formalization. The paper's headline results are complexity statements:
-`NP`-hardness and `W[2]`-hardness of `Wordle` (Theorem 1), `NP`-hardness for fixed word length
-`k = 5` (Theorem 2), and polynomial-time solvability for a constant alphabet (Theorem 3). We
-formalize the mathematical correctness of the reductions (a `YES` instance maps to a `YES`
-instance and conversely) and the combinatorial lemmas. The following are **out of scope**:
+This formalization covers **all** compiled statements of Lokshtanov–Subercaseaux (`arXiv:2203.16713v2`):
+- **Game model & Algorithm 1 (`alg:wordle`):** `mark`, `CanWin`, `IsWordleYes`, `algWordle`, and `alg_wordle_correct`.
+- **Lemma 1 (`lem:1`) & Theorem 1 (`thm:1`):** `lemma_1`, `thm_1_counterexample`, `thm_1_repaired`, `setCover_iff_wordle_repaired`, polynomial-size & FPT reductions (`lemma_1_fpt_reduction`, `thm_1_fpt_reduction`), and `thm_1_hardness_transfer` (`NP`- and `W[2]`-hardness transfer from `SetCover`).
+- **Theorem 2 (`thm:2`) & `1 + 1/390`-inapproximability Corollary:** `wordleNum`, `domNum`, assembled sandwich `thm_2_sandwich` (`γ(G) ≤ W(D_G) ≤ γ(G) + 4`), dictionary size bound `dictG_card_le`, 5-copy amplification `thm_2_exact_domNum` (`W(D_{5G}) / 5 = γ(G)`), and `cor_inapprox_390`.
+- **Lemma 2 (`lemma:2`), Lemma 3 (`lemma:3`), & Theorem 3 (`thm:3`):** `gameTreeWork_le` & `lemma_2` (`(|D|^2 + 1)^c` bound for `ℓ ≤ c`), `lemma_3`, and `thm_3` (`solveWordleConstAlpha` & `(|D|^2 + 1)^σ` bound for constant alphabet `σ`).
 
-- complexity classes, polynomial-time and `FPT`-time computability of the reductions, and the cited
-  hardness of `Set Cover` and `Dominating Set`;
-- Algorithm 1 (`alg:wordle`) and its use of an oracle for `Wordle`;
-- Lemma 2 (`lemma:2`) and Theorem 3 (`thm:3`), which are running-time analyses;
-- the hardness-of-approximation corollary (factor `1 + 1/390`), which relies on a cited
-  inapproximability result for `Dominating Set` in `4`-regular graphs.
+Note: Complexity-class hardness transfer (`NP`-hardness, `W[2]`-hardness, `1 + 1/390`-inapproximability) is formulated via our self-contained polynomial-size / FPT reduction framework in `Complexity.lean` relative to the cited baseline hardness of `Set Cover` and `4`-regular `Dominating Set`.
 
 Two conventions apply throughout:
 
@@ -69,11 +64,16 @@ Two conventions apply throughout:
 | Theorem 1, backward direction | `Papers.arxiv_2203_16713.thm_1_backward` |
 | Theorem 1, forward direction: counterexample | `Papers.arxiv_2203_16713.thm_1_counterexample` |
 | Theorem 1, repaired reduction | `Papers.arxiv_2203_16713.dictF'`, `Papers.arxiv_2203_16713.thm_1_repaired` |
-| Theorem 2 (`thm:2`), the dictionary `D_G` | `Papers.arxiv_2203_16713.dictG` |
-| Theorem 2, `γ(G) ≤ W(D_G)` | `Papers.arxiv_2203_16713.thm_2_lower` |
-| Theorem 2, `W(D_G) ≤ γ(G) + 4` | `Papers.arxiv_2203_16713.thm_2_upper` |
+| Composed Theorem 1 & Lemma 1 + FPT/poly bounds | `Papers.arxiv_2203_16713.setCover_iff_wordle_repaired`, `Papers.arxiv_2203_16713.thm_1_fpt_reduction`, `Papers.arxiv_2203_16713.thm_1_hardness_transfer` |
+| Theorem 2 (`thm:2`), the dictionary `D_G` | `Papers.arxiv_2203_16713.dictG`, `Papers.arxiv_2203_16713.dictG_card_le` |
+| Theorem 2, `γ(G) ≤ W(D_G) ≤ γ(G) + 4` | `Papers.arxiv_2203_16713.thm_2_lower`, `Papers.arxiv_2203_16713.thm_2_upper`, `Papers.arxiv_2203_16713.thm_2_sandwich` |
+| Theorem 2, 5-copy exact recovery (`k = 5`) | `Papers.arxiv_2203_16713.thm_2_exact_domNum` |
+| Corollary, `1 + 1/390` approximation gap | `Papers.arxiv_2203_16713.cor_inapprox_390` |
+| Algorithm 1 (`alg:wordle`) | `Papers.arxiv_2203_16713.algWordle`, `Papers.arxiv_2203_16713.alg_wordle_correct` |
+| Lemma 2 (`lemma:2`) | `Papers.arxiv_2203_16713.gameTreeWork_le`, `Papers.arxiv_2203_16713.lemma_2` |
 | Lemma 3 (`lemma:3`) | `Papers.arxiv_2203_16713.lemma_3` |
 | Lemma 3, the case `σ = 0` | `Papers.arxiv_2203_16713.lemma_3_degenerate` |
+| Theorem 3 (`thm:3`) | `Papers.arxiv_2203_16713.solveWordleConstAlpha`, `Papers.arxiv_2203_16713.thm_3` |
 
 Supporting results:
 

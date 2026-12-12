@@ -304,4 +304,66 @@ theorem thm_2_upper [Fintype V] [DecidableEq V] (hnb : IsNbEnum G nb) {S : Finse
       exact Or.inr ⟨_, hcard4 _ u v huv.symm, fun x hxD hx ↦
         mem_candidates_of_mark_wordC hnb huv.symm hxD (hx _ (hmem v (mem_coe.mp hvS)))⟩
 
+/-! ### Assembled Theorem 2 sandwich and dictionary size bound -/
+
+/-- Every finite dictionary `D` is winnable within `#D` guesses. -/
+theorem isWordleYes_card {α : Type*} [DecidableEq α] {k : ℕ} (D : Finset (Fin k → α)) :
+    IsWordleYes D #D :=
+  isWordleYes_iff.mpr (canWin_card subset_rfl)
+
+/-- `W(D)`: the minimum number of guesses `ℓ` such that `(D, ℓ) ∈ Wordle`. -/
+noncomputable def wordleNum {α : Type*} [DecidableEq α] {k : ℕ}
+    (D : Finset (Fin k → α)) : ℕ :=
+  @Nat.find (fun ℓ ↦ IsWordleYes D ℓ) (Classical.decPred _) ⟨#D, isWordleYes_card D⟩
+
+/-- `IsWordleYes D (wordleNum D)` holds for every finite dictionary `D`. -/
+theorem isWordleYes_wordleNum {α : Type*} [DecidableEq α] {k : ℕ} (D : Finset (Fin k → α)) :
+    IsWordleYes D (wordleNum D) :=
+  @Nat.find_spec (fun ℓ ↦ IsWordleYes D ℓ) (Classical.decPred _) ⟨#D, isWordleYes_card D⟩
+
+theorem wordleNum_le_of_isWordleYes {α : Type*} [DecidableEq α] {k : ℕ}
+    {D : Finset (Fin k → α)} {ℓ : ℕ} (h : IsWordleYes D ℓ) : wordleNum D ≤ ℓ :=
+  @Nat.find_min' (fun ℓ ↦ IsWordleYes D ℓ) (Classical.decPred _) ⟨#D, isWordleYes_card D⟩ ℓ h
+
+private lemma exists_dominating_card [Finite V] (G : SimpleGraph V) :
+    ∃ k : ℕ, ∃ S : Finset V, G.IsDominatingSet (S : Set V) ∧ #S = k := by
+  have := Fintype.ofFinite V
+  exact ⟨Fintype.card V, univ, by
+    rw [SimpleGraph.isDominatingSet_iff]
+    intro v
+    exact Or.inl (mem_coe.mpr (mem_univ v)), card_univ⟩
+
+/-- `γ(G)`: the domination number of a finite graph `G`. -/
+noncomputable def domNum {V : Type*} [Finite V] (G : SimpleGraph V) : ℕ :=
+  @Nat.find _ (Classical.decPred _) (exists_dominating_card G)
+
+/-- Every finite graph admits a dominating set of size `domNum G`. -/
+theorem exists_isDominatingSet_domNum [Finite V] (G : SimpleGraph V) :
+    ∃ S : Finset V, G.IsDominatingSet (S : Set V) ∧ #S = domNum G :=
+  @Nat.find_spec _ (Classical.decPred _) (exists_dominating_card G)
+
+theorem domNum_le_of_isDominatingSet [Finite V] {G : SimpleGraph V}
+    {S : Finset V} (hS : G.IsDominatingSet (S : Set V)) : domNum G ≤ #S :=
+  @Nat.find_min' _ (Classical.decPred _) (exists_dominating_card G) #S ⟨S, hS, rfl⟩
+
+/-- **Assembled Theorem 2 sandwich inequality:** for any `4`-regular graph `G` with neighbor
+enumeration `nb`, `γ(G) ≤ W(D_G) ≤ γ(G) + 4`. -/
+theorem thm_2_sandwich [Fintype V] [DecidableEq V] (hnb : IsNbEnum G nb) :
+    domNum G ≤ wordleNum (dictG nb) ∧ wordleNum (dictG nb) ≤ domNum G + 4 := by
+  refine ⟨?_, ?_⟩
+  · obtain ⟨S, hS, hle⟩ := thm_2_lower hnb (isWordleYes_wordleNum (dictG nb))
+    exact (domNum_le_of_isDominatingSet hS).trans hle
+  · obtain ⟨S, hS, hcard⟩ := exists_isDominatingSet_domNum G
+    have hwin := thm_2_upper hnb hS
+    rw [hcard] at hwin
+    exact wordleNum_le_of_isWordleYes hwin
+
+/-- Dictionary size bound for `dictG nb`: `#(dictG nb) ≤ 2 * |V|`. -/
+theorem dictG_card_le [Fintype V] [DecidableEq V] (nb : V → Fin 4 → V) :
+    #(dictG nb) ≤ 2 * Fintype.card V := by
+  calc
+    #(dictG nb) ≤ #(univ.image (wordV nb)) + #(univ.image wordC) := card_union_le _ _
+    _ ≤ #univ + #univ := add_le_add card_image_le card_image_le
+    _ = 2 * Fintype.card V := by simp [two_mul]
+
 end Papers.arxiv_2203_16713

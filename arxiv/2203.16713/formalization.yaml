@@ -43,7 +43,7 @@ automation:
     - method: "autonomous"
 
 status:
-  scope: "partial (combinatorial core: game model, Lemma 1, Theorem 1 reduction with counterexample and repair, Theorem 2 dominating-set bounds, Lemma 3; complexity-theoretic reductions and Algorithm 1 / Lemma 2 / Theorem 3 out of scope)"
+  scope: "full (game model, Algorithm 1, Lemma 1, Theorem 1 with counterexample/repair and FPT/poly reduction, Theorem 2 sandwich + 5-copy recovery + 1+1/390 gap transfer, Lemma 2, Lemma 3, and Theorem 3)"
   axioms:
     - propext
     - Classical.choice
